@@ -1,0 +1,233 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0004TOP</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0004TOP</h2>
+<h3> Description: </h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MZD1FI0004TOP<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[공통&nbsp;전역&nbsp;선언]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;역분개&nbsp;프로그램&nbsp;전체&nbsp;흐름에서&nbsp;공통으로&nbsp;사용하는<br />
+*&&nbsp;데이터와&nbsp;상수를&nbsp;선언한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름&nbsp;기준&nbsp;역할<br />
+*&&nbsp;1.&nbsp;0100에서&nbsp;역분개&nbsp;대상&nbsp;전표&nbsp;목록을&nbsp;조회하고&nbsp;ALV로&nbsp;표시한다.<br />
+*&&nbsp;2.&nbsp;사용자가&nbsp;선택한&nbsp;전표&nbsp;Key를&nbsp;보관한다.<br />
+*&&nbsp;3.&nbsp;선택&nbsp;전표&nbsp;Header&nbsp;/&nbsp;Item을&nbsp;조회하여&nbsp;원전표&nbsp;버퍼에&nbsp;보관한다.<br />
+*&&nbsp;4.&nbsp;선택&nbsp;전표의&nbsp;반제&nbsp;여부에&nbsp;따라&nbsp;역분개&nbsp;시나리오를&nbsp;판단한다.<br />
+*&&nbsp;5.&nbsp;반제된&nbsp;원전표인&nbsp;경우,&nbsp;먼저&nbsp;역분개할&nbsp;반제전표&nbsp;정보를&nbsp;별도&nbsp;버퍼에&nbsp;보관한다.<br />
+*&&nbsp;6.&nbsp;0110&nbsp;/&nbsp;0120에서&nbsp;입력한&nbsp;역분개&nbsp;유형,&nbsp;전기일,&nbsp;처리&nbsp;여부를&nbsp;공통으로&nbsp;관리한다.<br />
+*&&nbsp;7.&nbsp;최종&nbsp;COMMIT&nbsp;후&nbsp;0100&nbsp;ALV에서&nbsp;이번&nbsp;실행&nbsp;중&nbsp;처리한&nbsp;전표를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+TABLES: ZTD1FI0003,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZTD1FI0004.<br />
+<br />
+DATA OK_CODE TYPE SY-UCOMM.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0100 메인 화면 ALV<br />
+" - 상단: 역분개 대상 전표 Header 목록<br />
+" - 하단: Hotspot으로 선택한 역분개 전표 Item 상세<br />
+"----------------------------------------------------------------------*<br />
+DATA: GO_CONT_HEADER     TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_ITEM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_ALV_GRID_HEADER&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_ALV_GRID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_ALV_GRID_ITEM&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_ALV_GRID.<br />
+<br />
+DATA: GT_FIELDCAT_HEADER TYPE LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_FIELDCAT_ITEM&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SORT_ITEM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_SORT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_S_LAYO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_VARIANT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;DISVARIANT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 전표 Item 공통 테이블 타입<br />
+" - 원전표, 반제전표, 역분개 미리보기 Item에서 공통 사용<br />
+"----------------------------------------------------------------------*<br />
+TYPES TT_FI_ITEM TYPE STANDARD TABLE OF ZTD1FI0004 WITH EMPTY KEY.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0100 전표 Header ALV 표시 구조<br />
+" - CDS 조회 결과에 화면 표시용 상태 아이콘과 행 색상만 추가<br />
+"----------------------------------------------------------------------*<br />
+TYPES: BEGIN OF TY_DISP.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;include&nbsp;structure&nbsp;<a&nbsp;href&nbsp;="zcds_d1_fi_0002/dictionary-zcds_d1_fi_0002.html">ZCDS_D1_FI_0002</a>.<br />
+TYPES:   ROW_COLOR   TYPE CHAR4,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;STATUS_ICON&nbsp;TYPE&nbsp;ICON-ID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_DISP.<br />
+<br />
+DATA GT_DISP TYPE STANDARD TABLE OF TY_DISP WITH EMPTY KEY.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0100 하단 Item 상세<br />
+" - 상단 ALV의 역분개 전표번호(STBLG)를 클릭했을 때 표시한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA GT_ITEM_DETAIL TYPE STANDARD TABLE OF ZTD1FI0004 WITH DEFAULT KEY.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0100에서 사용자가 선택한 역분개 대상 전표 Key<br />
+" - 이후 원전표 Header / Item 조회 기준으로 사용한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GV_SEL_BUKRS TYPE ZTD1FI0003-BUKRS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SEL_BELNR&nbsp;TYPE&nbsp;ZTD1FI0003-BELNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SEL_GJAHR&nbsp;TYPE&nbsp;ZTD1FI0003-GJAHR.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 / 0120에서 공통으로 사용하는 역분개 입력값<br />
+" - GV_STGRD : 역분개 유형<br />
+" - GV_REVDT : 역분개 전기일<br />
+" - GV_POPUP_OK : 팝업 처리 결과를 최종 COMMIT 여부 판단에 사용<br />
+"----------------------------------------------------------------------*<br />
+DATA: GV_STGRD    TYPE ZTD1FI0003-STGRD,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_REVDT&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0003-BUDAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_POPUP_OK&nbsp;TYPE&nbsp;ABAP_BOOL&nbsp;VALUE&nbsp;ABAP_FALSE.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 선택 원전표 버퍼<br />
+" - 0100에서 선택한 전표의 Header / Item을 저장한다.<br />
+" - 일반 역분개와 0120 원전표 역분개 처리의 기준 전표가 된다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GS_HEAD_SRC TYPE ZTD1FI0003,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_ITEM_SRC&nbsp;TYPE&nbsp;TT_FI_ITEM.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 역분개 결과 전표번호<br />
+" - 반제전표와 원전표를 모두 역분개할 수 있으므로 결과 번호를 분리 관리한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GV_REV_BELNR_DOC TYPE ZTD1FI0003-BELNR, " 원전표 역분개번호<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_REV_BELNR_CLR&nbsp;TYPE&nbsp;ZTD1FI0003-BELNR.&nbsp;"&nbsp;반제전표&nbsp;역분개번호<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 반제정보<br />
+" - 선택 전표 Item의 AUGBL / AUGGJ를 기준으로 반제전표 연결 여부를 판단한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GV_CLEAR_BELNR TYPE ZTD1FI0004-AUGBL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_GJAHR&nbsp;TYPE&nbsp;ZTD1FI0004-AUGGJ.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 반제전표 버퍼<br />
+" - 반제된 원전표를 선택한 경우, 원전표보다 먼저 역분개할 반제전표를 담는다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GS_CLEAR_HEAD TYPE ZTD1FI0003,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CLEAR_ITEM&nbsp;TYPE&nbsp;TT_FI_ITEM.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 역분개 처리 시나리오<br />
+" - 선택 전표의 반제 상태에 따라 0110 / 0120 호출 흐름이 달라진다.<br />
+"----------------------------------------------------------------------*<br />
+CONSTANTS:<br />
+&nbsp;&nbsp;GC_SCEN_NORMAL&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C&nbsp;VALUE&nbsp;'1',&nbsp;"&nbsp;미반제&nbsp;전표&nbsp;역분개<br />
+&nbsp;&nbsp;GC_SCEN_CLEAR_DOC&nbsp;&nbsp;&nbsp;TYPE&nbsp;C&nbsp;VALUE&nbsp;'2',&nbsp;"&nbsp;DZ/KZ&nbsp;반제전표&nbsp;역분개<br />
+&nbsp;&nbsp;GC_SCEN_CLEARED_ORG&nbsp;TYPE&nbsp;C&nbsp;VALUE&nbsp;'3'.&nbsp;"&nbsp;반제된&nbsp;DR/KR&nbsp;원전표&nbsp;역분개<br />
+<br />
+DATA GV_SCENARIO TYPE C.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 역분개 유형<br />
+" - 유형에 따라 역분개 전기일 계산 기준이 달라진다.<br />
+"----------------------------------------------------------------------*<br />
+CONSTANTS:<br />
+&nbsp;&nbsp;GC_STGRD_NORMAL&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0003-STGRD&nbsp;VALUE&nbsp;'01',&nbsp;"&nbsp;일반&nbsp;역분개<br />
+&nbsp;&nbsp;GC_STGRD_ACCRUAL&nbsp;TYPE&nbsp;ZTD1FI0003-STGRD&nbsp;VALUE&nbsp;'02',&nbsp;"&nbsp;발생주의&nbsp;역분개<br />
+&nbsp;&nbsp;GC_STGRD_FXVAL&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0003-STGRD&nbsp;VALUE&nbsp;'03'.&nbsp;"&nbsp;외화평가&nbsp;역분개<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0120 호출 여부<br />
+" - 반제된 원전표 시나리오에서 반제전표 역분개 후<br />
+"   원전표도 이어서 역분개하기로 선택하면 ABAP_TRUE가 된다.<br />
+"----------------------------------------------------------------------*<br />
+DATA GV_CALL_0120 TYPE ABAP_BOOL.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 이번 실행 중 역분개 처리한 전표 표시용<br />
+" - COMMIT 성공 후 0100 ALV에서 처리된 원전표 행을 강조 표시한다.<br />
+"----------------------------------------------------------------------*<br />
+TYPES: BEGIN OF TY_REV_MARK,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BUKRS&nbsp;TYPE&nbsp;ZTD1FI0003-BUKRS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BELNR&nbsp;TYPE&nbsp;ZTD1FI0003-BELNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GJAHR&nbsp;TYPE&nbsp;ZTD1FI0003-GJAHR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_REV_MARK.<br />
+<br />
+DATA: GT_REV_MARK_ALL  TYPE STANDARD TABLE OF TY_REV_MARK WITH EMPTY KEY,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_REV_MARK_WORK&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;TY_REV_MARK&nbsp;WITH&nbsp;EMPTY&nbsp;KEY.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0130 상세사유 보기 팝업<br />
+" - 0100에서 역분개 전표를 선택한 뒤 상세사유를 조회할 때 사용한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GO_CONT_DETAIL   TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_EDITOR_DETAIL&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_TEXTEDIT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_DETAIL_TEXT&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 상세사유 초기화 제어<br />
+" - 새 역분개 흐름에서 0110 팝업이 처음 열릴 때만 TextEdit을 비운다.<br />
+" - RVTYP 변경으로 PBO가 다시 돌 때 사용자가 입력한 상세사유가 지워지지 않도록 한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA GV_CLEAR_TEXT_0110 TYPE ABAP_BOOL.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

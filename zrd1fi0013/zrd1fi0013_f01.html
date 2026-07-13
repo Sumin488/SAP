@@ -1,0 +1,853 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_F01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_F01</h2>
+<h3> Description: Subroutines</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_F01<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[공통&nbsp;조회&nbsp;/&nbsp;환율&nbsp;/&nbsp;Header&nbsp;집계&nbsp;/&nbsp;반제&nbsp;호출&nbsp;FORM]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;프로그램&nbsp;전체에서&nbsp;공통으로&nbsp;사용하는<br />
+*&&nbsp;데이터&nbsp;조회,&nbsp;비교환율&nbsp;계산,&nbsp;Header&nbsp;집계,&nbsp;전체&nbsp;Refresh,<br />
+*&&nbsp;반제&nbsp;프로그램&nbsp;호출&nbsp;로직을&nbsp;담당한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;Selection&nbsp;Screen&nbsp;조건으로&nbsp;미수금/채권&nbsp;데이터를&nbsp;조회한다.<br />
+*&&nbsp;2.&nbsp;조회된&nbsp;항목의&nbsp;미결/반제/만기&nbsp;상태에&nbsp;따라&nbsp;상태&nbsp;아이콘을&nbsp;세팅한다.<br />
+*&&nbsp;3.&nbsp;비교환율을&nbsp;적용하여&nbsp;기존&nbsp;원화금액과&nbsp;비교환율&nbsp;원화금액의&nbsp;차이를&nbsp;계산한다.<br />
+*&&nbsp;4.&nbsp;0100&nbsp;Header&nbsp;영역에&nbsp;표시할&nbsp;전체/미결/반제/만기초과&nbsp;건수와&nbsp;금액을&nbsp;집계한다.<br />
+*&&nbsp;5.&nbsp;비교환율&nbsp;변경&nbsp;시&nbsp;DB&nbsp;재조회&nbsp;없이&nbsp;메모리&nbsp;데이터&nbsp;기준으로&nbsp;ALV/Chart를&nbsp;갱신한다.<br />
+*&&nbsp;6.&nbsp;선택한&nbsp;미결&nbsp;전표를&nbsp;반제&nbsp;프로그램으로&nbsp;넘긴다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Selection&nbsp;Screen&nbsp;조건에&nbsp;맞는&nbsp;미수금/채권&nbsp;데이터를&nbsp;조회한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;회사코드,&nbsp;회계연도,&nbsp;기준일,&nbsp;전표,&nbsp;고객,&nbsp;만기,&nbsp;반제&nbsp;조건으로&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;기준일&nbsp;현재&nbsp;미결/반제&nbsp;상태를&nbsp;다시&nbsp;판단한다.<br />
+*&&nbsp;-&nbsp;기준일&nbsp;기준&nbsp;만기초과일수를&nbsp;다시&nbsp;계산한다.<br />
+*&&nbsp;-&nbsp;상태에&nbsp;따라&nbsp;아이콘을&nbsp;세팅한다.<br />
+*&&nbsp;-&nbsp;비교환율&nbsp;기준&nbsp;원화금액과&nbsp;환율&nbsp;차이금액을&nbsp;계산한다.<br />
+*&&nbsp;-&nbsp;0101&nbsp;목록에서&nbsp;미결/만기초과&nbsp;항목이&nbsp;먼저&nbsp;보이도록&nbsp;정렬한다.<br />
+*&&nbsp;-&nbsp;Header&nbsp;영역&nbsp;집계값을&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM get_data.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;gt_data_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gv_name.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Selection&nbsp;Screen&nbsp;조건&nbsp;기준으로&nbsp;미수금/채권&nbsp;데이터를&nbsp;조회한다.<br />
+*<br />
+*&nbsp;-&nbsp;BUDAT&nbsp;LE&nbsp;PA_KEYDT&nbsp;조건을&nbsp;추가하여&nbsp;기준일&nbsp;이후&nbsp;전기된&nbsp;전표는&nbsp;제외한다.<br />
+*&nbsp;-&nbsp;기준일&nbsp;현재&nbsp;채권&nbsp;현황을&nbsp;보는&nbsp;프로그램이므로&nbsp;기준일&nbsp;이후&nbsp;전표는<br />
+*&nbsp;&nbsp;&nbsp;미결/반제&nbsp;판단&nbsp;대상에서&nbsp;제외하는&nbsp;것이&nbsp;맞다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;*<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;zcds_d1_fi_0004<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;@gt_data_0101<br />
+&nbsp;&nbsp;&nbsp;WHERE&nbsp;bukrs&nbsp;&nbsp;&nbsp;&nbsp;EQ&nbsp;@pa_bukrs<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;gjahr&nbsp;&nbsp;&nbsp;&nbsp;EQ&nbsp;@pa_gjahr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;budat&nbsp;&nbsp;&nbsp;&nbsp;LE&nbsp;@pa_keydt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;belnr&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_belnr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;blart&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_blart<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;budat&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_budat<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;hkont&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_hkont<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;bschl&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_bschl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;kunnr&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_kunnr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;due_date&nbsp;IN&nbsp;@so_dudt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;dmbtr&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_dmbtr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;waers&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_waers<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;augbl&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_augbl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;augdt&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_augdt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;vbeln&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;@so_vbeln<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;kunnr&nbsp;&nbsp;&nbsp;&nbsp;NE&nbsp;@space.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;조회&nbsp;결과가&nbsp;없으면&nbsp;이후&nbsp;계산과&nbsp;화면&nbsp;구성은&nbsp;수행하지&nbsp;않는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gt_data_0101&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;회사명&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;FROM&nbsp;ztd1cm0003<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FIELDS&nbsp;butxt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;bukrs&nbsp;EQ&nbsp;@pa_bukrs<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;@gv_name.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;기준일&nbsp;기준&nbsp;미결/반제&nbsp;상태&nbsp;필터링<br />
+*<br />
+*&nbsp;미결&nbsp;기준<br />
+*&nbsp;-&nbsp;아직&nbsp;반제전표가&nbsp;없거나<br />
+*&nbsp;-&nbsp;반제전표는&nbsp;있지만&nbsp;반제일이&nbsp;기준일보다&nbsp;이후인&nbsp;경우<br />
+*<br />
+*&nbsp;반제&nbsp;기준<br />
+*&nbsp;-&nbsp;반제전표가&nbsp;있고<br />
+*&nbsp;-&nbsp;반제일이&nbsp;기준일보다&nbsp;작거나&nbsp;같은&nbsp;경우<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;rb_open&nbsp;EQ&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;gt_data_0101&nbsp;WHERE&nbsp;augbl&nbsp;IS&nbsp;NOT&nbsp;INITIAL&nbsp;AND&nbsp;augdt&nbsp;LE&nbsp;pa_keydt.<br />
+<br />
+&nbsp;&nbsp;ELSEIF&nbsp;rb_clear&nbsp;EQ&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;gt_data_0101&nbsp;WHERE&nbsp;augbl&nbsp;IS&nbsp;INITIAL&nbsp;OR&nbsp;augdt&nbsp;GT&nbsp;pa_keydt.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;필터링&nbsp;후&nbsp;조회&nbsp;결과가&nbsp;없으면&nbsp;이후&nbsp;계산과&nbsp;화면&nbsp;구성은&nbsp;수행하지&nbsp;않는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gt_data_0101&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;조회된&nbsp;채권&nbsp;항목별&nbsp;상태,&nbsp;만기일수,&nbsp;비교환율&nbsp;금액을&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_data_0101&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;wa&gt;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;기준일&nbsp;기준&nbsp;미결/반제&nbsp;상태를&nbsp;다시&nbsp;세팅한다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;주의<br />
+*&nbsp;&nbsp;&nbsp;-&nbsp;CDS에서&nbsp;가져온&nbsp;CLEARSTATUS가&nbsp;현재일&nbsp;기준이거나&nbsp;단순&nbsp;AUGBL&nbsp;기준이면<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;기준일&nbsp;과거&nbsp;조회&nbsp;시&nbsp;정확하지&nbsp;않다.<br />
+*&nbsp;&nbsp;&nbsp;-&nbsp;따라서&nbsp;PA_KEYDT&nbsp;기준으로&nbsp;다시&nbsp;판단한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&lt;wa&gt;-augbl&nbsp;IS&nbsp;NOT&nbsp;INITIAL&nbsp;AND&nbsp;&lt;wa&gt;-augdt&nbsp;LE&nbsp;pa_keydt.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-clearstatus&nbsp;=&nbsp;gc_cleared.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-clearstatus&nbsp;=&nbsp;gc_open.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;기준일&nbsp;기준&nbsp;만기초과일수&nbsp;재계산<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;TERMDAYS&nbsp;&gt;&nbsp;0&nbsp;&nbsp;:&nbsp;만기초과<br />
+*&nbsp;&nbsp;&nbsp;TERMDAYS&nbsp;=&nbsp;0&nbsp;&nbsp;:&nbsp;당일만기<br />
+*&nbsp;&nbsp;&nbsp;TERMDAYS&nbsp;&lt;&nbsp;0&nbsp;&nbsp;:&nbsp;만기&nbsp;전<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&lt;wa&gt;-due_date&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-termdays&nbsp;=&nbsp;pa_keydt&nbsp;-&nbsp;&lt;wa&gt;-due_date.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;wa&gt;-termdays.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;상태&nbsp;아이콘&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&lt;wa&gt;-clearstatus&nbsp;EQ&nbsp;gc_cleared.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-light&nbsp;=&nbsp;icon_led_green.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;&lt;wa&gt;-termdays&nbsp;GT&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-light&nbsp;=&nbsp;icon_led_red.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;&lt;wa&gt;-termdays&nbsp;BETWEEN&nbsp;-7&nbsp;AND&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-light&nbsp;=&nbsp;icon_led_yellow.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-light&nbsp;=&nbsp;icon_led_inactive.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;외화&nbsp;미결&nbsp;항목은&nbsp;비교환율&nbsp;기준&nbsp;원화금액과&nbsp;기존&nbsp;원화금액&nbsp;차이를&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;calc_new_rate_amount<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-waers<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-wrbtr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-dmbtr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-clearstatus<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;wa&gt;-dmbtr_new<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-dmbtr_diff.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;환율&nbsp;차이금액은&nbsp;양수/음수에&nbsp;따라&nbsp;셀&nbsp;색상을&nbsp;다르게&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;wa&gt;-cell_color.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;add_diff_cell_color<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;'DMBTR_DIFF'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;wa&gt;-dmbtr_diff<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;wa&gt;-cell_color.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0101&nbsp;목록은&nbsp;미결&nbsp;항목을&nbsp;먼저&nbsp;보여주고,&nbsp;미결&nbsp;내에서는&nbsp;만기초과가&nbsp;위로&nbsp;오게&nbsp;정렬한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;gt_data_0101&nbsp;BY&nbsp;clearstatus&nbsp;DESCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;termdays&nbsp;&nbsp;&nbsp;&nbsp;DESCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;due_date&nbsp;&nbsp;&nbsp;&nbsp;ASCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;kunnr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ASCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;belnr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ASCENDING.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0100&nbsp;Header&nbsp;영역의&nbsp;건수와&nbsp;금액&nbsp;집계를&nbsp;갱신한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;set_header_0100.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CALC_NEW_RATE_AMOUNT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;비교환율&nbsp;기준&nbsp;원화금액과&nbsp;환율&nbsp;차이금액을&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;KRW&nbsp;전표는&nbsp;환율&nbsp;비교&nbsp;대상이&nbsp;아니므로&nbsp;기존&nbsp;원화금액을&nbsp;그대로&nbsp;사용한다.<br />
+*&&nbsp;-&nbsp;반제완료&nbsp;항목은&nbsp;환율&nbsp;변동에&nbsp;따른&nbsp;미결&nbsp;채권&nbsp;영향&nbsp;대상이&nbsp;아니므로&nbsp;차이를&nbsp;계산하지&nbsp;않는다.<br />
+*&&nbsp;-&nbsp;USD&nbsp;등&nbsp;외화&nbsp;미결&nbsp;항목만&nbsp;비교환율&nbsp;기준&nbsp;원화금액을&nbsp;재계산한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CALC_NEW_RATE_AMOUNT<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;P_WAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-WAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;P_WRBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-WRBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;P_DMBTR_ORG&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-DMBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;P_CLEARSTATUS&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-CLEARSTATUS<br />
+&nbsp;&nbsp;CHANGING&nbsp;P_DMBTR_NEW&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-DMBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;P_DMBTR_DIFF&nbsp;&nbsp;TYPE&nbsp;ZCDS_D1_FI_0004-DMBTR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;비교환율이&nbsp;없거나,&nbsp;KRW&nbsp;전표이거나,&nbsp;반제완료&nbsp;항목이면&nbsp;기존&nbsp;원화금액을&nbsp;유지한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GV_NEW_RATE&nbsp;=&nbsp;0<br />
+&nbsp;&nbsp;OR&nbsp;P_WAERS&nbsp;=&nbsp;GV_WAERS_KRW<br />
+&nbsp;&nbsp;OR&nbsp;P_CLEARSTATUS&nbsp;EQ&nbsp;GC_CLEARED.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;P_DMBTR_NEW&nbsp;&nbsp;=&nbsp;P_DMBTR_ORG.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;P_DMBTR_DIFF&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;외화&nbsp;미결&nbsp;채권은&nbsp;비교환율&nbsp;기준&nbsp;원화금액을&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_DMBTR_NEW&nbsp;=&nbsp;P_WRBTR&nbsp;*&nbsp;GV_NEW_RATE&nbsp;/&nbsp;100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;환율&nbsp;차이&nbsp;=&nbsp;비교환율&nbsp;원화금액&nbsp;-&nbsp;기존&nbsp;원화금액<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_DMBTR_DIFF&nbsp;=&nbsp;P_DMBTR_NEW&nbsp;-&nbsp;P_DMBTR_ORG.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_HEADER_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;상단&nbsp;Header&nbsp;영역에&nbsp;표시할&nbsp;건수와&nbsp;금액을&nbsp;집계한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;전체,&nbsp;미결,&nbsp;반제완료,&nbsp;만기초과&nbsp;건수를&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;거래통화&nbsp;기준&nbsp;USD/KRW&nbsp;금액을&nbsp;분리&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;비교환율&nbsp;적용&nbsp;후&nbsp;원화금액도&nbsp;함께&nbsp;집계한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_HEADER_0100.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GV_ALL,&nbsp;GV_OPEN,&nbsp;GV_CLEAR,&nbsp;GV_OVER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_USD,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN_USD,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_USD,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER_USD,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_KRW,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN_KRW,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_KRW,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER_KRW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_NEW_KRW,&nbsp;&nbsp;&nbsp;GV_OPEN_NEW_KRW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_NEW_KRW,&nbsp;GV_OVER_NEW_KRW.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;GS_DATA_0101.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;전체&nbsp;건수와&nbsp;전체&nbsp;금액&nbsp;집계<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_USD.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_USD&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_KRW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_KRW&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_ALL_NEW_KRW&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;상태&nbsp;구간별&nbsp;건수와&nbsp;금액&nbsp;집계<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;GS_DATA_0101-TERMCAT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-033&nbsp;:&nbsp;만기전<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-032&nbsp;:&nbsp;만기임박<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-033<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;TEXT-032<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;TEXT-031.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_USD.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN_USD&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_KRW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN_KRW&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OPEN_NEW_KRW&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-034.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_USD.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_USD&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_KRW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_KRW&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_CLEAR_NEW_KRW&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;만기초과&nbsp;항목은&nbsp;별도&nbsp;위험&nbsp;구간으로&nbsp;한&nbsp;번&nbsp;더&nbsp;집계한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GS_DATA_0101-TERMCAT&nbsp;=&nbsp;TEXT-031.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_USD.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER_USD&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;GS_DATA_0101-WAERS&nbsp;=&nbsp;GV_WAERS_KRW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER_KRW&nbsp;+=&nbsp;GS_DATA_0101-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_OVER_NEW_KRW&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;APPLY_NEW_RATE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;사용자가&nbsp;입력한&nbsp;비교환율을&nbsp;현재&nbsp;조회&nbsp;데이터에&nbsp;적용한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;DB를&nbsp;다시&nbsp;조회하지&nbsp;않는다.<br />
+*&&nbsp;-&nbsp;이미&nbsp;조회된&nbsp;GT_DATA_0101&nbsp;기준으로&nbsp;DMBTR_NEW&nbsp;/&nbsp;DMBTR_DIFF만&nbsp;재계산한다.<br />
+*&&nbsp;-&nbsp;환율&nbsp;차이에&nbsp;따른&nbsp;셀&nbsp;색상도&nbsp;다시&nbsp;구성한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM APPLY_NEW_RATE.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0101&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;WA&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CALC_NEW_RATE_AMOUNT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-WAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-WRBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-DMBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-CLEARSTATUS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;WA&gt;-DMBTR_NEW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-DMBTR_DIFF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;WA&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;ADD_DIFF_CELL_COLOR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;'DMBTR_DIFF'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;WA&gt;-DMBTR_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;WA&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALL_ALV<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;비교환율&nbsp;적용&nbsp;후&nbsp;현재&nbsp;생성된&nbsp;ALV/Chart를&nbsp;갱신한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;0101&nbsp;목록은&nbsp;현재&nbsp;Internal&nbsp;Table&nbsp;기준으로&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;0102&nbsp;채권기간&nbsp;분석은&nbsp;구간별/고객별&nbsp;데이터를&nbsp;재집계한&nbsp;뒤&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;0103&nbsp;고객별&nbsp;분석은&nbsp;고객별&nbsp;미결&nbsp;데이터를&nbsp;재집계한&nbsp;뒤&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;아직&nbsp;사용자가&nbsp;진입하지&nbsp;않아&nbsp;객체가&nbsp;생성되지&nbsp;않은&nbsp;탭은&nbsp;건너뛴다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_ALL_ALV.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0101&nbsp;전체&nbsp;목록&nbsp;갱신<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_ALV_0101&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0101.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;채권기간&nbsp;분석&nbsp;갱신<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0102&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_SUM_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_CUST_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0102.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0103&nbsp;고객별&nbsp;미결&nbsp;분석&nbsp;갱신<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0103&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_DATA_0103.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0103.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CALL_CLEARING_PROGRAM<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;선택한&nbsp;미결&nbsp;항목을&nbsp;기준으로&nbsp;반제&nbsp;프로그램을&nbsp;호출한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0101&nbsp;ALV에서&nbsp;선택한&nbsp;행을&nbsp;확인한다.<br />
+*&&nbsp;2.&nbsp;반제는&nbsp;한&nbsp;번에&nbsp;한&nbsp;전표만&nbsp;처리하도록&nbsp;제한한다.<br />
+*&&nbsp;3.&nbsp;이미&nbsp;반제된&nbsp;전표는&nbsp;호출하지&nbsp;않는다.<br />
+*&&nbsp;4.&nbsp;고객&nbsp;전표만&nbsp;반제&nbsp;프로그램으로&nbsp;넘긴다.<br />
+*&&nbsp;5.&nbsp;반제&nbsp;프로그램이&nbsp;사용할&nbsp;Key를&nbsp;ABAP&nbsp;Memory에&nbsp;저장한다.<br />
+*&&nbsp;6.&nbsp;반제&nbsp;프로그램&nbsp;Transaction을&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CALL_CLEARING_PROGRAM.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LT_ROWS&nbsp;&nbsp;TYPE&nbsp;LVC_T_ROW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_ROW&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_S_ROW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_DATA&nbsp;&nbsp;TYPE&nbsp;TY_DATA_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_PARAM&nbsp;TYPE&nbsp;TY_CLEAR_PARAM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0101&nbsp;ALV에서&nbsp;사용자가&nbsp;선택한&nbsp;행을&nbsp;가져온다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_ALV_0101-&gt;GET_SELECTED_ROWS(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ET_INDEX_ROWS&nbsp;=&nbsp;LT_ROWS<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LINES(&nbsp;LT_ROWS&nbsp;)&nbsp;&lt;&gt;&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;370&nbsp;:&nbsp;반제할&nbsp;전표를&nbsp;한&nbsp;건만&nbsp;선택하세요.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S370&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택된&nbsp;ALV&nbsp;행의&nbsp;채권&nbsp;데이터를&nbsp;읽는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;LT_ROWS&nbsp;INTO&nbsp;LS_ROW&nbsp;INDEX&nbsp;1.<br />
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;LS_DATA&nbsp;INDEX&nbsp;LS_ROW-INDEX.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;369&nbsp;:&nbsp;선택&nbsp;데이터를&nbsp;찾을&nbsp;수&nbsp;없습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S369&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;이미&nbsp;반제된&nbsp;전표는&nbsp;반제&nbsp;프로그램으로&nbsp;넘기지&nbsp;않는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LS_DATA-AUGBL&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;367&nbsp;:&nbsp;이미&nbsp;반제된&nbsp;전표입니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S367&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객코드가&nbsp;없는&nbsp;항목은&nbsp;고객&nbsp;반제&nbsp;대상이&nbsp;아니므로&nbsp;제외한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LS_DATA-KUNNR&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;368&nbsp;:&nbsp;고객&nbsp;전표만&nbsp;반제&nbsp;가능합니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S368&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;반제&nbsp;프로그램에서&nbsp;사용할&nbsp;호출&nbsp;파라미터를&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LS_PARAM-TAB&nbsp;&nbsp;&nbsp;=&nbsp;'FC2'.<br />
+&nbsp;&nbsp;LS_PARAM-BUKRS&nbsp;=&nbsp;LS_DATA-BUKRS.<br />
+&nbsp;&nbsp;LS_PARAM-GJAHR&nbsp;=&nbsp;LS_DATA-GJAHR.<br />
+&nbsp;&nbsp;LS_PARAM-BUDAT&nbsp;=&nbsp;LS_DATA-BUDAT.<br />
+&nbsp;&nbsp;LS_PARAM-BELNR&nbsp;=&nbsp;LS_DATA-BELNR.<br />
+&nbsp;&nbsp;LS_PARAM-KUNNR&nbsp;=&nbsp;LS_DATA-KUNNR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;반제&nbsp;프로그램이&nbsp;읽을&nbsp;수&nbsp;있도록&nbsp;ABAP&nbsp;Memory에&nbsp;전달&nbsp;데이터를&nbsp;저장한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;EXPORT&nbsp;LS_CLEAR_PARAM&nbsp;=&nbsp;LS_PARAM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TO&nbsp;MEMORY&nbsp;ID&nbsp;'ZD1FI_CLEAR_PARAM'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;반제&nbsp;프로그램&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;TRANSACTION&nbsp;'ZD1FI0010'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_DEFAULT_RATE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;비교환율&nbsp;기본값을&nbsp;조회한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;USD&nbsp;→&nbsp;KRW&nbsp;환율&nbsp;중&nbsp;오늘&nbsp;이전의&nbsp;최신&nbsp;환율을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회된&nbsp;환율은&nbsp;0100&nbsp;화면의&nbsp;비교환율&nbsp;기본값으로&nbsp;사용한다.<br />
+*&&nbsp;-&nbsp;환율&nbsp;안내&nbsp;문구도&nbsp;함께&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM GET_DEFAULT_RATE.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_RATE&nbsp;TYPE&nbsp;ZTD1FI0006.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GV_NEW_RATE.<br />
+<br />
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;*<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0006<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;@LS_RATE<br />
+&nbsp;&nbsp;&nbsp;WHERE&nbsp;FCURR&nbsp;=&nbsp;@GV_WAERS_USD<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;TCURR&nbsp;=&nbsp;@GV_WAERS_KRW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GDATU&nbsp;=&nbsp;(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SELECT&nbsp;MAX(&nbsp;GDATU&nbsp;)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0006<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;FCURR&nbsp;=&nbsp;@GV_WAERS_USD<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;TCURR&nbsp;=&nbsp;@GV_WAERS_KRW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GDATU&nbsp;&lt;=&nbsp;@SY-DATUM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0<br />
+&nbsp;&nbsp;AND&nbsp;LS_RATE-UKURS&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_NEW_RATE&nbsp;=&nbsp;LS_RATE-UKURS.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;SET_RATE_DESC.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;ADD_DIFF_CELL_COLOR<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;환율&nbsp;차이금액&nbsp;셀에&nbsp;표시&nbsp;색상을&nbsp;지정한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;차이금액이&nbsp;0이면&nbsp;색상을&nbsp;지정하지&nbsp;않는다.<br />
+*&&nbsp;-&nbsp;양수이면&nbsp;원화&nbsp;기준&nbsp;채권금액&nbsp;증가로&nbsp;보고&nbsp;초록&nbsp;계열로&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;음수이면&nbsp;원화&nbsp;기준&nbsp;채권금액&nbsp;감소로&nbsp;보고&nbsp;빨강&nbsp;계열로&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM ADD_DIFF_CELL_COLOR<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PV_FIELD&nbsp;&nbsp;TYPE&nbsp;LVC_FNAME<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_AMOUNT&nbsp;TYPE&nbsp;ANY<br />
+&nbsp;&nbsp;CHANGING&nbsp;PT_COLOR&nbsp;&nbsp;TYPE&nbsp;LVC_T_SCOL.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LS_COLOR&nbsp;&nbsp;TYPE&nbsp;LVC_S_SCOL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMOUNT&nbsp;TYPE&nbsp;P&nbsp;LENGTH&nbsp;16&nbsp;DECIMALS&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LS_COLOR.<br />
+<br />
+&nbsp;&nbsp;LV_AMOUNT&nbsp;=&nbsp;PV_AMOUNT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_AMOUNT&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;LS_COLOR-FNAME&nbsp;=&nbsp;PV_FIELD.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_AMOUNT&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-COL&nbsp;=&nbsp;5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-INT&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-INV&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;ELSEIF&nbsp;LV_AMOUNT&nbsp;&lt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-COL&nbsp;=&nbsp;6.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-INT&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_COLOR-COLOR-INV&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;APPEND&nbsp;LS_COLOR&nbsp;TO&nbsp;PT_COLOR.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_RATE_DESC<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;화면에&nbsp;표시할&nbsp;비교환율&nbsp;안내&nbsp;문구를&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;비교환율이&nbsp;있으면&nbsp;현재&nbsp;적용&nbsp;중인&nbsp;USD&nbsp;→&nbsp;KRW&nbsp;환율을&nbsp;보여준다.<br />
+*&&nbsp;-&nbsp;비교환율이&nbsp;없으면&nbsp;사용자에게&nbsp;환율&nbsp;입력&nbsp;후&nbsp;적용하도록&nbsp;안내한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_RATE_DESC.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GV_NEW_RATE&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-036&nbsp;:&nbsp;적용중:&nbsp;1&nbsp;USD&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-037&nbsp;:&nbsp;KRW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_RATE_DESC&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|{&nbsp;TEXT-036&nbsp;}&nbsp;{&nbsp;GV_NEW_RATE&nbsp;DECIMALS&nbsp;=&nbsp;2&nbsp;NUMBER&nbsp;=&nbsp;USER&nbsp;}&nbsp;{&nbsp;TEXT-037&nbsp;}|.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-038&nbsp;:&nbsp;환율&nbsp;미입력&nbsp;(입력&nbsp;후&nbsp;[환율적용]&nbsp;클릭)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_RATE_DESC&nbsp;=&nbsp;TEXT-038.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

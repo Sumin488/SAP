@@ -1,0 +1,119 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>SAPMZD1FI0016</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: SAPMZD1FI0016</h2>
+<h3> Description: [FI] 지급결재 상신 관리</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Program&nbsp;ID&nbsp;&nbsp;:&nbsp;SAPMZD1FI0016<br />
+*&&nbsp;Program&nbsp;Name:&nbsp;대금지급&nbsp;결재&nbsp;상신&nbsp;관리<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;FI&nbsp;미결&nbsp;매입채무&nbsp;전표를&nbsp;공급업체별로&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;지급&nbsp;대상&nbsp;전표를&nbsp;선택하여&nbsp;결재&nbsp;상신&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Main&nbsp;Functions<br />
+*&&nbsp;-&nbsp;Selection&nbsp;Screen&nbsp;조건&nbsp;기준&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;조회<br />
+*&&nbsp;-&nbsp;공급업체별&nbsp;지급&nbsp;대상&nbsp;요약&nbsp;ALV&nbsp;출력<br />
+*&&nbsp;-&nbsp;선택&nbsp;공급업체별&nbsp;지급&nbsp;대상&nbsp;상세&nbsp;ALV&nbsp;출력<br />
+*&&nbsp;-&nbsp;전표&nbsp;단건&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;및&nbsp;중복&nbsp;검증<br />
+*&&nbsp;-&nbsp;결재번호&nbsp;채번&nbsp;후&nbsp;결재&nbsp;테이블(ZTD1FI0017)에&nbsp;상신&nbsp;데이터&nbsp;생성<br />
+*&<br />
+*&&nbsp;Main&nbsp;Tables&nbsp;/&nbsp;Views<br />
+*&&nbsp;-&nbsp;ZDVD1FI0003&nbsp;:&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;조회&nbsp;View<br />
+*&&nbsp;-&nbsp;ZTD1FI0017&nbsp;&nbsp;:&nbsp;결재&nbsp;상신/승인&nbsp;관리&nbsp;테이블<br />
+*&&nbsp;-&nbsp;ZSD1FI0016&nbsp;&nbsp;:&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;화면&nbsp;Structure<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+PROGRAM SAPMZD1FI0016.<br />
+<br />
+include <a href ="mzd1fi0016top.html">MZD1FI0016TOP</a>.  " 전역 Data / ALV / Internal Table / 결재 처리 변수<br />
+include <a href ="mzd1fi0016scr.html">MZD1FI0016SCR</a>.  " Selection Screen 조회조건<br />
+include <a href ="mzd1fi0016cls.html">MZD1FI0016CLS</a>.  " ALV Event Handler Class<br />
+include <a href ="mzd1fi0016o01.html">MZD1FI0016O01</a>.  " PBO Module<br />
+include <a href ="mzd1fi0016i01.html">MZD1FI0016I01</a>.  " PAI Module<br />
+include <a href ="mzd1fi0016f01.html">MZD1FI0016F01</a>.  " FORM Routine<br />
+<br />
+   </div>
+   <div class="codeComment">
+*GUI&nbsp;Texts<br />
+*----------------------------------------------------------<br />
+*&nbsp;T0100&nbsp;--&gt;&nbsp;[FI]&nbsp;지급결재&nbsp;상신&nbsp;관리<br />
+*&nbsp;T0110&nbsp;--&gt;&nbsp;[FI]&nbsp;지급결재&nbsp;상신&nbsp;검토<br />
+<br />
+<br />
+*Selection&nbsp;texts<br />
+*----------------------------------------------------------<br />
+*&nbsp;PA_BUKRS&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;PA_GJAHR&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;SO_BELNR&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;SO_BUDAT&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;SO_LIFNR&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+<br />
+<br />
+*Messages<br />
+*----------------------------------------------------------<br />
+*<br />
+*&nbsp;Message&nbsp;class:&nbsp;Hard&nbsp;coded<br />
+*&nbsp;&nbsp;&nbsp;결재&nbsp;상신을&nbsp;취소했습니다.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

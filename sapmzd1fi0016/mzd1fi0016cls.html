@@ -1,0 +1,213 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0016CLS</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0016CLS</h2>
+<h3> Description: Local Class</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0016CLS<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;ALV&nbsp;Event&nbsp;Handler&nbsp;Class<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단&nbsp;ALV&nbsp;Hotspot&nbsp;클릭&nbsp;이벤트를&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV&nbsp;Toolbar에&nbsp;결재&nbsp;상신&nbsp;버튼을&nbsp;추가한다.<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV&nbsp;사용자&nbsp;명령을&nbsp;받아&nbsp;결재&nbsp;상신&nbsp;로직을&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+CLASS lcl_event_handler DEFINITION.<br />
+&nbsp;&nbsp;PUBLIC&nbsp;SECTION.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;상단&nbsp;ALV&nbsp;공급업체/공급업체명&nbsp;클릭&nbsp;시&nbsp;하단&nbsp;상세&nbsp;조회<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;handle_hotspot_click<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;hotspot_click&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_row_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_column_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;es_row_no,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;하단&nbsp;ALV&nbsp;Toolbar에&nbsp;상신&nbsp;버튼&nbsp;추가<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;handle_toolbar_bottom<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;toolbar&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_object<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_interactive,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;하단&nbsp;ALV&nbsp;상신&nbsp;버튼&nbsp;클릭&nbsp;이벤트&nbsp;처리<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;handle_user_command_bottom<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;user_command&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_ucomm.<br />
+ENDCLASS.<br />
+<br />
+CLASS lcl_event_handler IMPLEMENTATION.<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;handle_hotspot_click.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;상단&nbsp;ALV에서&nbsp;공급업체&nbsp;또는&nbsp;공급업체명&nbsp;클릭&nbsp;시에만&nbsp;상세&nbsp;조회&nbsp;수행<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;e_column_id-fieldname&nbsp;EQ&nbsp;'LIFNR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;e_column_id-fieldname&nbsp;EQ&nbsp;'NAME1'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;클릭한&nbsp;상단&nbsp;ALV&nbsp;Row의&nbsp;공급업체/통화&nbsp;정보를&nbsp;읽는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;read_top_row_0100&nbsp;USING&nbsp;es_row_no-row_id.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;gs_top_pick-lifnr&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택&nbsp;공급업체&nbsp;+&nbsp;통화&nbsp;기준으로&nbsp;하단&nbsp;지급&nbsp;대상&nbsp;상세를&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;get_bottom_data_0100&nbsp;USING&nbsp;gs_top_pick-lifnr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_top_pick-waers.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;refresh_bottom_alv_0100.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;handle_toolbar_bottom.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DATA:&nbsp;ls_button&nbsp;TYPE&nbsp;stb_button.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;하단&nbsp;ALV에서는&nbsp;조회/상신&nbsp;목적이므로&nbsp;불필요한&nbsp;행&nbsp;편집&nbsp;버튼&nbsp;제거<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&APPEND'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&INSERT_ROW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&DELETE_ROW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&COPY'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&COPY_ROW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&CUT'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&PASTE'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DELETE&nbsp;e_object-&gt;mt_toolbar&nbsp;WHERE&nbsp;function&nbsp;EQ&nbsp;'&LOCAL&UNDO'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Toolbar&nbsp;구분선&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_button.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_button-butn_type&nbsp;=&nbsp;3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_button&nbsp;TO&nbsp;e_object-&gt;mt_toolbar.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;결재&nbsp;상신&nbsp;버튼&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_button.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_button-function&nbsp;&nbsp;=&nbsp;'REQ_B'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_button-icon&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;icon_release.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_button-text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'상신'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_button-quickinfo&nbsp;=&nbsp;'선택&nbsp;전표&nbsp;결재&nbsp;상신'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_button&nbsp;TO&nbsp;e_object-&gt;mt_toolbar.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;handle_user_command_bottom.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;e_ucomm.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ_B'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;하단&nbsp;ALV에서&nbsp;선택한&nbsp;전표를&nbsp;기준으로&nbsp;상신&nbsp;검토&nbsp;및&nbsp;팝업&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;submit_approval_0100.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+ENDCLASS.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

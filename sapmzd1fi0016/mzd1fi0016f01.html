@@ -1,0 +1,2102 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0016F01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0016F01</h2>
+<h3> Description: FORM-Routines</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0016F01<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;대금지급&nbsp;결재&nbsp;상신&nbsp;관리&nbsp;FORM&nbsp;Routine<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;화면&nbsp;0100의&nbsp;상단/하단&nbsp;ALV&nbsp;Object를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;지급&nbsp;대상&nbsp;매입채무&nbsp;전표를&nbsp;조회하고&nbsp;공급업체별로&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;공급업체&nbsp;선택&nbsp;시&nbsp;해당&nbsp;공급업체의&nbsp;지급&nbsp;대상&nbsp;상세&nbsp;전표를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV에서&nbsp;선택한&nbsp;전표&nbsp;1건에&nbsp;대해&nbsp;결재&nbsp;상신&nbsp;검토를&nbsp;수행한다.<br />
+*&&nbsp;-&nbsp;결재번호를&nbsp;채번하여&nbsp;결재&nbsp;테이블(ZTD1FI0017)에&nbsp;상신&nbsp;데이터를&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;Main&nbsp;Process<br />
+*&&nbsp;1.&nbsp;ALV&nbsp;Container&nbsp;/&nbsp;Splitter&nbsp;/&nbsp;Grid&nbsp;생성<br />
+*&&nbsp;2.&nbsp;ALV&nbsp;Layout&nbsp;/&nbsp;Field&nbsp;Catalog&nbsp;/&nbsp;Event&nbsp;설정<br />
+*&&nbsp;3.&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;조회<br />
+*&&nbsp;4.&nbsp;결재상태&nbsp;조회&nbsp;및&nbsp;화면&nbsp;표시값&nbsp;구성<br />
+*&&nbsp;5.&nbsp;공급업체별&nbsp;상단&nbsp;ALV&nbsp;집계<br />
+*&&nbsp;6.&nbsp;선택&nbsp;공급업체&nbsp;하단&nbsp;ALV&nbsp;상세&nbsp;구성<br />
+*&&nbsp;7.&nbsp;단건&nbsp;결재&nbsp;상신&nbsp;검토<br />
+*&&nbsp;8.&nbsp;결재번호&nbsp;채번&nbsp;및&nbsp;결재&nbsp;테이블&nbsp;Insert<br />
+*&&nbsp;9.&nbsp;화면&nbsp;Internal&nbsp;Table&nbsp;결재상태&nbsp;즉시&nbsp;반영<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_OBJECT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면&nbsp;0100의&nbsp;Custom&nbsp;Container와&nbsp;Splitter&nbsp;Container를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;화면을&nbsp;상단/하단&nbsp;2개&nbsp;영역으로&nbsp;분할한다.<br />
+*&&nbsp;-&nbsp;상단에는&nbsp;공급업체별&nbsp;요약&nbsp;ALV를&nbsp;배치한다.<br />
+*&&nbsp;-&nbsp;하단에는&nbsp;선택&nbsp;공급업체의&nbsp;지급&nbsp;대상&nbsp;상세&nbsp;ALV를&nbsp;배치한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_OBJECT_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;Main&nbsp;Custom&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_MAIN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CCON'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Splitter&nbsp;Container&nbsp;생성<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;ROWS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2&nbsp;:&nbsp;상단/하단&nbsp;영역<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;COLUMNS&nbsp;=&nbsp;1&nbsp;:&nbsp;좌우&nbsp;분할&nbsp;없음<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_SPLITTER<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;&nbsp;=&nbsp;GO_CONT_MAIN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROWS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMNS&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;상단&nbsp;Container&nbsp;취득<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLITTER-&gt;GET_CONTAINER<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RECEIVING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER&nbsp;=&nbsp;GO_CONT_TOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;하단&nbsp;Container&nbsp;취득<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLITTER-&gt;GET_CONTAINER<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RECEIVING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER&nbsp;=&nbsp;GO_CONT_BOTTOM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;상단&nbsp;요약&nbsp;영역&nbsp;높이&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLITTER-&gt;SET_ROW_HEIGHT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HEIGHT&nbsp;=&nbsp;35.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;상단/하단&nbsp;ALV&nbsp;Grid&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_TOP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_TOP.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_BOTTOM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_BOTTOM.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_LAYOUT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단/하단&nbsp;ALV의&nbsp;Layout&nbsp;속성을&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;Zebra,&nbsp;Column&nbsp;Width&nbsp;자동&nbsp;조정,&nbsp;선택모드,&nbsp;Grid&nbsp;Title을&nbsp;지정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_LAYOUT_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;상단&nbsp;ALV&nbsp;Layout<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_LAYOUT_TOP.<br />
+&nbsp;&nbsp;GS_LAYOUT_TOP-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;줄무늬&nbsp;표시<br />
+&nbsp;&nbsp;GS_LAYOUT_TOP-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;Column&nbsp;Width&nbsp;자동&nbsp;최적화<br />
+&nbsp;&nbsp;GS_LAYOUT_TOP-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;Row&nbsp;선택&nbsp;가능<br />
+&nbsp;&nbsp;GS_LAYOUT_TOP-GRID_TITLE&nbsp;=&nbsp;'공급업체별&nbsp;지급&nbsp;대상&nbsp;요약'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;하단&nbsp;ALV&nbsp;Layout<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_LAYOUT_BOTTOM.<br />
+&nbsp;&nbsp;GS_LAYOUT_BOTTOM-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_BOTTOM-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_BOTTOM-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;GS_LAYOUT_BOTTOM-GRID_TITLE&nbsp;=&nbsp;'선택&nbsp;공급업체&nbsp;지급&nbsp;대상&nbsp;상세'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_FIELDCATALOG_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단/하단&nbsp;ALV에&nbsp;출력할&nbsp;Field&nbsp;Catalog를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;금액&nbsp;필드는&nbsp;통화&nbsp;필드와&nbsp;연결한다.<br />
+*&&nbsp;-&nbsp;공급업체/전표번호는&nbsp;주요&nbsp;식별값이므로&nbsp;Hotspot&nbsp;또는&nbsp;Key&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_FIELDCATALOG_0100 .<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GT_FCAT_TOP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;TOP&nbsp;ALV&nbsp;Field&nbsp;Catalog<br />
+*&nbsp;-&nbsp;공급업체별&nbsp;미결건수,&nbsp;결재상태별&nbsp;건수,&nbsp;총&nbsp;거래금액&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'LIFNR'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'공급업체'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-HOTSPOT&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'NAME1'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'공급업체명'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-HOTSPOT&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;2.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'통화'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;3.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'OPENITEMCNT'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'미결건수'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;4.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'NOTREQCNT'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'미상신'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;5.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'REQCNT'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'상신중'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;6.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'APRCNT'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'승인'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;7.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;=&nbsp;'REJCNT'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'반려'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;8.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_TOP.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-FIELDNAME&nbsp;&nbsp;=&nbsp;'TOTALWRBTR'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COLTEXT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'총&nbsp;거래금액'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_TOP-COL_POS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;9.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_TOP&nbsp;TO&nbsp;GT_FCAT_TOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;BOTTOM&nbsp;ALV&nbsp;Field&nbsp;Catalog<br />
+*&nbsp;-&nbsp;선택한&nbsp;공급업체의&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;Item&nbsp;상세&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'APVICON'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'결재'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-ICON&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'BELNR'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'전표번호'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-HOTSPOT&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'GJAHR'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'회계연도'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;2.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'BUZEI'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'항목'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;3.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;&nbsp;=&nbsp;'WRBTR'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'거래금액'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;4.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'거래통화'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;5.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;&nbsp;=&nbsp;'DMBTR'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'로컬금액'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;6.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'로컬통화'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;7.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'ZFBDT'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'지급기준일'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;8.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'DUEDATE'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'지급기한'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;9.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'DUETXT'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'지급상태'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;10.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'APVNO'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'결재번호'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;11.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'APVSTATTXT'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'결재상태'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;12.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'SGTXT'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'전표텍스트'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;13.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'BANKID'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'은행ID'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;14.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_FCAT_BOTTOM.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-FIELDNAME&nbsp;=&nbsp;'BANKNM'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;'은행명'.<br />
+&nbsp;&nbsp;GS_FCAT_BOTTOM-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;15.<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_FCAT_BOTTOM&nbsp;TO&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_DATA_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단/하단&nbsp;ALV를&nbsp;최초&nbsp;출력한다.<br />
+*&&nbsp;-&nbsp;Layout,&nbsp;Field&nbsp;Catalog,&nbsp;Internal&nbsp;Table을&nbsp;ALV&nbsp;Grid에&nbsp;연결한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_DATA_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;상단&nbsp;ALV&nbsp;최초&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_TOP-&gt;SET_TABLE_FOR_FIRST_DISPLAY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_TOP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_TOP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_TOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;하단&nbsp;ALV&nbsp;최초&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;SET_TABLE_FOR_FIRST_DISPLAY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_BOTTOM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_BOTTOM_DISP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_BOTTOM.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_DATA_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단/하단&nbsp;ALV를&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;IS_STABLE&nbsp;옵션을&nbsp;사용하여&nbsp;스크롤&nbsp;및&nbsp;Column&nbsp;위치를&nbsp;유지한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_DATA_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;ALV&nbsp;Refresh&nbsp;시&nbsp;Row&nbsp;/&nbsp;Column&nbsp;위치&nbsp;유지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GS_STBL-ROW&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_STBL-COL&nbsp;=&nbsp;ABAP_ON.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;상단&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_ALV_TOP&nbsp;IS&nbsp;BOUND.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_TOP-&gt;SET_FRONTEND_LAYOUT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_TOP.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_TOP-&gt;REFRESH_TABLE_DISPLAY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_STABLE&nbsp;=&nbsp;GS_STBL.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;하단&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_ALV_BOTTOM&nbsp;IS&nbsp;BOUND.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;SET_FRONTEND_LAYOUT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;REFRESH_TABLE_DISPLAY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_STABLE&nbsp;=&nbsp;GS_STBL.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_EVENT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;ALV&nbsp;Event&nbsp;Handler를&nbsp;등록한다.<br />
+*&&nbsp;-&nbsp;상단&nbsp;ALV&nbsp;Hotspot&nbsp;클릭&nbsp;이벤트와&nbsp;하단&nbsp;ALV&nbsp;Toolbar/User&nbsp;Command를&nbsp;연결한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_EVENT_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;상단&nbsp;ALV&nbsp;공급업체&nbsp;클릭&nbsp;이벤트<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;HANDLE_HOTSPOT_CLICK&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;GO_ALV_TOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;하단&nbsp;ALV&nbsp;Toolbar&nbsp;및&nbsp;버튼&nbsp;Command&nbsp;이벤트<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;HANDLE_TOOLBAR_BOTTOM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;GO_ALV_BOTTOM.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;HANDLE_USER_COMMAND_BOTTOM&nbsp;&nbsp;FOR&nbsp;GO_ALV_BOTTOM.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_TOP_DATA_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Selection&nbsp;Screen&nbsp;조건에&nbsp;맞는&nbsp;지급&nbsp;대상&nbsp;전표를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회된&nbsp;전표의&nbsp;결재상태를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;공급업체별&nbsp;요약&nbsp;ALV&nbsp;데이터를&nbsp;재구성한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;ZDVD1FI0003&nbsp;View&nbsp;기준으로&nbsp;지급&nbsp;대상&nbsp;데이터를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;BELNR&nbsp;LIKE&nbsp;'2%'&nbsp;조건으로&nbsp;매입채무&nbsp;계열&nbsp;전표만&nbsp;대상으로&nbsp;한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM GET_TOP_DATA_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;조회&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REFRESH:&nbsp;GT_BASE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_TOP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_APV_MAP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;BUKRS,&nbsp;BELNR,&nbsp;GJAHR,&nbsp;BUZEI,&nbsp;LIFNR,&nbsp;NAME1,&nbsp;WAERS,&nbsp;WRBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR,&nbsp;ZWAERS,&nbsp;ZFBDT,&nbsp;DUE_DATE,&nbsp;SGTXT,&nbsp;BANK_ID,&nbsp;BANK_NM,&nbsp;BUDAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZDVD1FI0003<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;@PA_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;@PA_GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BUDAT&nbsp;IN&nbsp;@SO_BUDAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;IN&nbsp;@SO_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;LIFNR&nbsp;IN&nbsp;@SO_LIFNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;LIKE&nbsp;'2%'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ORDER&nbsp;BY&nbsp;LIFNR,&nbsp;WAERS,&nbsp;BELNR,&nbsp;BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;@GT_BASE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;조회&nbsp;전표&nbsp;기준&nbsp;결재상태&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;LOAD_APPROVAL_STATUS_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;공급업체별&nbsp;상단&nbsp;ALV&nbsp;집계<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;REBUILD_TOP_FROM_BASE_0100.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;LOAD_APPROVAL_STATUS_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;조회된&nbsp;지급&nbsp;대상&nbsp;전표의&nbsp;결재상태를&nbsp;ZTD1FI0017에서&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;전표&nbsp;Item별&nbsp;최신&nbsp;결재번호&nbsp;기준으로&nbsp;1건만&nbsp;남긴다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;GT_BASE가&nbsp;비어있으면&nbsp;FOR&nbsp;ALL&nbsp;ENTRIES&nbsp;전체&nbsp;조회를&nbsp;방지하기&nbsp;위해&nbsp;RETURN한다.<br />
+*&&nbsp;-&nbsp;APV_NO&nbsp;DESCENDING&nbsp;정렬&nbsp;후&nbsp;중복&nbsp;제거하여&nbsp;최신&nbsp;결재&nbsp;건을&nbsp;사용한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM LOAD_APPROVAL_STATUS_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;결재상태&nbsp;매핑&nbsp;테이블&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REFRESH&nbsp;GT_APV_MAP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;지급&nbsp;대상&nbsp;전표가&nbsp;없으면&nbsp;결재상태&nbsp;조회&nbsp;생략<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GT_BASE&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;지급&nbsp;대상&nbsp;전표별&nbsp;결재상태&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;BUKRS,&nbsp;BELNR,&nbsp;GJAHR,&nbsp;BUZEI,&nbsp;APV_NO,&nbsp;APV_STAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0017<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;ALL&nbsp;ENTRIES&nbsp;IN&nbsp;@GT_BASE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;@GT_BASE-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;@GT_BASE-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;@GT_BASE-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BUZEI&nbsp;EQ&nbsp;@GT_BASE-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;@GT_APV_MAP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;전표&nbsp;Item별&nbsp;최신&nbsp;결재번호만&nbsp;유지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_APV_MAP&nbsp;BY&nbsp;BUKRS&nbsp;BELNR&nbsp;GJAHR&nbsp;BUZEI&nbsp;APV_NO&nbsp;DESCENDING.<br />
+&nbsp;&nbsp;DELETE&nbsp;ADJACENT&nbsp;DUPLICATES&nbsp;FROM&nbsp;GT_APV_MAP&nbsp;COMPARING&nbsp;BUKRS&nbsp;BELNR&nbsp;GJAHR&nbsp;BUZEI.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;이후&nbsp;Binary&nbsp;Search를&nbsp;위한&nbsp;Key&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_APV_MAP&nbsp;BY&nbsp;BUKRS&nbsp;BELNR&nbsp;GJAHR&nbsp;BUZEI.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_APV_STATUS_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;특정&nbsp;전표&nbsp;Item의&nbsp;결재상태&nbsp;코드,&nbsp;결재상태&nbsp;텍스트,&nbsp;결재번호를&nbsp;반환한다.<br />
+*&&nbsp;-&nbsp;결재&nbsp;테이블에&nbsp;데이터가&nbsp;없으면&nbsp;미상신&nbsp;상태인&nbsp;NEW로&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM GET_APV_STATUS_0100 USING    IV_BUKRS    TYPE ZTD1FI0017-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_BELNR&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_GJAHR&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_BUZEI&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;CV_APV_STAT&nbsp;TYPE&nbsp;ZTD1FI0017-APV_STAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;TYPE&nbsp;ZSD1FI0016-APVSTATTXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_NO&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;반환값&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;CV_APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;전표&nbsp;Item&nbsp;기준&nbsp;결재상태&nbsp;매핑&nbsp;데이터&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_APV_MAP&nbsp;INTO&nbsp;GS_APV_MAP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;BUKRS&nbsp;=&nbsp;IV_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BELNR&nbsp;=&nbsp;IV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GJAHR&nbsp;=&nbsp;IV_GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BUZEI&nbsp;=&nbsp;IV_BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;BINARY&nbsp;SEARCH.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;결재&nbsp;이력&nbsp;존재&nbsp;여부에&nbsp;따라&nbsp;상태&nbsp;결정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_NO&nbsp;&nbsp;&nbsp;=&nbsp;GS_APV_MAP-APV_NO.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_STAT&nbsp;=&nbsp;GS_APV_MAP-APV_STAT.<br />
+&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_STAT&nbsp;=&nbsp;'NEW'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;결재상태&nbsp;코드의&nbsp;화면&nbsp;표시&nbsp;텍스트&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CASE&nbsp;CV_APV_STAT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'NEW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;=&nbsp;'미상신'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;=&nbsp;'상신중'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'APR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;=&nbsp;'승인'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REJ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;=&nbsp;'반려'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CV_APV_TEXT&nbsp;=&nbsp;CV_APV_STAT.<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REBUILD_TOP_FROM_BASE_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;GT_BASE&nbsp;원천&nbsp;데이터를&nbsp;공급업체/통화&nbsp;단위로&nbsp;집계하여&nbsp;GT_TOP을&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;미결건수,&nbsp;총&nbsp;거래금액,&nbsp;결재상태별&nbsp;건수를&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;Loop<br />
+*&&nbsp;2.&nbsp;전표별&nbsp;결재상태&nbsp;조회<br />
+*&&nbsp;3.&nbsp;공급업체/통화&nbsp;기준&nbsp;기존&nbsp;집계&nbsp;Row&nbsp;확인<br />
+*&&nbsp;4.&nbsp;신규&nbsp;공급업체&nbsp;Row&nbsp;생성&nbsp;또는&nbsp;기존&nbsp;Row&nbsp;누적<br />
+*&&nbsp;5.&nbsp;상단&nbsp;ALV&nbsp;정렬<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REBUILD_TOP_FROM_BASE_0100 .<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_TABIX&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;SY-TABIX,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_STAT&nbsp;TYPE&nbsp;ZTD1FI0017-APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT&nbsp;TYPE&nbsp;ZSD1FI0016-APVSTATTXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;상단&nbsp;ALV&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GT_TOP[].<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;기준&nbsp;공급업체별&nbsp;집계<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_BASE&nbsp;INTO&nbsp;GS_BASE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;GS_TOP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TABIX,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;현재&nbsp;전표&nbsp;Item의&nbsp;결재상태&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;GET_APV_STATUS_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_APV_STAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-2.&nbsp;공급업체/통화&nbsp;단위&nbsp;기존&nbsp;집계&nbsp;Row&nbsp;확인<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_TOP&nbsp;INTO&nbsp;GS_TOP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;LIFNR&nbsp;=&nbsp;GS_BASE-LIFNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WAERS&nbsp;=&nbsp;GS_BASE-WAERS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-3.&nbsp;기존&nbsp;Row가&nbsp;없으면&nbsp;신규&nbsp;집계&nbsp;Row&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TABIX&nbsp;=&nbsp;SY-TABIX.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;GS_TOP.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-LIFNR&nbsp;=&nbsp;GS_BASE-LIFNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-NAME1&nbsp;=&nbsp;GS_BASE-NAME1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-WAERS&nbsp;=&nbsp;GS_BASE-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;GS_TOP&nbsp;TO&nbsp;GT_TOP.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TABIX&nbsp;=&nbsp;LINES(&nbsp;GT_TOP&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_TOP&nbsp;INTO&nbsp;GS_TOP&nbsp;INDEX&nbsp;LV_TABIX.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-4.&nbsp;미결건수&nbsp;및&nbsp;총&nbsp;거래금액&nbsp;누적<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-OPENITEMCNT&nbsp;=&nbsp;GS_TOP-OPENITEMCNT&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-TOTALWRBTR&nbsp;&nbsp;=&nbsp;GS_TOP-TOTALWRBTR&nbsp;+&nbsp;GS_BASE-WRBTR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-5.&nbsp;결재상태별&nbsp;건수&nbsp;누적<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;LV_APV_STAT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'NEW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-NOTREQCNT&nbsp;=&nbsp;GS_TOP-NOTREQCNT&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-REQCNT&nbsp;=&nbsp;GS_TOP-REQCNT&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'APR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-APRCNT&nbsp;=&nbsp;GS_TOP-APRCNT&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REJ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP-REJCNT&nbsp;=&nbsp;GS_TOP-REJCNT&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-6.&nbsp;집계&nbsp;결과&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;MODIFY&nbsp;GT_TOP&nbsp;FROM&nbsp;GS_TOP&nbsp;INDEX&nbsp;LV_TABIX.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;공급업체/통화&nbsp;기준&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_TOP&nbsp;BY&nbsp;LIFNR&nbsp;WAERS.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_BOTTOM_DATA_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단&nbsp;ALV에서&nbsp;선택한&nbsp;공급업체/통화&nbsp;기준으로&nbsp;하단&nbsp;상세&nbsp;데이터를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;지급&nbsp;대상&nbsp;전표의&nbsp;금액,&nbsp;지급기한,&nbsp;결재상태,&nbsp;은행정보를&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;결재상태&nbsp;텍스트와&nbsp;결재번호는&nbsp;GT_APV_MAP&nbsp;기준으로&nbsp;계산한다.<br />
+*&&nbsp;-&nbsp;결재상태&nbsp;아이콘,&nbsp;지급상태&nbsp;텍스트,&nbsp;정렬순서는&nbsp;SET_BOTTOM_DISPLAY_STYLE_0100에서&nbsp;계산한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM GET_BOTTOM_DATA_0100 USING IV_LIFNR TYPE ZDVD1FI0003-LIFNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_WAERS&nbsp;TYPE&nbsp;ZDVD1FI0003-WAERS.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_APV_STAT&nbsp;TYPE&nbsp;ZTD1FI0017-APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT&nbsp;TYPE&nbsp;ZSD1FI0016-APVSTATTXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;하단&nbsp;ALV&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GT_BOTTOM_DISP[].<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;선택&nbsp;공급업체/통화&nbsp;기준&nbsp;지급&nbsp;대상&nbsp;전표&nbsp;상세&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_BASE&nbsp;INTO&nbsp;GS_BASE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;LIFNR&nbsp;EQ&nbsp;IV_LIFNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;WAERS&nbsp;EQ&nbsp;IV_WAERS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;GS_BOTTOM_DISP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;전표&nbsp;Item별&nbsp;결재상태&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;GET_APV_STATUS_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BASE-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_APV_STAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-2.&nbsp;하단&nbsp;ALV&nbsp;표시&nbsp;데이터&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BUKRS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-BUKRS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BELNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-BELNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-GJAHR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-GJAHR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BUZEI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-BUZEI.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-LIFNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-LIFNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-NAME1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-NAME1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-WAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-WRBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-WRBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-DMBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-ZWAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-ZFBDT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-ZFBDT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-DUEDATE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-DUE_DATE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-SGTXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-SGTXT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BANKID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-BANK_ID.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BANKNM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BASE-BANK_NM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVNO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LV_APV_NO.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVSTATCALC&nbsp;=&nbsp;LV_APV_STAT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVSTATTXT&nbsp;&nbsp;=&nbsp;LV_APV_TEXT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-3.&nbsp;결재상태/지급상태&nbsp;아이콘&nbsp;및&nbsp;정렬순서&nbsp;계산<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_BOTTOM_DISPLAY_STYLE_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;GS_BOTTOM_DISP.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;GS_BOTTOM_DISP&nbsp;TO&nbsp;GT_BOTTOM_DISP.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;결재상태&nbsp;우선순위&nbsp;및&nbsp;지급기한&nbsp;기준&nbsp;정렬<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;미상신&nbsp;→&nbsp;반려&nbsp;→&nbsp;상신중&nbsp;→&nbsp;승인&nbsp;순서<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_BOTTOM_DISP&nbsp;BY&nbsp;APVSORT&nbsp;DUEDATE&nbsp;BELNR&nbsp;GJAHR&nbsp;BUZEI.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_BOTTOM_ALV_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV만&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;상단&nbsp;ALV&nbsp;공급업체&nbsp;선택&nbsp;후&nbsp;상세&nbsp;데이터&nbsp;변경&nbsp;시&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_BOTTOM_ALV_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;ALV&nbsp;Refresh&nbsp;시&nbsp;Row&nbsp;/&nbsp;Column&nbsp;위치&nbsp;유지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GS_STBL-ROW&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_STBL-COL&nbsp;=&nbsp;ABAP_ON.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;하단&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_ALV_BOTTOM&nbsp;IS&nbsp;BOUND.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;SET_FRONTEND_LAYOUT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_BOTTOM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;REFRESH_TABLE_DISPLAY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_STABLE&nbsp;=&nbsp;GS_STBL.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;READ_TOP_ROW_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;상단&nbsp;ALV에서&nbsp;클릭한&nbsp;Row의&nbsp;공급업체/통화&nbsp;정보를&nbsp;읽는다.<br />
+*&&nbsp;-&nbsp;해당&nbsp;값은&nbsp;하단&nbsp;상세&nbsp;ALV&nbsp;조회&nbsp;조건으로&nbsp;사용된다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM READ_TOP_ROW_0100 USING IV_ROW TYPE I.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_TOP_PICK.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;클릭한&nbsp;상단&nbsp;ALV&nbsp;Row&nbsp;정보&nbsp;읽기<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_TOP&nbsp;INTO&nbsp;GS_TOP_PICK&nbsp;INDEX&nbsp;IV_ROW.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SUBMIT_APPROVAL_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV에서&nbsp;선택한&nbsp;전표&nbsp;1건에&nbsp;대해&nbsp;결재&nbsp;상신&nbsp;검토를&nbsp;수행한다.<br />
+*&&nbsp;-&nbsp;검증에&nbsp;통과하면&nbsp;0110&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;팝업을&nbsp;호출한다.<br />
+*&<br />
+*&&nbsp;Validation<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV에서&nbsp;전표&nbsp;1건&nbsp;선택&nbsp;여부<br />
+*&&nbsp;-&nbsp;결재상태가&nbsp;미상신인지&nbsp;여부<br />
+*&&nbsp;-&nbsp;공급업체&nbsp;존재&nbsp;여부<br />
+*&&nbsp;-&nbsp;지급기한&nbsp;존재&nbsp;여부<br />
+*&&nbsp;-&nbsp;금액&nbsp;존재&nbsp;여부<br />
+*&&nbsp;-&nbsp;결재&nbsp;테이블&nbsp;중복&nbsp;존재&nbsp;여부<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SUBMIT_APPROVAL_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;이전&nbsp;검토&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;GS_REQ_CHECK,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_APPROVAL_SUCCESS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;하단&nbsp;ALV&nbsp;선택&nbsp;전표&nbsp;기준&nbsp;상신&nbsp;검토&nbsp;데이터&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;BUILD_APPROVAL_CHECK_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;검토&nbsp;대상이&nbsp;없으면&nbsp;처리&nbsp;중단<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_REQ_CHECK-BELNR&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'상신&nbsp;검토&nbsp;대상이&nbsp;없습니다.&nbsp;하단&nbsp;ALV에서&nbsp;전표&nbsp;1건을&nbsp;선택하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;검증&nbsp;실패&nbsp;시&nbsp;사유&nbsp;메시지&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_REQ_CHECK-VALID_YN&nbsp;NE&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;GS_REQ_CHECK-MESSAGE&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;0110&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;화면&nbsp;Structure&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SET_APPROVAL_VIEW_0110.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;팝업&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;SCREEN&nbsp;0110&nbsp;STARTING&nbsp;AT&nbsp;10&nbsp;3.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_APPROVAL_CHECK_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV&nbsp;선택행을&nbsp;읽어&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;구조&nbsp;GS_REQ_CHECK를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;선택&nbsp;건수와&nbsp;선택&nbsp;Row&nbsp;유효성을&nbsp;검증한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;하단&nbsp;ALV&nbsp;선택행&nbsp;수집<br />
+*&&nbsp;2.&nbsp;단건&nbsp;선택&nbsp;여부&nbsp;검증<br />
+*&&nbsp;3.&nbsp;선택&nbsp;Row&nbsp;Index&nbsp;결정<br />
+*&&nbsp;4.&nbsp;하단&nbsp;ALV&nbsp;Internal&nbsp;Table에서&nbsp;선택&nbsp;데이터&nbsp;읽기<br />
+*&&nbsp;5.&nbsp;최신&nbsp;결재상태&nbsp;재조회<br />
+*&&nbsp;6.&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;구조&nbsp;생성<br />
+*&&nbsp;7.&nbsp;상신&nbsp;가능&nbsp;여부&nbsp;검증<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM BUILD_APPROVAL_CHECK_0100 .<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_SELECTED_CNT&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_INDEX&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_STAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZSD1FI0016-APVSTATTXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;선택행&nbsp;및&nbsp;검토&nbsp;변수&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;GT_ROW_NO[],<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SEL_ROWS[],<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_ROW_NO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_SEL_ROW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_REQ_CHECK,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_SELECTED_CNT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_INDEX,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_STAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;하단&nbsp;ALV&nbsp;Object&nbsp;생성&nbsp;여부&nbsp;확인<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_ALV_BOTTOM&nbsp;IS&nbsp;NOT&nbsp;BOUND.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'하단&nbsp;ALV가&nbsp;생성되지&nbsp;않았습니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영&nbsp;후&nbsp;선택행&nbsp;가져오기<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;CHECK_CHANGED_DATA.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_ALV_BOTTOM-&gt;GET_SELECTED_ROWS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ET_INDEX_ROWS&nbsp;=&nbsp;GT_SEL_ROWS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ET_ROW_NO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_ROW_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;선택행&nbsp;건수&nbsp;계산<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GT_ROW_NO&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_SELECTED_CNT&nbsp;=&nbsp;LINES(&nbsp;GT_ROW_NO&nbsp;).<br />
+&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_SELECTED_CNT&nbsp;=&nbsp;LINES(&nbsp;GT_SEL_ROWS&nbsp;).<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;단건&nbsp;선택&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LV_SELECTED_CNT&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'하단&nbsp;ALV에서&nbsp;상신할&nbsp;전표&nbsp;1건을&nbsp;선택하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_SELECTED_CNT&nbsp;GT&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'결재&nbsp;상신은&nbsp;단건만&nbsp;가능합니다.&nbsp;전표&nbsp;1건만&nbsp;선택하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;선택&nbsp;Row&nbsp;Index&nbsp;결정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GT_ROW_NO&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_ROW_NO&nbsp;INTO&nbsp;GS_ROW_NO&nbsp;INDEX&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_INDEX&nbsp;=&nbsp;GS_ROW_NO-ROW_ID.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_SEL_ROWS&nbsp;INTO&nbsp;GS_SEL_ROW&nbsp;INDEX&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_INDEX&nbsp;=&nbsp;GS_SEL_ROW-INDEX.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;선택&nbsp;Row&nbsp;Index&nbsp;유효성&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LV_INDEX&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'선택한&nbsp;행&nbsp;정보를&nbsp;확인할&nbsp;수&nbsp;없습니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;선택한&nbsp;하단&nbsp;ALV&nbsp;데이터&nbsp;읽기<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_BOTTOM_DISP&nbsp;INTO&nbsp;GS_BOTTOM_DISP&nbsp;INDEX&nbsp;LV_INDEX.<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'선택한&nbsp;하단&nbsp;ALV&nbsp;데이터를&nbsp;찾을&nbsp;수&nbsp;없습니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;최신&nbsp;결재상태&nbsp;재조회<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;화면&nbsp;데이터가&nbsp;오래되었을&nbsp;수&nbsp;있으므로&nbsp;상신&nbsp;직전&nbsp;다시&nbsp;조회한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;LOAD_APPROVAL_STATUS_0100.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;GET_APV_STATUS_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_APV_STAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;단건&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;구조&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GS_REQ_CHECK-BUKRS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-BUKRS.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-BELNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-BELNR.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-GJAHR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-GJAHR.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-BUZEI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-BUZEI.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-LIFNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-LIFNR.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-NAME1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-NAME1.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-WAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-WAERS.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-WRBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-WRBTR.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-DMBTR.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-ZWAERS.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-ZFBDT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-ZFBDT.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-DUEDATE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-DUEDATE.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-BANKID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-BANKID.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-BANKNM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-BANKNM.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-SGTXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_BOTTOM_DISP-SGTXT.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-APVSTATCALC&nbsp;=&nbsp;LV_APV_STAT.<br />
+&nbsp;&nbsp;GS_REQ_CHECK-APVNO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;11.&nbsp;선택&nbsp;전표의&nbsp;상신&nbsp;가능&nbsp;여부&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;VALIDATE_APPROVAL_ITEM_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;GS_REQ_CHECK.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;VALIDATE_APPROVAL_ITEM_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;선택한&nbsp;전표&nbsp;Item이&nbsp;결재&nbsp;상신&nbsp;가능한&nbsp;대상인지&nbsp;검증한다.<br />
+*&<br />
+*&&nbsp;Check&nbsp;List<br />
+*&&nbsp;1.&nbsp;결재상태가&nbsp;NEW인지&nbsp;확인<br />
+*&&nbsp;2.&nbsp;공급업체가&nbsp;존재하는지&nbsp;확인<br />
+*&&nbsp;3.&nbsp;지급기한이&nbsp;존재하는지&nbsp;확인<br />
+*&&nbsp;4.&nbsp;거래금액&nbsp;또는&nbsp;로컬금액이&nbsp;존재하는지&nbsp;확인<br />
+*&&nbsp;5.&nbsp;결재&nbsp;테이블에&nbsp;이미&nbsp;존재하지&nbsp;않는지&nbsp;확인<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM VALIDATE_APPROVAL_ITEM_0100 CHANGING CS_REQ_CHECK TYPE TY_REQ_CHECK.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기본값은&nbsp;검증&nbsp;실패로&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CS_REQ_CHECK-VALID_YN&nbsp;=&nbsp;ABAP_FALSE.<br />
+&nbsp;&nbsp;CLEAR&nbsp;CS_REQ_CHECK-MESSAGE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;결재상태&nbsp;검증<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;미상신&nbsp;상태인&nbsp;NEW만&nbsp;신규&nbsp;상신&nbsp;가능<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;CS_REQ_CHECK-APVSTATCALC&nbsp;NE&nbsp;'NEW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;CS_REQ_CHECK-APVSTATCALC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'이미&nbsp;상신중인&nbsp;전표입니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'APR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'이미&nbsp;승인된&nbsp;전표입니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REJ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'반려된&nbsp;전표입니다.&nbsp;재상신&nbsp;기능을&nbsp;사용해야&nbsp;합니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'상신&nbsp;가능한&nbsp;결재상태가&nbsp;아닙니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;공급업체&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;CS_REQ_CHECK-LIFNR&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'공급업체가&nbsp;없습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;지급기한&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;CS_REQ_CHECK-DUEDATE&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'지급기한이&nbsp;없습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;금액&nbsp;검증<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;거래금액과&nbsp;로컬금액이&nbsp;모두&nbsp;0&nbsp;이하이면&nbsp;상신&nbsp;불가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;CS_REQ_CHECK-WRBTR&nbsp;LE&nbsp;0<br />
+&nbsp;AND&nbsp;CS_REQ_CHECK-DMBTR&nbsp;LE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'상신&nbsp;가능한&nbsp;금액이&nbsp;없습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;결재&nbsp;테이블&nbsp;중복&nbsp;검증<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;이미&nbsp;결재&nbsp;테이블에&nbsp;존재하는&nbsp;전표&nbsp;Item이면&nbsp;신규&nbsp;상신&nbsp;불가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_APV_MAP&nbsp;INTO&nbsp;GS_APV_MAP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;BUKRS&nbsp;=&nbsp;CS_REQ_CHECK-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BELNR&nbsp;=&nbsp;CS_REQ_CHECK-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GJAHR&nbsp;=&nbsp;CS_REQ_CHECK-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BUZEI&nbsp;=&nbsp;CS_REQ_CHECK-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;BINARY&nbsp;SEARCH.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;=&nbsp;'결재&nbsp;테이블에&nbsp;이미&nbsp;존재하는&nbsp;전표입니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;모든&nbsp;검증&nbsp;통과<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CS_REQ_CHECK-VALID_YN&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;CS_REQ_CHECK-MESSAGE&nbsp;&nbsp;=&nbsp;'상신&nbsp;가능'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_APPROVAL_VIEW_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;결재&nbsp;상신&nbsp;검토&nbsp;팝업&nbsp;화면&nbsp;0110에&nbsp;표시할&nbsp;값을&nbsp;세팅한다.<br />
+*&&nbsp;-&nbsp;GS_REQ_CHECK의&nbsp;검토&nbsp;결과를&nbsp;ZSD1FI0016&nbsp;화면&nbsp;Structure로&nbsp;전달한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_APPROVAL_VIEW_0110 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;화면&nbsp;Structure&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ZSD1FI0016.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;선택&nbsp;전표&nbsp;기본정보&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ZSD1FI0016-BUKRS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BUKRS.<br />
+&nbsp;&nbsp;ZSD1FI0016-BELNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BELNR.<br />
+&nbsp;&nbsp;ZSD1FI0016-GJAHR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-GJAHR.<br />
+&nbsp;&nbsp;ZSD1FI0016-BUZEI&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BUZEI.<br />
+&nbsp;&nbsp;ZSD1FI0016-LIFNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-LIFNR.<br />
+&nbsp;&nbsp;ZSD1FI0016-NAME1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-NAME1.<br />
+&nbsp;&nbsp;ZSD1FI0016-WAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-WAERS.<br />
+&nbsp;&nbsp;ZSD1FI0016-WRBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-WRBTR.<br />
+&nbsp;&nbsp;ZSD1FI0016-ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-ZWAERS.<br />
+&nbsp;&nbsp;ZSD1FI0016-DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-DMBTR.<br />
+&nbsp;&nbsp;ZSD1FI0016-ZFBDT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-ZFBDT.<br />
+&nbsp;&nbsp;ZSD1FI0016-DUEDATE&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-DUEDATE.<br />
+&nbsp;&nbsp;ZSD1FI0016-SGTXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-SGTXT.<br />
+&nbsp;&nbsp;ZSD1FI0016-CHECK_MSG&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-MESSAGE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;결재상태&nbsp;텍스트&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CASE&nbsp;GS_REQ_CHECK-APVSTATCALC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'NEW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016-APVSTATTXT&nbsp;=&nbsp;'미상신'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016-APVSTATTXT&nbsp;=&nbsp;'상신중'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'APR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016-APVSTATTXT&nbsp;=&nbsp;'승인'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REJ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016-APVSTATTXT&nbsp;=&nbsp;'반려'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016-APVSTATTXT&nbsp;=&nbsp;GS_REQ_CHECK-APVSTATCALC.<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;EXECUTE_APPROVAL_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;결재&nbsp;상신을&nbsp;실제로&nbsp;저장한다.<br />
+*&&nbsp;-&nbsp;결재번호를&nbsp;채번하고&nbsp;ZTD1FI0017에&nbsp;상신중&nbsp;상태로&nbsp;Insert한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;실행&nbsp;직전&nbsp;DB&nbsp;중복&nbsp;재검사<br />
+*&&nbsp;2.&nbsp;결재번호&nbsp;채번<br />
+*&&nbsp;3.&nbsp;결재&nbsp;테이블&nbsp;Work&nbsp;Area&nbsp;구성<br />
+*&&nbsp;4.&nbsp;ZTD1FI0017&nbsp;Insert<br />
+*&&nbsp;5.&nbsp;Commit&nbsp;처리<br />
+*&&nbsp;6.&nbsp;화면&nbsp;Internal&nbsp;Table&nbsp;결재상태&nbsp;갱신<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM EXECUTE_APPROVAL_0100 CHANGING CV_SUCCESS TYPE ABAP_BOOL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;처리&nbsp;결과&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;CV_SUCCESS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;실행&nbsp;직전&nbsp;최신&nbsp;중복&nbsp;재검사<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;사용자가&nbsp;팝업을&nbsp;띄운&nbsp;사이&nbsp;다른&nbsp;사용자가&nbsp;상신했을&nbsp;가능성&nbsp;방지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;APV_NO<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0017<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;@GS_REQ_CHECK-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;@GS_REQ_CHECK-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;@GS_REQ_CHECK-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BUZEI&nbsp;EQ&nbsp;@GS_REQ_CHECK-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;@DATA(LV_EXIST_APV_NO).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;|이미&nbsp;결재&nbsp;상신된&nbsp;전표입니다.&nbsp;결재번호:&nbsp;{&nbsp;LV_EXIST_APV_NO&nbsp;}|&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;결재번호&nbsp;채번<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;GET_NEXT_APVNO_0100&nbsp;CHANGING&nbsp;GV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;결재&nbsp;상신&nbsp;데이터&nbsp;생성<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;APV_STAT&nbsp;=&nbsp;REQ&nbsp;:&nbsp;상신중<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_APV.<br />
+&nbsp;&nbsp;GS_APV-APV_NO&nbsp;&nbsp;&nbsp;=&nbsp;GV_APV_NO.<br />
+&nbsp;&nbsp;GS_APV-BUKRS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BUKRS.<br />
+&nbsp;&nbsp;GS_APV-BELNR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BELNR.<br />
+&nbsp;&nbsp;GS_APV-GJAHR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-GJAHR.<br />
+&nbsp;&nbsp;GS_APV-BUZEI&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_REQ_CHECK-BUZEI.<br />
+&nbsp;&nbsp;GS_APV-REQ_ID&nbsp;&nbsp;&nbsp;=&nbsp;SY-UNAME.<br />
+&nbsp;&nbsp;GS_APV-REQ_DATE&nbsp;=&nbsp;SY-DATUM.<br />
+&nbsp;&nbsp;GS_APV-APV_STAT&nbsp;=&nbsp;'REQ'.<br />
+&nbsp;&nbsp;GS_APV-ERNAM&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-UNAME.<br />
+&nbsp;&nbsp;GS_APV-ERDAT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-DATUM.<br />
+&nbsp;&nbsp;GS_APV-ERZET&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-UZEIT.<br />
+&nbsp;&nbsp;GS_APV-AENAM&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-UNAME.<br />
+&nbsp;&nbsp;GS_APV-AEDAT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-DATUM.<br />
+&nbsp;&nbsp;GS_APV-AEZET&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-UZEIT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;결재&nbsp;테이블&nbsp;Insert<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;INSERT&nbsp;ZTD1FI0017&nbsp;FROM&nbsp;GS_APV.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;Insert&nbsp;실패&nbsp;시&nbsp;Rollback<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ROLLBACK&nbsp;WORK.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'결재&nbsp;상신&nbsp;저장&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;DB&nbsp;Commit<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;COMMIT&nbsp;WORK&nbsp;AND&nbsp;WAIT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;화면&nbsp;Internal&nbsp;Table&nbsp;결재상태&nbsp;즉시&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;UPDATE_APPROVAL_MEMORY_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;GS_REQ_CHECK-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_REQ_CHECK-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_REQ_CHECK-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_REQ_CHECK-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;상단&nbsp;집계&nbsp;재구성&nbsp;및&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;REBUILD_TOP_FROM_BASE_0100.<br />
+&nbsp;&nbsp;PERFORM&nbsp;REFRESH_DATA_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;성공&nbsp;Flag&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CV_SUCCESS&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;UPDATE_APPROVAL_MEMORY_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;결재&nbsp;상신&nbsp;완료&nbsp;후&nbsp;화면&nbsp;Internal&nbsp;Table의&nbsp;결재상태를&nbsp;즉시&nbsp;갱신한다.<br />
+*&&nbsp;-&nbsp;DB&nbsp;재조회&nbsp;없이&nbsp;상단/하단&nbsp;ALV에&nbsp;상신중&nbsp;상태를&nbsp;반영한다.<br />
+*&<br />
+*&&nbsp;Update&nbsp;Target<br />
+*&&nbsp;-&nbsp;GT_APV_MAP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;결재상태&nbsp;매핑&nbsp;데이터<br />
+*&&nbsp;-&nbsp;GT_BOTTOM_DISP&nbsp;:&nbsp;하단&nbsp;ALV&nbsp;표시&nbsp;데이터<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM UPDATE_APPROVAL_MEMORY_0100 USING IV_BUKRS  TYPE ZTD1FI0017-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_BELNR&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_GJAHR&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_BUZEI&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0017-BUZEI<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IV_APV_NO&nbsp;TYPE&nbsp;ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;결재상태&nbsp;매핑&nbsp;데이터&nbsp;삭제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DELETE&nbsp;GT_APV_MAP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;IV_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;IV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;IV_GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BUZEI&nbsp;EQ&nbsp;IV_BUZEI.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;신규&nbsp;결재상태&nbsp;매핑&nbsp;데이터&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GS_APV_MAP.<br />
+&nbsp;&nbsp;GS_APV_MAP-BUKRS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IV_BUKRS.<br />
+&nbsp;&nbsp;GS_APV_MAP-BELNR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IV_BELNR.<br />
+&nbsp;&nbsp;GS_APV_MAP-GJAHR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IV_GJAHR.<br />
+&nbsp;&nbsp;GS_APV_MAP-BUZEI&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IV_BUZEI.<br />
+&nbsp;&nbsp;GS_APV_MAP-APV_NO&nbsp;&nbsp;&nbsp;=&nbsp;IV_APV_NO.<br />
+&nbsp;&nbsp;GS_APV_MAP-APV_STAT&nbsp;=&nbsp;'REQ'.<br />
+<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_APV_MAP&nbsp;TO&nbsp;GT_APV_MAP.<br />
+&nbsp;&nbsp;SORT&nbsp;GT_APV_MAP&nbsp;BY&nbsp;BUKRS&nbsp;BELNR&nbsp;GJAHR&nbsp;BUZEI.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;하단&nbsp;ALV&nbsp;Internal&nbsp;Table&nbsp;결재상태&nbsp;갱신<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_BOTTOM_DISP&nbsp;INTO&nbsp;GS_BOTTOM_DISP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;IV_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;IV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;IV_GJAHR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BUZEI&nbsp;EQ&nbsp;IV_BUZEI.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVNO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IV_APV_NO.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVSTATCALC&nbsp;=&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP-APVSTATTXT&nbsp;&nbsp;=&nbsp;'상신중'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-1.&nbsp;결재상태&nbsp;아이콘&nbsp;/&nbsp;정렬순서&nbsp;/&nbsp;지급상태&nbsp;재계산<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_BOTTOM_DISPLAY_STYLE_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;GS_BOTTOM_DISP.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MODIFY&nbsp;GT_BOTTOM_DISP&nbsp;FROM&nbsp;GS_BOTTOM_DISP&nbsp;INDEX&nbsp;SY-TABIX.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_NEXT_APVNO_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Number&nbsp;Range&nbsp;Object를&nbsp;사용하여&nbsp;신규&nbsp;결재번호를&nbsp;채번한다.<br />
+*&<br />
+*&&nbsp;Number&nbsp;Range<br />
+*&&nbsp;-&nbsp;Object&nbsp;:&nbsp;ZNRD1FI03<br />
+*&&nbsp;-&nbsp;Range&nbsp;&nbsp;:&nbsp;01<br />
+*&&nbsp;-&nbsp;Prefix&nbsp;:&nbsp;RQ<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;NUMBER_GET_NEXT&nbsp;결과값을&nbsp;기준으로&nbsp;결재번호를&nbsp;RQ&nbsp;형식으로&nbsp;변환한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM GET_NEXT_APVNO_0100 CHANGING CV_APV_NO TYPE ZTD1FI0017-APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;결재번호&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;CV_APV_NO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Number&nbsp;Range에서&nbsp;신규&nbsp;번호&nbsp;채번<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'NUMBER_GET_NEXT'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OBJECT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'ZNRD1FI03'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NR_RANGE_NR&nbsp;=&nbsp;'01'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TOYEAR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;SY-DATUM(4)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NUMBER&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;CV_APV_NO<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;채번&nbsp;실패&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0&nbsp;OR&nbsp;CV_APV_NO&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'결재번호&nbsp;채번에&nbsp;실패했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;결재번호&nbsp;Prefix&nbsp;적용<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;예:&nbsp;내부번호를&nbsp;RQ&nbsp;형식의&nbsp;결재번호로&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CV_APV_NO&nbsp;=&nbsp;|RQ{&nbsp;CV_APV_NO+2&nbsp;}|.<br />
+&nbsp;&nbsp;GV_APV_NO&nbsp;=&nbsp;CV_APV_NO.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_BOTTOM_DISPLAY_STYLE_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;하단&nbsp;ALV의&nbsp;결재상태&nbsp;아이콘,&nbsp;지급상태&nbsp;텍스트,&nbsp;정렬순서를&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;Approval&nbsp;Status<br />
+*&&nbsp;-&nbsp;NEW&nbsp;:&nbsp;미상신<br />
+*&&nbsp;-&nbsp;REJ&nbsp;:&nbsp;반려<br />
+*&&nbsp;-&nbsp;REQ&nbsp;:&nbsp;상신중<br />
+*&&nbsp;-&nbsp;APR&nbsp;:&nbsp;승인<br />
+*&<br />
+*&&nbsp;Due&nbsp;Status<br />
+*&&nbsp;-&nbsp;지급기한&nbsp;없음<br />
+*&&nbsp;-&nbsp;지급기한&nbsp;초과<br />
+*&&nbsp;-&nbsp;지급임박<br />
+*&&nbsp;-&nbsp;정상<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_BOTTOM_DISPLAY_STYLE_0100 CHANGING CS_BOTTOM TYPE TY_BOTTOM_DISP.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_LIMIT_DATE&nbsp;TYPE&nbsp;SY-DATUM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LV_LIMIT_DATE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;지급임박&nbsp;기준일&nbsp;계산<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;오늘&nbsp;기준&nbsp;7일&nbsp;이내이면&nbsp;지급임박으로&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_LIMIT_DATE&nbsp;=&nbsp;SY-DATUM&nbsp;+&nbsp;7.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;결재상태별&nbsp;아이콘&nbsp;및&nbsp;정렬순서&nbsp;계산<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;미상신이&nbsp;상단에&nbsp;먼저&nbsp;오도록&nbsp;APVSORT&nbsp;부여<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CASE&nbsp;CS_BOTTOM-APVSTATCALC.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'NEW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVICON&nbsp;=&nbsp;ICON_LED_INACTIVE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVSORT&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REJ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVICON&nbsp;=&nbsp;ICON_LED_RED.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVSORT&nbsp;=&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'REQ'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVICON&nbsp;=&nbsp;ICON_LED_YELLOW.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVSORT&nbsp;=&nbsp;3.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'APR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVICON&nbsp;=&nbsp;ICON_LED_GREEN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVSORT&nbsp;=&nbsp;4.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVICON&nbsp;=&nbsp;ICON_LED_INACTIVE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-APVSORT&nbsp;=&nbsp;9.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;지급기한&nbsp;상태&nbsp;계산<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;CS_BOTTOM-DUEDATE&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUEICON&nbsp;=&nbsp;ICON_LED_INACTIVE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUETXT&nbsp;&nbsp;=&nbsp;'기한없음'.<br />
+<br />
+&nbsp;&nbsp;ELSEIF&nbsp;CS_BOTTOM-DUEDATE&nbsp;LT&nbsp;SY-DATUM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUEICON&nbsp;=&nbsp;ICON_LED_RED.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUETXT&nbsp;&nbsp;=&nbsp;'지급기한&nbsp;초과'.<br />
+<br />
+&nbsp;&nbsp;ELSEIF&nbsp;CS_BOTTOM-DUEDATE&nbsp;LE&nbsp;LV_LIMIT_DATE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUEICON&nbsp;=&nbsp;ICON_LED_YELLOW.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUETXT&nbsp;&nbsp;=&nbsp;'지급임박'.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUEICON&nbsp;=&nbsp;ICON_LED_GREEN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CS_BOTTOM-DUETXT&nbsp;&nbsp;=&nbsp;'정상'.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;RESET_CONDITION_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Selection&nbsp;Screen&nbsp;조건과&nbsp;ALV&nbsp;데이터를&nbsp;초기&nbsp;상태로&nbsp;복원한다.<br />
+*&<br />
+*&&nbsp;Reset&nbsp;Target<br />
+*&&nbsp;-&nbsp;회사코드/회계연도&nbsp;기본값<br />
+*&&nbsp;-&nbsp;공급업체/전기일/전표번호&nbsp;Select-Options<br />
+*&&nbsp;-&nbsp;상단/하단&nbsp;ALV&nbsp;Internal&nbsp;Table<br />
+*&&nbsp;-&nbsp;결재&nbsp;검토&nbsp;Structure<br />
+*&&nbsp;-&nbsp;결재번호&nbsp;및&nbsp;메시지&nbsp;변수<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM RESET_CONDITION_0100 .<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;Selection&nbsp;Screen&nbsp;조건&nbsp;기본값&nbsp;복원<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PA_BUKRS&nbsp;=&nbsp;'1000'.<br />
+&nbsp;&nbsp;PA_GJAHR&nbsp;=&nbsp;SY-DATUM(4).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;공급업체&nbsp;Select-Options&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;SO_LIFNR.<br />
+&nbsp;&nbsp;REFRESH&nbsp;SO_LIFNR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;전기일&nbsp;Select-Options&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;SO_BUDAT.<br />
+&nbsp;&nbsp;REFRESH&nbsp;SO_BUDAT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;전표번호&nbsp;Select-Options&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;SO_BELNR.<br />
+&nbsp;&nbsp;REFRESH&nbsp;SO_BELNR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;Work&nbsp;Area&nbsp;및&nbsp;단일&nbsp;변수&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;GS_BASE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_TOP_PICK,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_APV_MAP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_BOTTOM_DISP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_REQ_CHECK,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZSD1FI0016,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_APPROVAL_SUCCESS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_APV_NO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_APV,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_MSG.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;Internal&nbsp;Table&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REFRESH:&nbsp;GT_BASE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_TOP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_APV_MAP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_BOTTOM_DISP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_ROW_NO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SEL_ROWS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;ALV&nbsp;화면&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;REFRESH_DATA_0100.<br />
+<br />
+&nbsp;&nbsp;MESSAGE&nbsp;'조회&nbsp;조건이&nbsp;초기화되었습니다.'&nbsp;TYPE&nbsp;'S'.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

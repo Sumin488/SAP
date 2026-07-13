@@ -1,0 +1,225 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0014_F05</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0014_F05</h2>
+<h3> Description: Subroutines 0110</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0014_F05<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+FORM CREATE_OBJECT_0110.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CCON110'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'0110&nbsp;Container&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'0110&nbsp;ALV&nbsp;Grid&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_LAYOUT_0110.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_LAYOUT_0110.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-CWIDTH_OPT&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_ALV_DATA_0110.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_DOC_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_SORT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_SORT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'전표&nbsp;상세&nbsp;ALV&nbsp;출력&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM REFRESH_ALV_0110.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_0110<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_FCAT_0110.<br />
+<br />
+&nbsp;&nbsp;REFRESH&nbsp;GT_FCAT_0110.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FC&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-NO_OUT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&6.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FC&nbsp;TO&nbsp;GT_FCAT_0110.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUKRS'&nbsp;&nbsp;&nbsp;&nbsp;'회사코드'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;1&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BELNR'&nbsp;&nbsp;&nbsp;&nbsp;'전표번호'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;2&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'GJAHR'&nbsp;&nbsp;&nbsp;&nbsp;'회계연도'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;3&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUZEI'&nbsp;&nbsp;&nbsp;&nbsp;'라인번호'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;4&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'HKONT'&nbsp;&nbsp;&nbsp;&nbsp;'G/L계정'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'SHKZG'&nbsp;&nbsp;&nbsp;&nbsp;'차/대변'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BSCHL'&nbsp;&nbsp;&nbsp;&nbsp;'전기키'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KOART'&nbsp;&nbsp;&nbsp;&nbsp;'계정유형'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WRBTR'&nbsp;&nbsp;&nbsp;&nbsp;'거래금액'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;'X'.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WAERS'&nbsp;&nbsp;&nbsp;&nbsp;'거래통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;10&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DMBTR'&nbsp;&nbsp;&nbsp;&nbsp;'로컬금액'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;11&nbsp;&nbsp;'X'.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZWAERS'&nbsp;&nbsp;&nbsp;'로컬통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;12&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'LIFNR'&nbsp;&nbsp;&nbsp;&nbsp;'공급업체코드'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;13&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'NAME1'&nbsp;&nbsp;&nbsp;&nbsp;'공급업체명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;14&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR'&nbsp;&nbsp;&nbsp;&nbsp;'고객코드'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;15&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR_NM'&nbsp;'고객명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;16&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZTERM'&nbsp;&nbsp;&nbsp;&nbsp;'지급조건'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;17&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZLSCH'&nbsp;&nbsp;&nbsp;&nbsp;'지급방법'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;18&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZFBDT'&nbsp;&nbsp;&nbsp;&nbsp;'지급기준일'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;19&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZBD1T'&nbsp;&nbsp;&nbsp;&nbsp;'지급일수'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;20&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DUE_DATE'&nbsp;'지급기한'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;21&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZLSPR'&nbsp;&nbsp;&nbsp;&nbsp;'지급보류사유'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;22&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGBL'&nbsp;&nbsp;&nbsp;&nbsp;'반제전표번호'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;23&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGDT'&nbsp;&nbsp;&nbsp;&nbsp;'반제일자'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;24&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGGJ'&nbsp;&nbsp;&nbsp;&nbsp;'반제회계연도'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;25&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'SGTXT'&nbsp;&nbsp;&nbsp;&nbsp;'아이템텍스트'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;26&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MWSKZ'&nbsp;&nbsp;&nbsp;&nbsp;'세금코드'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;27&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'HWBAS'&nbsp;&nbsp;&nbsp;&nbsp;'공급가액'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;28&nbsp;&nbsp;'X'.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MWSTS'&nbsp;&nbsp;&nbsp;&nbsp;'세액'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;29&nbsp;&nbsp;'X'.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'VBELN'&nbsp;&nbsp;&nbsp;&nbsp;'대금청구ID'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;30&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'POSNR_I'&nbsp;&nbsp;'출고오더품목'&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;31&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MBLNR'&nbsp;&nbsp;&nbsp;&nbsp;'자재문서번호'&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;32&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MJAHR'&nbsp;&nbsp;&nbsp;&nbsp;'자재문서연도'&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;33&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ORDER_NO'&nbsp;'오더번호'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;34&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'CONF_NO'&nbsp;&nbsp;'확인번호'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;35&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BANK_ID'&nbsp;&nbsp;'은행ID'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;36&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BANK_NM'&nbsp;&nbsp;'은행명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;37&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BWART'&nbsp;&nbsp;&nbsp;&nbsp;'이동유형'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;38&nbsp;&nbsp;''.<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BWKEY'&nbsp;&nbsp;&nbsp;&nbsp;'평가영역'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;39&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_0110&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;LS_FCAT&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;LS_FCAT&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'WRBTR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'HWBAS'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'MWSTS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;REFRESH&nbsp;GT_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;GS_SORT_0110-FIELDNAME&nbsp;=&nbsp;'SHKZG'.<br />
+&nbsp;&nbsp;GS_SORT_0110-DOWN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_SORT_0110-SUBTOT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_SORT_0110&nbsp;TO&nbsp;GT_SORT_0110.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

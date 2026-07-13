@@ -1,0 +1,177 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0003_PBO</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0003_PBO</h2>
+<h3> Description: PBO</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;ZRD1FI0003_PBO<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;PBO&nbsp;Module<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;화면&nbsp;출력&nbsp;전&nbsp;PF-STATUS,&nbsp;TITLEBAR,&nbsp;ALV&nbsp;Object,&nbsp;TOP-OF-PAGE&nbsp;영역을&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;전표&nbsp;Header&nbsp;조회&nbsp;화면의&nbsp;GUI&nbsp;Status와&nbsp;Title을&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE status_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0100'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0100'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;SET_ALV_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Header&nbsp;ALV&nbsp;화면을&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;Container/ALV를&nbsp;생성하고,&nbsp;이후에는&nbsp;TOP-OF-PAGE&nbsp;영역을&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE set_alv_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;calc_summary.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;go_container_0100&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;create_object_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_layout.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_fieldcat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_event_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_data_0100.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;refresh_doc_0100.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0200&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;전표&nbsp;Item&nbsp;상세&nbsp;화면의&nbsp;GUI&nbsp;Status와&nbsp;Title을&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE status_0200 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0200'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0200'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;SET_ALV_0200&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Item&nbsp;ALV&nbsp;상세&nbsp;화면을&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;Container/ALV를&nbsp;생성하고,&nbsp;이후에는&nbsp;TOP-OF-PAGE&nbsp;영역을&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE set_alv_0200 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;go_container_0200&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;create_object_0200.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_layout.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_fieldcat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_event_0200.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_item_alv_0200.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;refresh_doc_0200.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;CLEAR_OK_CODE&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;PAI&nbsp;처리&nbsp;후&nbsp;OK_CODE를&nbsp;초기화하여&nbsp;중복&nbsp;실행을&nbsp;방지한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE clear_ok_code OUTPUT.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ok_code.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

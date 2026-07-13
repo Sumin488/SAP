@@ -1,0 +1,333 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0014I01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0014I01</h2>
+<h3> Description: PAI</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0014I01<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;PAI&nbsp;Module<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;사용자의&nbsp;버튼&nbsp;입력을&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면에서는&nbsp;저장/수정/생성/삭제/취소를&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;생성&nbsp;팝업&nbsp;화면에서는&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;저장/취소를&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;USER_COMMAND_0100&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면&nbsp;0100의&nbsp;사용자&nbsp;명령을&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Commands<br />
+*&&nbsp;-&nbsp;BACK&nbsp;:&nbsp;이전&nbsp;화면<br />
+*&&nbsp;-&nbsp;SAVE&nbsp;:&nbsp;수정&nbsp;내용&nbsp;저장<br />
+*&&nbsp;-&nbsp;EDIT&nbsp;:&nbsp;수정모드&nbsp;전환<br />
+*&&nbsp;-&nbsp;CREA&nbsp;:&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;팝업&nbsp;호출<br />
+*&&nbsp;-&nbsp;DELE&nbsp;:&nbsp;선택&nbsp;계정&nbsp;삭제&nbsp;처리<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE user_command_0100 INPUT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_success&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+&nbsp;&nbsp;CASE&nbsp;ok_code.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'BACK'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'SAVE'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;수정모드에서&nbsp;변경한&nbsp;계정&nbsp;Master&nbsp;/&nbsp;Text&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;save_alv_changes&nbsp;CHANGING&nbsp;lv_success.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_success&nbsp;EQ&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_edit_off.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'EDIT'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;좌측&nbsp;삭제&nbsp;Flag&nbsp;및&nbsp;우측&nbsp;Text&nbsp;수정&nbsp;가능&nbsp;상태로&nbsp;전환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_edit_on.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CREA'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;팝업&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;gs_acct_edit,&nbsp;gt_text_edit.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;INITIAL&nbsp;LINE&nbsp;TO&nbsp;gt_text_edit.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;SCREEN&nbsp;0200&nbsp;STARTING&nbsp;AT&nbsp;10&nbsp;5.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DELE'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택&nbsp;계정과목&nbsp;삭제&nbsp;Flag&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;delete_selected_acct.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;EXIT&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;프로그램&nbsp;종료&nbsp;및&nbsp;취소&nbsp;처리를&nbsp;수행한다.<br />
+*&&nbsp;-&nbsp;수정모드에서&nbsp;취소&nbsp;시&nbsp;Backup&nbsp;데이터를&nbsp;복원한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE exit INPUT.<br />
+<br />
+&nbsp;&nbsp;CASE&nbsp;ok_code.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'EXIT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;PROGRAM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CANC'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;gv_edit_mode&nbsp;EQ&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;수정모드&nbsp;취소&nbsp;시&nbsp;변경&nbsp;전&nbsp;데이터&nbsp;복원<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_disp&nbsp;=&nbsp;gt_disp_bak.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text&nbsp;=&nbsp;gt_text_bak.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;gt_disp_bak,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_bak.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_edit_off.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;USER_COMMAND_0200&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;팝업&nbsp;화면&nbsp;0200의&nbsp;사용자&nbsp;명령을&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Commands<br />
+*&&nbsp;-&nbsp;SAVE&nbsp;:&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;저장<br />
+*&&nbsp;-&nbsp;CANC&nbsp;:&nbsp;생성&nbsp;취소<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE user_command_0200 INPUT.<br />
+<br />
+&nbsp;&nbsp;CASE&nbsp;ok_code.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'SAVE'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;신규&nbsp;계정&nbsp;Master&nbsp;및&nbsp;언어별&nbsp;Text&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;save_data&nbsp;CHANGING&nbsp;lv_success.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_success&nbsp;EQ&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;free_popup_objects.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CANC'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;생성&nbsp;팝업&nbsp;취소&nbsp;시&nbsp;입력값&nbsp;및&nbsp;Popup&nbsp;Object&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;gs_acct_edit,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_edit.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;free_popup_objects.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;SET_PREVIEW_0200&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;화면에서&nbsp;계정그룹&nbsp;입력&nbsp;시&nbsp;미리보기&nbsp;정보를&nbsp;세팅한다.<br />
+*&&nbsp;-&nbsp;계정그룹&nbsp;기준&nbsp;B/S&nbsp;여부,&nbsp;그룹명,&nbsp;다음&nbsp;예상&nbsp;계정번호를&nbsp;조회한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE set_preview_0200 INPUT.<br />
+<br />
+&nbsp;&nbsp;CHECK&nbsp;gs_acct_edit-ktoks&nbsp;IS&nbsp;NOT&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;gs_acct_edit-ktopl&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;계정그룹&nbsp;Master에서&nbsp;B/S&nbsp;여부&nbsp;및&nbsp;그룹명&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;xbilk&nbsp;ktokt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;(gs_acct_edit-xbilk,&nbsp;gs_acct_edit-ktokt)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0014<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;ktoks&nbsp;EQ&nbsp;gs_acct_edit-ktoks.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;gs_acct_edit-xbilk,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-ktokt,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-saknr.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'존재하지&nbsp;않는&nbsp;계정그룹입니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'W'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Number&nbsp;Range&nbsp;현재&nbsp;상태&nbsp;기준&nbsp;다음&nbsp;계정번호&nbsp;미리보기<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;get_preview_saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-ktoks<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;gs_acct_edit-saknr.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;F4_KTOPL&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;화면의&nbsp;계정과목표&nbsp;Search&nbsp;Help를&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE f4_ktopl INPUT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_ktopl&nbsp;TYPE&nbsp;char20.<br />
+<br />
+&nbsp;&nbsp;lv_ktopl&nbsp;=&nbsp;gs_acct_edit-ktopl.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;f4_ktopl_alv<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;lv_ktopl.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lv_ktopl&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-ktopl&nbsp;=&nbsp;lv_ktopl.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

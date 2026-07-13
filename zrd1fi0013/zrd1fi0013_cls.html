@@ -1,0 +1,283 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_CLS</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_CLS</h2>
+<h3> Description: Local Class</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_CLS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[ALV&nbsp;이벤트&nbsp;처리&nbsp;Local&nbsp;Class]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;0101&nbsp;미수금/채권&nbsp;목록&nbsp;ALV에서&nbsp;발생하는<br />
+*&&nbsp;사용자&nbsp;이벤트를&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0101&nbsp;ALV&nbsp;생성&nbsp;시&nbsp;Toolbar,&nbsp;User&nbsp;Command,&nbsp;Hotspot&nbsp;이벤트를&nbsp;등록한다.<br />
+*&&nbsp;2.&nbsp;ALV&nbsp;Toolbar에&nbsp;독촉장&nbsp;발송&nbsp;버튼을&nbsp;추가한다.<br />
+*&&nbsp;3.&nbsp;사용자가&nbsp;독촉장&nbsp;발송&nbsp;버튼을&nbsp;누르면&nbsp;선택된&nbsp;만기초과&nbsp;항목&nbsp;기준으로<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;고객별&nbsp;독촉장&nbsp;발송&nbsp;로직을&nbsp;실행한다.<br />
+*&&nbsp;4.&nbsp;사용자가&nbsp;전표번호&nbsp;또는&nbsp;반제전표번호를&nbsp;클릭하면<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;해당&nbsp;전표의&nbsp;Item&nbsp;상세&nbsp;조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+CLASS LCL_EVENT_HANDLER DEFINITION.<br />
+<br />
+&nbsp;&nbsp;PUBLIC&nbsp;SECTION.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ON_TOOLBAR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;TOOLBAR&nbsp;OF&nbsp;CL_GUI_ALV_GRID<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;E_OBJECT&nbsp;E_INTERACTIVE,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ON_USER_COMMAND<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;USER_COMMAND&nbsp;OF&nbsp;CL_GUI_ALV_GRID<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;E_UCOMM,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ON_HOTSPOT_CLICK<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;HOTSPOT_CLICK&nbsp;OF&nbsp;CL_GUI_ALV_GRID<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;E_ROW_ID<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E_COLUMN_ID<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ES_ROW_NO.<br />
+<br />
+ENDCLASS.<br />
+<br />
+CLASS LCL_EVENT_HANDLER IMPLEMENTATION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Method&nbsp;ON_TOOLBAR<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;ALV&nbsp;Toolbar에&nbsp;독촉장&nbsp;발송&nbsp;버튼을&nbsp;추가한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;독촉장&nbsp;발송은&nbsp;0101&nbsp;목록에서&nbsp;만기초과&nbsp;항목을&nbsp;선택한&nbsp;뒤&nbsp;실행한다.<br />
+*&&nbsp;-&nbsp;표준&nbsp;ALV&nbsp;버튼과&nbsp;업무&nbsp;버튼을&nbsp;구분하기&nbsp;위해&nbsp;구분선을&nbsp;먼저&nbsp;추가한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;METHOD&nbsp;ON_TOOLBAR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DATA&nbsp;LS_TOOLBAR&nbsp;TYPE&nbsp;STB_BUTTON.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;표준&nbsp;Toolbar&nbsp;버튼과&nbsp;업무&nbsp;버튼&nbsp;사이에&nbsp;구분선을&nbsp;추가한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_TOOLBAR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-BUTN_TYPE&nbsp;=&nbsp;3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_TOOLBAR&nbsp;TO&nbsp;E_OBJECT-&gt;MT_TOOLBAR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;만기초과&nbsp;항목에&nbsp;대한&nbsp;독촉장&nbsp;발송&nbsp;버튼을&nbsp;추가한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_TOOLBAR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-FUNCTION&nbsp;=&nbsp;'DUNNING'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-ICON&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ICON_MAIL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-027&nbsp;:&nbsp;만기초과&nbsp;건&nbsp;독촉장&nbsp;이메일&nbsp;발송<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-QUICKINFO&nbsp;=&nbsp;TEXT-027.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-026&nbsp;:&nbsp;독촉장&nbsp;발송<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-TEXT&nbsp;=&nbsp;TEXT-026.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_TOOLBAR-DISABLED&nbsp;=&nbsp;SPACE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_TOOLBAR&nbsp;TO&nbsp;E_OBJECT-&gt;MT_TOOLBAR.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Method&nbsp;ON_USER_COMMAND<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;ALV&nbsp;Toolbar에서&nbsp;사용자가&nbsp;누른&nbsp;업무&nbsp;버튼을&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;DUNNING&nbsp;버튼은&nbsp;선택된&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;묶어<br />
+*&&nbsp;&nbsp;&nbsp;독촉장&nbsp;메일을&nbsp;발송하는&nbsp;기능이다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;METHOD&nbsp;ON_USER_COMMAND.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;E_UCOMM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DUNNING'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택&nbsp;행&nbsp;검증,&nbsp;만기초과&nbsp;필터링,&nbsp;고객별&nbsp;그룹핑,&nbsp;메일&nbsp;발송까지<br />
+*&nbsp;독촉장&nbsp;발송&nbsp;전체&nbsp;흐름을&nbsp;FORM에서&nbsp;처리한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;PROCESS_DUNNING_SEND.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Method&nbsp;ON_HOTSPOT_CLICK<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;ALV의&nbsp;전표번호&nbsp;또는&nbsp;반제전표번호&nbsp;클릭&nbsp;이벤트를&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;BELNR&nbsp;클릭&nbsp;시&nbsp;원전표&nbsp;Item을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;AUGBL&nbsp;클릭&nbsp;시&nbsp;반제전표&nbsp;Item을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회&nbsp;대상&nbsp;전표&nbsp;Key를&nbsp;결정한&nbsp;뒤&nbsp;0110&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;METHOD&nbsp;ON_HOTSPOT_CLICK.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DATA:&nbsp;LS_DATA&nbsp;&nbsp;TYPE&nbsp;TY_DATA_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_BELNR&nbsp;TYPE&nbsp;ZTD1FI0004-BELNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_GJAHR&nbsp;TYPE&nbsp;ZTD1FI0004-GJAHR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;사용자가&nbsp;클릭한&nbsp;ALV&nbsp;행&nbsp;데이터를&nbsp;읽는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;LS_DATA&nbsp;INDEX&nbsp;ES_ROW_NO-ROW_ID.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;369&nbsp;:&nbsp;선택&nbsp;데이터를&nbsp;찾을&nbsp;수&nbsp;없습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S369&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;클릭한&nbsp;컬럼에&nbsp;따라&nbsp;전표조회&nbsp;대상&nbsp;전표번호를&nbsp;결정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;E_COLUMN_ID-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'BELNR'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_BELNR&nbsp;=&nbsp;LS_DATA-BELNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_GJAHR&nbsp;=&nbsp;LS_DATA-GJAHR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'AUGBL'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LS_DATA-AUGBL&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;372&nbsp;:&nbsp;반제전표번호가&nbsp;없습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S372&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_BELNR&nbsp;=&nbsp;LS_DATA-AUGBL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LS_DATA-AUGGJ&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_GJAHR&nbsp;=&nbsp;LS_DATA-AUGGJ.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_GJAHR&nbsp;=&nbsp;LS_DATA-GJAHR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;결정된&nbsp;전표&nbsp;Key로&nbsp;0110&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CALL_SCREEN_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;LS_DATA-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_GJAHR.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+ENDCLASS.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

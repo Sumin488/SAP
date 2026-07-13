@@ -1,0 +1,391 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0014O01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0014O01</h2>
+<h3> Description: PBO</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0014O01<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;PBO&nbsp;Module<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;화면&nbsp;출력&nbsp;전&nbsp;GUI&nbsp;Status,&nbsp;Title,&nbsp;Tree,&nbsp;ALV&nbsp;Object를&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;화면&nbsp;진입&nbsp;시&nbsp;Object를&nbsp;생성하고,&nbsp;이후에는&nbsp;Refresh만&nbsp;수행한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면&nbsp;0100의&nbsp;Titlebar를&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;PF-STATUS는&nbsp;버튼&nbsp;제어&nbsp;로직에서&nbsp;수정모드&nbsp;여부에&nbsp;따라&nbsp;별도&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE status_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;'T0100'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;CLEAR_OK_CODE&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;PAI&nbsp;처리&nbsp;후&nbsp;남아있는&nbsp;OK_CODE를&nbsp;초기화한다.<br />
+*&&nbsp;-&nbsp;동일&nbsp;기능이&nbsp;중복&nbsp;실행되는&nbsp;것을&nbsp;방지한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE clear_ok_code OUTPUT.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ok_code.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_TREE_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;화면&nbsp;0100&nbsp;최초&nbsp;출력&nbsp;시&nbsp;좌측&nbsp;Docking&nbsp;Container와&nbsp;Tree를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;Master&nbsp;데이터를&nbsp;조회한&nbsp;후&nbsp;Tree&nbsp;Node를&nbsp;구성한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE init_tree_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;CHECK&nbsp;go_dock&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;좌측&nbsp;Docking&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;go_dock&nbsp;=&nbsp;NEW&nbsp;cl_gui_docking_container(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;side&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;cl_gui_docking_container=&gt;dock_at_left<br />
+&nbsp;&nbsp;&nbsp;&nbsp;extension&nbsp;=&nbsp;300<br />
+&nbsp;&nbsp;&nbsp;&nbsp;caption&nbsp;&nbsp;&nbsp;=&nbsp;'계정과목&nbsp;트리'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;계정과목&nbsp;Master&nbsp;/&nbsp;Text&nbsp;데이터&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;fetch_data.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;최초&nbsp;표시&nbsp;데이터는&nbsp;전체&nbsp;계정과목으로&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gt_disp&nbsp;=&nbsp;gt_acct.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;Tree&nbsp;Object&nbsp;생성&nbsp;및&nbsp;Node&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;create_tree.<br />
+&nbsp;&nbsp;PERFORM&nbsp;build_tree.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면의&nbsp;좌측/우측&nbsp;ALV를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;생성&nbsp;이후에는&nbsp;데이터&nbsp;Refresh만&nbsp;수행한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE init_alv_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;go_container&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;create_object_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_layout_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_fieldcat_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_event_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_alv_data_0100.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;refresh_alv.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;BUTTON_CONTROL_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;수정모드&nbsp;여부에&nbsp;따라&nbsp;화면&nbsp;버튼을&nbsp;제어한다.<br />
+*&<br />
+*&&nbsp;Edit&nbsp;Mode<br />
+*&&nbsp;-&nbsp;수정&nbsp;중에는&nbsp;생성/수정/삭제&nbsp;버튼을&nbsp;숨긴다.<br />
+*&&nbsp;-&nbsp;조회모드에서는&nbsp;저장/취소&nbsp;버튼을&nbsp;숨긴다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE button_control_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_excl&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;sy-ucomm.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;lt_excl.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;gv_edit_mode&nbsp;EQ&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'CREA'&nbsp;TO&nbsp;lt_excl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'EDIT'&nbsp;TO&nbsp;lt_excl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'DELE'&nbsp;TO&nbsp;lt_excl.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'SAVE'&nbsp;TO&nbsp;lt_excl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'CANC'&nbsp;TO&nbsp;lt_excl.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0100'&nbsp;EXCLUDING&nbsp;lt_excl.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0200&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;팝업&nbsp;화면&nbsp;0200의&nbsp;Titlebar와&nbsp;PF-STATUS를&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE status_0200 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;'T0200'.<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0200'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_0200&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;팝업의&nbsp;언어별&nbsp;계정명&nbsp;ALV를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;언어키&nbsp;Search&nbsp;Help&nbsp;및&nbsp;추가/삭제&nbsp;Toolbar를&nbsp;등록한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE init_0200 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_fc&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;lvc_s_fcat,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_layout_t&nbsp;TYPE&nbsp;lvc_s_layo.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;go_con_text&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;팝업용&nbsp;Custom&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_con_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;container_name&nbsp;=&nbsp;'CCON_TEXT'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;팝업용&nbsp;Text&nbsp;ALV&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_alv_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_parent&nbsp;=&nbsp;go_con_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;gt_fcat_text.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_fc.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-fieldname&nbsp;&nbsp;=&nbsp;'SPRAS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-coltext&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'언어키'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-outputlen&nbsp;&nbsp;=&nbsp;5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-f4availabl&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_fc&nbsp;TO&nbsp;gt_fcat_text.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_fc.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-fieldname&nbsp;=&nbsp;'TXT20'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-coltext&nbsp;&nbsp;&nbsp;=&nbsp;'계정명'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_fc-outputlen&nbsp;=&nbsp;25.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_fc&nbsp;TO&nbsp;gt_fcat_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;Layout&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_layout_t.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_layout_t-edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_layout_t-zebra&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_layout_t-sel_mode&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_layout_t-cwidth_opt&nbsp;=&nbsp;'A'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;Toolbar&nbsp;/&nbsp;User&nbsp;Command&nbsp;/&nbsp;F4&nbsp;Event&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_toolbar_text&nbsp;FOR&nbsp;go_alv_text.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_ucomm_text&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_text.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_f4_text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;최초&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;set_table_for_first_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_layout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ls_layout_t<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fcat_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_outtab&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gt_text_edit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;언어키&nbsp;F4&nbsp;Help&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;register_f4_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;입력&nbsp;가능&nbsp;상태로&nbsp;전환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;set_ready_for_input<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_ready_for_input&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;이미&nbsp;생성된&nbsp;경우&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;VALUE&nbsp;#(&nbsp;row&nbsp;=&nbsp;abap_true&nbsp;col&nbsp;=&nbsp;abap_true&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

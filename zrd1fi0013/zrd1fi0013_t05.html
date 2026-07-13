@@ -1,0 +1,112 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_T05</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_T05</h2>
+<h3> Description: 전역변수 0110</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_T05<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0110&nbsp;전표조회&nbsp;팝업&nbsp;전용&nbsp;전역&nbsp;선언]<br />
+*&<br />
+*&&nbsp;0110은&nbsp;0101&nbsp;목록에서&nbsp;전표번호&nbsp;또는&nbsp;반제전표번호를&nbsp;클릭했을&nbsp;때&nbsp;호출되는<br />
+*&&nbsp;전표&nbsp;Item&nbsp;조회&nbsp;팝업이다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름&nbsp;기준&nbsp;역할<br />
+*&&nbsp;1.&nbsp;0101&nbsp;ALV에서&nbsp;BELNR&nbsp;또는&nbsp;AUGBL&nbsp;Hotspot을&nbsp;클릭한다.<br />
+*&&nbsp;2.&nbsp;선택된&nbsp;전표의&nbsp;Header와&nbsp;Item을&nbsp;조회한다.<br />
+*&&nbsp;3.&nbsp;0110&nbsp;팝업에서&nbsp;해당&nbsp;전표의&nbsp;Item&nbsp;상세를&nbsp;ALV로&nbsp;표시한다.<br />
+*&&nbsp;4.&nbsp;차변/대변&nbsp;기준으로&nbsp;정렬하고&nbsp;그룹별&nbsp;금액&nbsp;소계를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;Title<br />
+*&nbsp;-&nbsp;선택한&nbsp;전표&nbsp;Key를&nbsp;Titlebar에&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA GV_DOC_TITLE TYPE C LENGTH 80.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV&nbsp;객체&nbsp;및&nbsp;데이터<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GO_CONT_0110   TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_ALV_0110&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_ALV_GRID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_DOC_0110&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;ZTD1FI0004,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_FCAT_0110&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_0110&nbsp;TYPE&nbsp;LVC_S_LAYO.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110&nbsp;전표&nbsp;Item&nbsp;정렬/소계<br />
+*&nbsp;-&nbsp;차변/대변&nbsp;그룹별로&nbsp;금액&nbsp;합계를&nbsp;확인하기&nbsp;위해&nbsp;사용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GT_SORT_0110 TYPE LVC_T_SORT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_SORT_0110&nbsp;TYPE&nbsp;LVC_S_SORT.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

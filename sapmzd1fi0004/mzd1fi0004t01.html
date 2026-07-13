@@ -1,0 +1,128 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0004T01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0004T01</h2>
+<h3> Description: 전역변수 110</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MZD1FI0004T01<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0110&nbsp;팝업&nbsp;전용&nbsp;전역&nbsp;선언]<br />
+*&<br />
+*&&nbsp;0110은&nbsp;역분개&nbsp;실행&nbsp;전&nbsp;1차&nbsp;확인&nbsp;팝업이다.<br />
+*&&nbsp;사용자는&nbsp;이&nbsp;화면에서&nbsp;처리&nbsp;대상&nbsp;전표와&nbsp;역분개&nbsp;미리보기를&nbsp;확인하고,<br />
+*&&nbsp;역분개&nbsp;유형과&nbsp;상세사유를&nbsp;입력한다.<br />
+*&<br />
+*&&nbsp;시나리오별&nbsp;0110&nbsp;처리&nbsp;대상<br />
+*&&nbsp;-&nbsp;일반&nbsp;전표&nbsp;역분개&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;원전표<br />
+*&&nbsp;-&nbsp;반제전표&nbsp;역분개&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;반제전표<br />
+*&&nbsp;-&nbsp;반제된&nbsp;원전표&nbsp;선택&nbsp;시&nbsp;:&nbsp;연결된&nbsp;반제전표를&nbsp;먼저&nbsp;1차&nbsp;역분개<br />
+*&<br />
+*&&nbsp;0110에서&nbsp;입력한&nbsp;역분개&nbsp;유형과&nbsp;상세사유는<br />
+*&&nbsp;필요&nbsp;시&nbsp;0120&nbsp;원전표&nbsp;역분개&nbsp;화면으로&nbsp;이어진다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+"----------------------------------------------------------------------*<br />
+" 0110 미리보기 영역<br />
+" - Splitter 좌측: 처리 대상 전표 Item<br />
+" - Splitter 우측: 역분개 Item 미리보기<br />
+"----------------------------------------------------------------------*<br />
+DATA: GO_CONT_0110     TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLITTER_0110&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_SPLITTER_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_SRC_0110&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_REV_0110&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_ALV_SRC_0110&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_ALV_GRID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_ALV_REV_0110&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_ALV_GRID.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 / 0120 공통 Item ALV Field Catalog<br />
+" - 두 팝업 모두 같은 Item 구조를 비교 표시하므로 한 번만 구성한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GT_FCAT_0110 TYPE LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SORT_0110&nbsp;TYPE&nbsp;LVC_T_SORT.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 역분개 상세사유 입력<br />
+" - TextEdit 값은 PAI에서 직접 읽어 GV_TEXT에 반영한다.<br />
+"----------------------------------------------------------------------*<br />
+DATA: GO_CONTAINER_TEXT TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_EDITOR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_TEXTEDIT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_TEXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 Header 표시 구조<br />
+" - BASE : 현재 0110에서 처리할 대상 전표 Header<br />
+" - REV  : 역분개 Header 미리보기<br />
+"----------------------------------------------------------------------*<br />
+DATA: GS_HEAD_BASE_0110 TYPE ZTD1FI0003,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_HEAD_REV_0110&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0003.<br />
+<br />
+"----------------------------------------------------------------------*<br />
+" 0110 Item 표시 구조<br />
+" - BASE : 처리 대상 전표 Item<br />
+" - REV  : 차/대변을 반대로 구성한 역분개 Item 미리보기<br />
+"----------------------------------------------------------------------*<br />
+DATA: GT_ITEM_BASE_0110 TYPE TT_FI_ITEM,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_ITEM_REV_0110&nbsp;&nbsp;TYPE&nbsp;TT_FI_ITEM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

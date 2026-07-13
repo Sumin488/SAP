@@ -1,0 +1,447 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_F05</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_F05</h2>
+<h3> Description: Subroutines 0110</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_F05<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV&nbsp;FORM]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;0101&nbsp;목록에서&nbsp;전표번호&nbsp;또는&nbsp;반제전표번호를&nbsp;클릭했을&nbsp;때<br />
+*&&nbsp;호출되는&nbsp;0110&nbsp;전표조회&nbsp;팝업의&nbsp;ALV&nbsp;표시&nbsp;로직을&nbsp;담당한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0101&nbsp;ALV에서&nbsp;BELNR&nbsp;또는&nbsp;AUGBL&nbsp;Hotspot을&nbsp;클릭한다.<br />
+*&&nbsp;2.&nbsp;CALL_SCREEN_0110에서&nbsp;전표&nbsp;Header와&nbsp;Item을&nbsp;조회한다.<br />
+*&&nbsp;3.&nbsp;0110&nbsp;팝업이&nbsp;열리면&nbsp;이&nbsp;Include의&nbsp;FORM들이&nbsp;실행된다.<br />
+*&&nbsp;4.&nbsp;전표&nbsp;Item을&nbsp;ALV로&nbsp;표시한다.<br />
+*&&nbsp;5.&nbsp;차변/대변&nbsp;기준으로&nbsp;정렬하고&nbsp;그룹별&nbsp;금액&nbsp;소계를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_OBJECT_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV&nbsp;객체를&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;0110은&nbsp;전표&nbsp;Header를&nbsp;확인하면서&nbsp;Item&nbsp;라인을&nbsp;상세&nbsp;조회하는&nbsp;팝업이다.<br />
+*&&nbsp;-&nbsp;ALV&nbsp;객체는&nbsp;최초&nbsp;1회만&nbsp;생성하고,&nbsp;다른&nbsp;전표&nbsp;조회&nbsp;시에는&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_OBJECT_0110.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CCON110'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;090&nbsp;:&nbsp;Custom&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E090.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;098&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E098.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_LAYOUT_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표&nbsp;Item&nbsp;ALV의&nbsp;Layout을&nbsp;설정한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;전표&nbsp;라인을&nbsp;보기&nbsp;쉽게&nbsp;컬럼폭&nbsp;자동&nbsp;조정과&nbsp;Zebra를&nbsp;적용한다.<br />
+*&&nbsp;-&nbsp;차변/대변&nbsp;라인&nbsp;확인을&nbsp;위해&nbsp;여러&nbsp;행&nbsp;선택이&nbsp;가능하도록&nbsp;설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_LAYOUT_0110.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_LAYOUT_0110.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-CWIDTH_OPT&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_LAYOUT_0110-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_DATA_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표&nbsp;Item&nbsp;데이터를&nbsp;ALV에&nbsp;최초&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;GT_DOC_0110에는&nbsp;선택&nbsp;전표의&nbsp;Item&nbsp;데이터가&nbsp;들어&nbsp;있다.<br />
+*&&nbsp;-&nbsp;Field&nbsp;Catalog와&nbsp;Sort&nbsp;정보를&nbsp;함께&nbsp;전달하여&nbsp;금액&nbsp;합계와&nbsp;차대변&nbsp;소계를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_DATA_0110.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_DOC_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_0110<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_SORT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_SORT_0110<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;099&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;출력&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E099.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALV_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;이미&nbsp;생성된&nbsp;0110&nbsp;전표&nbsp;Item&nbsp;ALV를&nbsp;현재&nbsp;데이터&nbsp;기준으로&nbsp;갱신한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;다른&nbsp;전표를&nbsp;클릭해&nbsp;다시&nbsp;0110&nbsp;팝업을&nbsp;열더라도&nbsp;객체를&nbsp;다시&nbsp;만들지&nbsp;않는다.<br />
+*&&nbsp;-&nbsp;GT_DOC_0110만&nbsp;새&nbsp;전표&nbsp;Item&nbsp;데이터로&nbsp;바꾼&nbsp;뒤&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_ALV_0110.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_0110<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0110-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_FCAT_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV의&nbsp;Field&nbsp;Catalog를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;전표&nbsp;Key,&nbsp;계정,&nbsp;차대변,&nbsp;금액,&nbsp;고객,&nbsp;지급조건,&nbsp;반제정보를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;거래금액과&nbsp;로컬통화금액은&nbsp;합계를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;참조&nbsp;문서나&nbsp;내부&nbsp;관리용&nbsp;필드는&nbsp;기본&nbsp;숨김&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_FCAT_0110.<br />
+<br />
+&nbsp;&nbsp;REFRESH&nbsp;GT_FCAT_0110.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FC&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-NO_OUT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&6.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FC&nbsp;TO&nbsp;GT_FCAT_0110.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전표&nbsp;Key&nbsp;필드<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-019&nbsp;:&nbsp;회사코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUKRS'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-019&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;1&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-004&nbsp;:&nbsp;전표번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BELNR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-004&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;2&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-024&nbsp;:&nbsp;회계연도<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'GJAHR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-024&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;3&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-056&nbsp;:&nbsp;라인번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUZEI'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-056&nbsp;''&nbsp;&nbsp;'X'&nbsp;&nbsp;4&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;계정&nbsp;및&nbsp;차/대변&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-008&nbsp;:&nbsp;G/L계정<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'HKONT'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-008&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-057&nbsp;:&nbsp;차/대변<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'SHKZG'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-057&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-058&nbsp;:&nbsp;전기키<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BSCHL'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-058&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-059&nbsp;:&nbsp;계정유형<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KOART'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-059&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;금액&nbsp;및&nbsp;통화&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-010&nbsp;:&nbsp;거래금액<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WRBTR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-010&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-011&nbsp;:&nbsp;거래통화<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WAERS'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-011&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;10&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-109&nbsp;:&nbsp;로컬금액<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DMBTR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-109&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;11&nbsp;&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-054&nbsp;:&nbsp;로컬통화<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZWAERS'&nbsp;&nbsp;&nbsp;TEXT-054&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;12&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-002&nbsp;:&nbsp;고객코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-002&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;13&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-060&nbsp;:&nbsp;고객명<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR_NM'&nbsp;TEXT-060&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;14&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;지급조건&nbsp;및&nbsp;반제&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-061&nbsp;:&nbsp;지급조건<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZTERM'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-061&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;15&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-062&nbsp;:&nbsp;지급방법<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZLSCH'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-062&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;16&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-020&nbsp;:&nbsp;지급기준일<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZFBDT'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-020&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;17&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-063&nbsp;:&nbsp;지급일수<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZBD1T'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-063&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;18&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-064&nbsp;:&nbsp;지급기한<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DUE_DATE'&nbsp;TEXT-064&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;19&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-065&nbsp;:&nbsp;미지급사유<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZLSPR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-065&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;20&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-017&nbsp;:&nbsp;반제전표번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGBL'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-017&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;21&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-066&nbsp;:&nbsp;반제일자<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGDT'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-066&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;22&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-067&nbsp;:&nbsp;반제회계연도<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGGJ'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-067&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;23&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;세금&nbsp;및&nbsp;텍스트&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-068&nbsp;:&nbsp;아이템텍스트<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'SGTXT'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-068&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;24&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-069&nbsp;:&nbsp;세금코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MWSKZ'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-069&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;25&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-070&nbsp;:&nbsp;공급가액<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'HWBAS'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-070&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;26&nbsp;&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-071&nbsp;:&nbsp;세액<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MWSTS'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-071&nbsp;''&nbsp;&nbsp;''&nbsp;&nbsp;27&nbsp;&nbsp;'X'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;참조&nbsp;필드&nbsp;및&nbsp;내부&nbsp;관리&nbsp;필드<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-072&nbsp;:&nbsp;대금청구ID<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'VBELN'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-072&nbsp;'X'&nbsp;''&nbsp;&nbsp;28&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-073&nbsp;:&nbsp;출고오더품목<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'POSNR_I'&nbsp;&nbsp;TEXT-073&nbsp;'X'&nbsp;''&nbsp;&nbsp;29&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-074&nbsp;:&nbsp;자재문서번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MBLNR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-074&nbsp;'X'&nbsp;''&nbsp;&nbsp;30&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-100&nbsp;:&nbsp;자재문서연도<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'MJAHR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-100&nbsp;'X'&nbsp;''&nbsp;&nbsp;31&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-101&nbsp;:&nbsp;오더번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ORDER_NO'&nbsp;TEXT-101&nbsp;'X'&nbsp;''&nbsp;&nbsp;32&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-102&nbsp;:&nbsp;확인번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'CONF_NO'&nbsp;&nbsp;TEXT-102&nbsp;'X'&nbsp;''&nbsp;&nbsp;33&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-103&nbsp;:&nbsp;공급업체코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'LIFNR'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-103&nbsp;'X'&nbsp;''&nbsp;&nbsp;34&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-104&nbsp;:&nbsp;공급업체명<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'NAME1'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-104&nbsp;'X'&nbsp;''&nbsp;&nbsp;35&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-105&nbsp;:&nbsp;은행ID<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BANK_ID'&nbsp;&nbsp;TEXT-105&nbsp;'X'&nbsp;''&nbsp;&nbsp;36&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-106&nbsp;:&nbsp;은행명<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BANK_NM'&nbsp;&nbsp;TEXT-106&nbsp;'X'&nbsp;''&nbsp;&nbsp;37&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-107&nbsp;:&nbsp;이동유형<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BWART'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-107&nbsp;'X'&nbsp;''&nbsp;&nbsp;38&nbsp;&nbsp;''.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-108&nbsp;:&nbsp;평가영역<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BWKEY'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-108&nbsp;'X'&nbsp;''&nbsp;&nbsp;39&nbsp;&nbsp;''.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;금액&nbsp;필드&nbsp;통화&nbsp;참조&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_0110&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;LS_FCAT&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;LS_FCAT&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'WRBTR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'HWBAS'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'MWSTS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_SORT_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV의&nbsp;정렬과&nbsp;소계&nbsp;기준을&nbsp;설정한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;차변과&nbsp;대변을&nbsp;그룹으로&nbsp;나누어&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;각&nbsp;그룹별&nbsp;거래금액과&nbsp;로컬통화금액&nbsp;소계를&nbsp;확인한다.<br />
+*&&nbsp;-&nbsp;차변이&nbsp;대변보다&nbsp;먼저&nbsp;보이도록&nbsp;SHKZG&nbsp;기준&nbsp;내림차순으로&nbsp;정렬한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;REFRESH&nbsp;GT_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GS_SORT_0110.<br />
+<br />
+&nbsp;&nbsp;GS_SORT_0110-FIELDNAME&nbsp;=&nbsp;'SHKZG'.<br />
+&nbsp;&nbsp;GS_SORT_0110-DOWN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;GS_SORT_0110-SUBTOT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;APPEND&nbsp;GS_SORT_0110&nbsp;TO&nbsp;GT_SORT_0110.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

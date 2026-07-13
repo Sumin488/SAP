@@ -1,0 +1,192 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_T03</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_T03</h2>
+<h3> Description: 전역변수 0102</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_T03<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0102&nbsp;채권기간&nbsp;분석&nbsp;전용&nbsp;전역&nbsp;선언]<br />
+*&<br />
+*&&nbsp;0102는&nbsp;조회된&nbsp;미수금/채권&nbsp;데이터를&nbsp;만기&nbsp;상태별로&nbsp;분석하는&nbsp;화면이다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름&nbsp;기준&nbsp;역할<br />
+*&&nbsp;1.&nbsp;0101&nbsp;목록&nbsp;데이터를&nbsp;기준으로&nbsp;만기초과,&nbsp;만기임박,&nbsp;만기전,&nbsp;반제완료&nbsp;구간을&nbsp;집계한다.<br />
+*&&nbsp;2.&nbsp;구간별&nbsp;건수,&nbsp;금액,&nbsp;비율을&nbsp;요약&nbsp;ALV와&nbsp;차트로&nbsp;표시한다.<br />
+*&&nbsp;3.&nbsp;고객별로&nbsp;각&nbsp;만기구간&nbsp;금액을&nbsp;가로&nbsp;컬럼으로&nbsp;펼쳐&nbsp;비교한다.<br />
+*&&nbsp;4.&nbsp;비교환율&nbsp;적용&nbsp;시&nbsp;기존&nbsp;원화금액과&nbsp;비교환율&nbsp;원화금액의&nbsp;차이를&nbsp;함께&nbsp;보여준다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;구간별&nbsp;요약&nbsp;구조<br />
+*&nbsp;-&nbsp;채권&nbsp;상태&nbsp;구간별&nbsp;건수와&nbsp;금액을&nbsp;집계하여&nbsp;요약&nbsp;ALV/차트에&nbsp;사용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;TY_SUM_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;SEQ&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TERM_CAT&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LIGHT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ICON_D,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CNT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_NEW&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_DIFF&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-ZWAERS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RATIO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;P&nbsp;LENGTH&nbsp;4&nbsp;DECIMALS&nbsp;1,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CELL_COLOR&nbsp;TYPE&nbsp;LVC_T_SCOL,<br />
+&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_SUM_0102,<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;고객별&nbsp;채권기간&nbsp;크로스탭&nbsp;구조<br />
+*&nbsp;-&nbsp;고객별로&nbsp;만기구간&nbsp;금액을&nbsp;한&nbsp;줄에서&nbsp;비교하기&nbsp;위한&nbsp;구조다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;TY_CUST_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;KUNNR_NM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-KUNNR_NM,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_NORM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_SOON&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_OVER&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_CLRD&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT_NEW&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT_DIFF&nbsp;TYPE&nbsp;ZTD1FI0004-DMBTR,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-ZWAERS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LIGHT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ICON_D,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CELL_COLOR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_SCOL,<br />
+&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_CUST_0102.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;분석&nbsp;데이터<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GT_SUM_0102  TYPE TABLE OF TY_SUM_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;TY_CUST_0102.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;구간별&nbsp;요약&nbsp;ALV<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GO_ALV_SUM_0102     TYPE REF TO CL_GUI_ALV_GRID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_FCAT_SUM_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_SUM_0102&nbsp;&nbsp;TYPE&nbsp;LVC_S_LAYO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_VARIANT_SUM_0102&nbsp;TYPE&nbsp;DISVARIANT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_SUM_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;고객별&nbsp;크로스탭&nbsp;ALV<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GO_ALV_CUST_0102     TYPE REF TO CL_GUI_ALV_GRID,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_FCAT_CUST_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;LVC_T_FCAT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_CUST_0102&nbsp;&nbsp;TYPE&nbsp;LVC_S_LAYO,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_VARIANT_CUST_0102&nbsp;TYPE&nbsp;DISVARIANT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_CUST_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;차트&nbsp;XML&nbsp;생성&nbsp;객체<br />
+*&nbsp;-&nbsp;구간별&nbsp;요약&nbsp;데이터를&nbsp;Chart&nbsp;Engine에&nbsp;전달하기&nbsp;위한&nbsp;XML을&nbsp;생성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GO_CHART_0102   TYPE REF TO CL_GUI_CHART_ENGINE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_IXML_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_IXML_SF_0102&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_STREAM_FACTORY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;화면&nbsp;컨테이너&nbsp;구조<br />
+*&nbsp;-&nbsp;좌측에는&nbsp;차트,&nbsp;우측에는&nbsp;구간별&nbsp;요약&nbsp;ALV와&nbsp;고객별&nbsp;ALV를&nbsp;배치한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: GO_CONT_0102        TYPE REF TO CL_GUI_CUSTOM_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_MAIN_0102&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_SPLITTER_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_RIGHT_0102&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_SPLITTER_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_CHART_0102&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_SUM_0102&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CONT_CUST_0102&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

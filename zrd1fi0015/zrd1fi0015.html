@@ -1,0 +1,1398 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0015</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0015</h2>
+<h3> Description: [FI] 일 단위 환율 배치 및 조회 프로그램</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Program&nbsp;ID&nbsp;&nbsp;:&nbsp;ZRD1FI0015<br />
+*&&nbsp;Program&nbsp;Name:&nbsp;FI&nbsp;환율&nbsp;조회/저장&nbsp;프로그램<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;한국수출입은행&nbsp;환율&nbsp;API를&nbsp;호출하여&nbsp;일자별&nbsp;환율을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회한&nbsp;환율을&nbsp;ZTD1FI0006&nbsp;환율&nbsp;테이블에&nbsp;저장한다.<br />
+*&&nbsp;-&nbsp;이미&nbsp;저장된&nbsp;환율은&nbsp;DB&nbsp;조회&nbsp;모드로&nbsp;확인할&nbsp;수&nbsp;있다.<br />
+*&<br />
+*&&nbsp;Main&nbsp;Functions<br />
+*&&nbsp;-&nbsp;DB&nbsp;저장&nbsp;환율&nbsp;조회<br />
+*&&nbsp;-&nbsp;API&nbsp;환율&nbsp;조회<br />
+*&&nbsp;-&nbsp;API&nbsp;환율&nbsp;조회&nbsp;후&nbsp;DB&nbsp;저장<br />
+*&&nbsp;-&nbsp;기준일&nbsp;Select-Options&nbsp;기준&nbsp;다중&nbsp;일자&nbsp;조회<br />
+*&&nbsp;-&nbsp;SALV&nbsp;ALV&nbsp;또는&nbsp;List&nbsp;방식&nbsp;결과&nbsp;출력<br />
+*&<br />
+*&&nbsp;Main&nbsp;Table<br />
+*&&nbsp;-&nbsp;ZTD1FI0006&nbsp;:&nbsp;FI&nbsp;환율&nbsp;관리&nbsp;테이블<br />
+*&<br />
+*&&nbsp;Execution&nbsp;Mode<br />
+*&&nbsp;-&nbsp;RB_DB&nbsp;&nbsp;&nbsp;:&nbsp;DB&nbsp;조회<br />
+*&&nbsp;-&nbsp;RB_API&nbsp;&nbsp;:&nbsp;API&nbsp;조회만&nbsp;수행<br />
+*&&nbsp;-&nbsp;RB_SAVE&nbsp;:&nbsp;API&nbsp;조회&nbsp;후&nbsp;DB&nbsp;저장<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+REPORT zrd1fi0015.<br />
+<br />
+TYPE-POOLS: abap.<br />
+<br />
+TABLES: ztd1fi0006.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Constants<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;GC_API_KEY&nbsp;&nbsp;&nbsp;:&nbsp;한국수출입은행&nbsp;API&nbsp;인증키<br />
+*&nbsp;GC_API_URL&nbsp;&nbsp;&nbsp;:&nbsp;한국수출입은행&nbsp;환율&nbsp;API&nbsp;URL<br />
+*&nbsp;GC_DATA_TYPE&nbsp;:&nbsp;API&nbsp;데이터&nbsp;구분값<br />
+*<br />
+*&nbsp;주의<br />
+*&nbsp;-&nbsp;실제&nbsp;API&nbsp;KEY는&nbsp;소스&nbsp;공유&nbsp;시&nbsp;노출하지&nbsp;않는&nbsp;것이&nbsp;좋다.<br />
+*&nbsp;-&nbsp;실행&nbsp;시스템에서는&nbsp;아래&nbsp;Placeholder를&nbsp;실제&nbsp;Key로&nbsp;교체한다.<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+CONSTANTS:<br />
+&nbsp;&nbsp;gc_api_key&nbsp;&nbsp;&nbsp;TYPE&nbsp;string&nbsp;VALUE&nbsp;'여기에_API_KEY_입력',<br />
+&nbsp;&nbsp;gc_api_url&nbsp;&nbsp;&nbsp;TYPE&nbsp;string&nbsp;VALUE&nbsp;'https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON',<br />
+&nbsp;&nbsp;gc_data_type&nbsp;TYPE&nbsp;string&nbsp;VALUE&nbsp;'AP01'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Type&nbsp;Definition&nbsp;-&nbsp;API&nbsp;Response&nbsp;Item<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;한국수출입은행&nbsp;API&nbsp;JSON&nbsp;응답&nbsp;중&nbsp;프로그램에서&nbsp;사용하는&nbsp;필드만&nbsp;정의<br />
+*<br />
+*&nbsp;RESULT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;API&nbsp;결과&nbsp;코드<br />
+*&nbsp;CUR_UNIT&nbsp;&nbsp;&nbsp;:&nbsp;통화&nbsp;코드<br />
+*&nbsp;DEAL_BAS_R&nbsp;:&nbsp;매매기준율&nbsp;문자열<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES: BEGIN OF ty_api_item,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cur_unit&nbsp;&nbsp;&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;deal_bas_r&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_api_item,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tt_api_items&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_api_item&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Type&nbsp;Definition&nbsp;-&nbsp;Output<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;조회/저장&nbsp;결과&nbsp;출력용&nbsp;Internal&nbsp;Table&nbsp;구조<br />
+*<br />
+*&nbsp;GDATU&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;환율&nbsp;기준일<br />
+*&nbsp;FCURR&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;기준통화<br />
+*&nbsp;TCURR&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;대상통화<br />
+*&nbsp;UKURS&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;환율<br />
+*&nbsp;RAW_RATE&nbsp;:&nbsp;API&nbsp;원본&nbsp;환율&nbsp;문자열<br />
+*&nbsp;SOURCE&nbsp;&nbsp;&nbsp;:&nbsp;조회&nbsp;Source,&nbsp;DB&nbsp;또는&nbsp;API<br />
+*&nbsp;STATUS&nbsp;&nbsp;&nbsp;:&nbsp;처리상태<br />
+*&nbsp;MSG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;처리&nbsp;메시지<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES: BEGIN OF ty_output,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gdatu&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-gdatu,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fcurr&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-fcurr,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tcurr&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-tcurr,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ukurs&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-ukurs,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;raw_rate&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;source&nbsp;&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;status&nbsp;&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;msg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;120,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ernam&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-ernam,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;erdat&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-erdat,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;erzet&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0006-erzet,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_output,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tt_output&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_output&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Type&nbsp;Definition&nbsp;-&nbsp;Date&nbsp;List<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;API&nbsp;호출&nbsp;대상&nbsp;일자&nbsp;목록&nbsp;구성용&nbsp;Type<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+&nbsp;&nbsp;tt_dates&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;dats&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Type&nbsp;Definition&nbsp;-&nbsp;Date&nbsp;Range<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;SO_GDATU&nbsp;Select-Options&nbsp;처리용&nbsp;Range&nbsp;Type<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+&nbsp;&nbsp;tr_gdatu&nbsp;TYPE&nbsp;RANGE&nbsp;OF&nbsp;ztd1fi0006-gdatu,<br />
+&nbsp;&nbsp;ts_gdatu&nbsp;TYPE&nbsp;LINE&nbsp;OF&nbsp;tr_gdatu.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Global&nbsp;Data<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;GT_OUT&nbsp;:&nbsp;조회/저장&nbsp;결과&nbsp;출력&nbsp;데이터<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA:<br />
+&nbsp;&nbsp;gt_out&nbsp;TYPE&nbsp;tt_output.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Selection&nbsp;Screen<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;B1&nbsp;:&nbsp;통화&nbsp;및&nbsp;기준일&nbsp;입력<br />
+*&nbsp;B2&nbsp;:&nbsp;실행모드&nbsp;선택<br />
+*&nbsp;B3&nbsp;:&nbsp;출력&nbsp;방식&nbsp;선택<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE text-001.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;pa_fcurr&nbsp;TYPE&nbsp;ztd1fi0006-fcurr&nbsp;DEFAULT&nbsp;'USD'&nbsp;OBLIGATORY,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;pa_tcurr&nbsp;TYPE&nbsp;ztd1fi0006-tcurr&nbsp;DEFAULT&nbsp;'KRW'&nbsp;OBLIGATORY.<br />
+<br />
+&nbsp;&nbsp;SELECT-OPTIONS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;so_gdatu&nbsp;FOR&nbsp;ztd1fi0006-gdatu&nbsp;OBLIGATORY&nbsp;DEFAULT&nbsp;sy-datum.<br />
+<br />
+SELECTION-SCREEN END OF BLOCK b1.<br />
+<br />
+<br />
+SELECTION-SCREEN BEGIN OF BLOCK b2 WITH FRAME TITLE text-002.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;rb_db&nbsp;&nbsp;&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;gmd,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;rb_api&nbsp;&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;gmd,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;rb_save&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;gmd&nbsp;DEFAULT&nbsp;'X'.<br />
+<br />
+SELECTION-SCREEN END OF BLOCK b2.<br />
+<br />
+<br />
+SELECTION-SCREEN BEGIN OF BLOCK b3 WITH FRAME TITLE text-003.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;pa_alv&nbsp;AS&nbsp;CHECKBOX.<br />
+<br />
+SELECTION-SCREEN END OF BLOCK b3.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;INITIALIZATION<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;필요&nbsp;시&nbsp;기본값&nbsp;추가&nbsp;세팅&nbsp;위치<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+INITIALIZATION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;AT&nbsp;SELECTION-SCREEN<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;입력값&nbsp;사전&nbsp;검증<br />
+*<br />
+*&nbsp;Validation<br />
+*&nbsp;-&nbsp;대상통화는&nbsp;KRW만&nbsp;허용<br />
+*&nbsp;-&nbsp;기준일은&nbsp;필수<br />
+*&nbsp;-&nbsp;API&nbsp;모드에서는&nbsp;API&nbsp;KEY&nbsp;입력&nbsp;여부&nbsp;확인<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+AT SELECTION-SCREEN.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;pa_tcurr&nbsp;NE&nbsp;'KRW'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'한국수출입은행&nbsp;환율&nbsp;API&nbsp;기준&nbsp;대상통화는&nbsp;KRW만&nbsp;사용합니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;so_gdatu[]&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'조회&nbsp;기준일을&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;rb_api&nbsp;EQ&nbsp;'X'&nbsp;OR&nbsp;rb_save&nbsp;EQ&nbsp;'X'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;gc_api_key&nbsp;EQ&nbsp;'여기에_API_KEY_입력'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'API&nbsp;KEY를&nbsp;상수&nbsp;GC_API_KEY에&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;START-OF-SELECTION<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;실행모드에&nbsp;따라&nbsp;DB&nbsp;조회,&nbsp;API&nbsp;조회,&nbsp;API&nbsp;조회&nbsp;후&nbsp;저장을&nbsp;분기한다.<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+START-OF-SELECTION.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;gt_out.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;DB&nbsp;조회&nbsp;모드<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;rb_db&nbsp;EQ&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;select_db_rates.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;API&nbsp;조회만&nbsp;수행<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ELSEIF&nbsp;rb_api&nbsp;EQ&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;run_api_mode&nbsp;USING&nbsp;space.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;API&nbsp;조회&nbsp;후&nbsp;DB&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ELSEIF&nbsp;rb_save&nbsp;EQ&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;run_api_mode&nbsp;USING&nbsp;'X'.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;조회&nbsp;결과&nbsp;없음&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gt_out&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;'조회&nbsp;결과가&nbsp;없습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;출력&nbsp;방식&nbsp;결정<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;Dialog&nbsp;실행&nbsp;+&nbsp;ALV&nbsp;체크&nbsp;시&nbsp;SALV&nbsp;출력<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;Background&nbsp;또는&nbsp;ALV&nbsp;미사용&nbsp;시&nbsp;List&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;pa_alv&nbsp;EQ&nbsp;'X'&nbsp;AND&nbsp;sy-batch&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;display_alv.<br />
+&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;write_result.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SELECT_DB_RATES<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;ZTD1FI0006에&nbsp;저장된&nbsp;환율&nbsp;정보를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회&nbsp;결과를&nbsp;공통&nbsp;출력&nbsp;Internal&nbsp;Table인&nbsp;GT_OUT에&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;Source&nbsp;Table<br />
+*&&nbsp;-&nbsp;ZTD1FI0006<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM select_db_rates.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_rate&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ztd1fi0006,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_rate&nbsp;TYPE&nbsp;ztd1fi0006,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out&nbsp;&nbsp;TYPE&nbsp;ty_output.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;저장된&nbsp;환율&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;fcurr,&nbsp;tcurr,&nbsp;gdatu,&nbsp;ukurs,&nbsp;ernam,&nbsp;erdat,&nbsp;erzet<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0006<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;@lt_rate<br />
+&nbsp;&nbsp;&nbsp;WHERE&nbsp;fcurr&nbsp;EQ&nbsp;@pa_fcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;tcurr&nbsp;EQ&nbsp;@pa_tcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;gdatu&nbsp;IN&nbsp;@so_gdatu.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;DB&nbsp;조회&nbsp;결과를&nbsp;출력&nbsp;구조로&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;lt_rate&nbsp;INTO&nbsp;ls_rate.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_out.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-gdatu&nbsp;&nbsp;=&nbsp;ls_rate-gdatu.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-fcurr&nbsp;&nbsp;=&nbsp;ls_rate-fcurr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-tcurr&nbsp;&nbsp;=&nbsp;ls_rate-tcurr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-ukurs&nbsp;&nbsp;=&nbsp;ls_rate-ukurs.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-source&nbsp;=&nbsp;'DB'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-status&nbsp;=&nbsp;'조회'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'저장된&nbsp;환율&nbsp;조회'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-ernam&nbsp;&nbsp;=&nbsp;ls_rate-ernam.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-erdat&nbsp;&nbsp;=&nbsp;ls_rate-erdat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_out-erzet&nbsp;&nbsp;=&nbsp;ls_rate-erzet.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_out&nbsp;TO&nbsp;gt_out.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;기준일&nbsp;/&nbsp;통화&nbsp;기준&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;gt_out&nbsp;BY&nbsp;gdatu&nbsp;ASCENDING&nbsp;fcurr&nbsp;ASCENDING.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;RUN_API_MODE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;API를&nbsp;호출하여&nbsp;기준일별&nbsp;환율을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;PV_SAVE&nbsp;=&nbsp;'X'이면&nbsp;조회한&nbsp;환율을&nbsp;ZTD1FI0006에&nbsp;저장한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;Select-Options&nbsp;기준&nbsp;API&nbsp;호출&nbsp;대상&nbsp;일자&nbsp;생성<br />
+*&&nbsp;2.&nbsp;일자별&nbsp;API&nbsp;호출<br />
+*&&nbsp;3.&nbsp;환율&nbsp;변환&nbsp;및&nbsp;결과&nbsp;구성<br />
+*&&nbsp;4.&nbsp;저장모드인&nbsp;경우&nbsp;DB&nbsp;저장<br />
+*&&nbsp;5.&nbsp;결과&nbsp;정렬<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM run_api_mode USING pv_save TYPE c.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_dates&nbsp;TYPE&nbsp;tt_dates,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date&nbsp;&nbsp;TYPE&nbsp;dats,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_output.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;API&nbsp;호출&nbsp;대상&nbsp;일자&nbsp;목록&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;build_date_list&nbsp;CHANGING&nbsp;lt_dates.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lt_dates&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;'API&nbsp;호출&nbsp;대상&nbsp;일자가&nbsp;없습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;일자별&nbsp;API&nbsp;조회&nbsp;수행<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;lt_dates&nbsp;INTO&nbsp;lv_date.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_out.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;get_rate_from_api<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;lv_date<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_fcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_tcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;ls_out.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;저장모드이고&nbsp;API&nbsp;조회&nbsp;성공이면&nbsp;DB&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;pv_save&nbsp;EQ&nbsp;'X'&nbsp;AND&nbsp;ls_out-status&nbsp;EQ&nbsp;'OK'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;save_rate&nbsp;CHANGING&nbsp;ls_out.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_out&nbsp;TO&nbsp;gt_out.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;저장모드인&nbsp;경우&nbsp;한&nbsp;번에&nbsp;Commit<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;pv_save&nbsp;EQ&nbsp;'X'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;COMMIT&nbsp;WORK.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;출력&nbsp;결과&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;gt_out&nbsp;BY&nbsp;gdatu&nbsp;ASCENDING&nbsp;fcurr&nbsp;ASCENDING.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_DATE_LIST<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;SO_GDATU&nbsp;Select-Options&nbsp;기준으로&nbsp;API&nbsp;호출&nbsp;대상&nbsp;일자&nbsp;목록을&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;Supported&nbsp;Options<br />
+*&&nbsp;-&nbsp;EQ&nbsp;:&nbsp;단일&nbsp;기준일<br />
+*&&nbsp;-&nbsp;BT&nbsp;:&nbsp;기준일&nbsp;범위<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;Select-Options&nbsp;조건에&nbsp;포함되는&nbsp;일자만&nbsp;CT_DATES에&nbsp;추가한다.<br />
+*&&nbsp;-&nbsp;중복&nbsp;일자는&nbsp;제거한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM build_date_list CHANGING ct_dates TYPE tt_dates.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_range&nbsp;TYPE&nbsp;ts_gdatu,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date&nbsp;&nbsp;TYPE&nbsp;dats,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_high&nbsp;&nbsp;TYPE&nbsp;dats.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;결과&nbsp;일자&nbsp;목록&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ct_dates.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Include&nbsp;조건만&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;so_gdatu&nbsp;INTO&nbsp;ls_range&nbsp;WHERE&nbsp;sign&nbsp;EQ&nbsp;'I'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_range-low&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTINUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;단일&nbsp;일자&nbsp;조건<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_range-option&nbsp;EQ&nbsp;'EQ'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date&nbsp;=&nbsp;ls_range-low.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_date&nbsp;IN&nbsp;so_gdatu.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;lv_date&nbsp;TO&nbsp;ct_dates.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-2.&nbsp;기간&nbsp;조건<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;ls_range-option&nbsp;EQ&nbsp;'BT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date&nbsp;=&nbsp;ls_range-low.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_high&nbsp;=&nbsp;ls_range-high.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_high&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_high&nbsp;=&nbsp;lv_date.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;기간&nbsp;내&nbsp;일자를&nbsp;하루씩&nbsp;증가시키며&nbsp;API&nbsp;호출&nbsp;대상에&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHILE&nbsp;lv_date&nbsp;LE&nbsp;lv_high.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_date&nbsp;IN&nbsp;so_gdatu.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;lv_date&nbsp;TO&nbsp;ct_dates.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date&nbsp;=&nbsp;lv_date&nbsp;+&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDWHILE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;일자&nbsp;정렬&nbsp;및&nbsp;중복&nbsp;제거<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;ct_dates.<br />
+&nbsp;&nbsp;DELETE&nbsp;ADJACENT&nbsp;DUPLICATES&nbsp;FROM&nbsp;ct_dates.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_RATE_FROM_API<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;특정&nbsp;기준일과&nbsp;기준통화에&nbsp;대한&nbsp;환율을&nbsp;API에서&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;API&nbsp;응답을&nbsp;파싱하고&nbsp;환율&nbsp;문자열을&nbsp;내부&nbsp;환율&nbsp;타입으로&nbsp;변환한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;API&nbsp;호출<br />
+*&&nbsp;2.&nbsp;JSON&nbsp;응답&nbsp;파싱<br />
+*&&nbsp;3.&nbsp;기준통화&nbsp;데이터&nbsp;추출<br />
+*&&nbsp;4.&nbsp;환율&nbsp;문자열&nbsp;변환<br />
+*&&nbsp;5.&nbsp;출력&nbsp;구조에&nbsp;결과&nbsp;세팅<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM get_rate_from_api<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_date&nbsp;&nbsp;TYPE&nbsp;dats<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_fcurr&nbsp;TYPE&nbsp;ztd1fi0006-fcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_tcurr&nbsp;TYPE&nbsp;ztd1fi0006-tcurr<br />
+&nbsp;&nbsp;CHANGING&nbsp;cs_out&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_output.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_response&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_msg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lt_items&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;tt_api_items,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_item&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_api_item,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_fcurr&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;string.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;출력&nbsp;구조&nbsp;초기화&nbsp;및&nbsp;기본값&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;cs_out.<br />
+<br />
+&nbsp;&nbsp;cs_out-gdatu&nbsp;&nbsp;=&nbsp;iv_date.<br />
+&nbsp;&nbsp;cs_out-fcurr&nbsp;&nbsp;=&nbsp;iv_fcurr.<br />
+&nbsp;&nbsp;cs_out-tcurr&nbsp;&nbsp;=&nbsp;iv_tcurr.<br />
+&nbsp;&nbsp;cs_out-source&nbsp;=&nbsp;'API'.<br />
+&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'ERROR'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;환율&nbsp;API&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;call_exchange_api<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_date<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;lv_response<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_msg.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lv_response&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;=&nbsp;lv_msg.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;API&nbsp;JSON&nbsp;응답&nbsp;파싱<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;parse_api_items<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;lv_response<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_fcurr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;lt_items<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_msg.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lv_msg&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;=&nbsp;lv_msg.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;기준통화&nbsp;환율&nbsp;데이터&nbsp;추출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lv_fcurr&nbsp;=&nbsp;iv_fcurr.<br />
+<br />
+&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;lt_items&nbsp;INTO&nbsp;ls_item<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;cur_unit&nbsp;=&nbsp;lv_fcurr.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'NO_DATA'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'해당&nbsp;일자&nbsp;환율&nbsp;데이터&nbsp;없음.&nbsp;휴장일&nbsp;또는&nbsp;API&nbsp;미제공일&nbsp;가능'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;API&nbsp;원본&nbsp;환율&nbsp;문자열&nbsp;보관<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cs_out-raw_rate&nbsp;=&nbsp;ls_item-deal_bas_r.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;환율&nbsp;문자열을&nbsp;UKURS&nbsp;타입으로&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;convert_rate<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;ls_item-deal_bas_r<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;cs_out-ukurs<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_msg.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lv_msg&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'ERROR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_msg.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;API&nbsp;조회&nbsp;성공&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'OK'.<br />
+&nbsp;&nbsp;cs_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'API&nbsp;조회&nbsp;성공'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CALL_EXCHANGE_API<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;한국수출입은행&nbsp;환율&nbsp;API를&nbsp;HTTP&nbsp;GET&nbsp;방식으로&nbsp;호출한다.<br />
+*&&nbsp;-&nbsp;HTTP&nbsp;응답&nbsp;코드가&nbsp;200이면&nbsp;응답&nbsp;Body를&nbsp;반환한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;CL_HTTP_CLIENT=&gt;CREATE_BY_URL을&nbsp;사용하여&nbsp;HTTP&nbsp;Client를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;오류&nbsp;발생&nbsp;시&nbsp;CV_MSG에&nbsp;원인을&nbsp;반환한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM call_exchange_api<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;dats<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_response&nbsp;TYPE&nbsp;string<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;string.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lo_client&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;if_http_client,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_url&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_status&nbsp;&nbsp;&nbsp;TYPE&nbsp;i,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_date_str&nbsp;TYPE&nbsp;string.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;반환값&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;cv_response,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;API&nbsp;호출&nbsp;기준일&nbsp;문자열&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lv_date_str&nbsp;=&nbsp;iv_date.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;API&nbsp;URL&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lv_url&nbsp;=&nbsp;|{&nbsp;gc_api_url&nbsp;}?authkey={&nbsp;gc_api_key&nbsp;}&searchdate={&nbsp;lv_date_str&nbsp;}&data={&nbsp;gc_data_type&nbsp;}|.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;HTTP&nbsp;Client&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cl_http_client=&gt;create_by_url(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;url&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_url<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;client&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lo_client<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;argument_not_found&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;plugin_not_active&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;internal_error&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;3<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;4&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0&nbsp;OR&nbsp;lo_client&nbsp;IS&nbsp;NOT&nbsp;BOUND.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;|HTTP&nbsp;Client&nbsp;생성&nbsp;실패.&nbsp;SUBRC={&nbsp;sy-subrc&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;HTTP&nbsp;Method&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lo_client-&gt;request-&gt;set_method(&nbsp;'GET'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;HTTP&nbsp;Send<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lo_client-&gt;send(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;http_communication_failure&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;http_invalid_state&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;3&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;|HTTP&nbsp;Send&nbsp;실패.&nbsp;SUBRC={&nbsp;sy-subrc&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lo_client-&gt;close(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;HTTP&nbsp;Receive<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lo_client-&gt;receive(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;http_communication_failure&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;http_invalid_state&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;http_processing_failed&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;3<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;4&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;|HTTP&nbsp;Receive&nbsp;실패.&nbsp;SUBRC={&nbsp;sy-subrc&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lo_client-&gt;close(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;HTTP&nbsp;Status&nbsp;Code&nbsp;확인<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lo_client-&gt;response-&gt;get_status(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;code&nbsp;=&nbsp;lv_status&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;정상&nbsp;응답이면&nbsp;Body&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;lv_status&nbsp;EQ&nbsp;200.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_response&nbsp;=&nbsp;lo_client-&gt;response-&gt;get_cdata(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;|HTTP&nbsp;오류.&nbsp;상태코드={&nbsp;lv_status&nbsp;}|.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;HTTP&nbsp;Client&nbsp;종료<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lo_client-&gt;close(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;PARSE_API_ITEMS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;API&nbsp;JSON&nbsp;응답을&nbsp;Internal&nbsp;Table로&nbsp;변환한다.<br />
+*&&nbsp;-&nbsp;RESULT&nbsp;=&nbsp;'1'이고&nbsp;기준통화와&nbsp;일치하는&nbsp;데이터만&nbsp;남긴다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;/UI2/CL_JSON=&gt;DESERIALIZE를&nbsp;사용하여&nbsp;JSON&nbsp;문자열을&nbsp;Internal&nbsp;Table로&nbsp;변환한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM parse_api_items<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_json&nbsp;&nbsp;TYPE&nbsp;string<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_fcurr&nbsp;TYPE&nbsp;ztd1fi0006-fcurr<br />
+&nbsp;&nbsp;CHANGING&nbsp;ct_items&nbsp;TYPE&nbsp;tt_api_items<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;&nbsp;&nbsp;TYPE&nbsp;string.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_fcurr&nbsp;TYPE&nbsp;string.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;반환값&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;ct_items,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg.<br />
+<br />
+&nbsp;&nbsp;lv_fcurr&nbsp;=&nbsp;iv_fcurr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;JSON&nbsp;문자열을&nbsp;Internal&nbsp;Table로&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TRY.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ui2/cl_json=&gt;deserialize(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;json&nbsp;=&nbsp;iv_json<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data&nbsp;=&nbsp;ct_items&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;cx_root&nbsp;INTO&nbsp;DATA(lx_root).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;lx_root-&gt;get_text(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;API&nbsp;정상&nbsp;결과만&nbsp;유지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DELETE&nbsp;ct_items&nbsp;WHERE&nbsp;result&nbsp;NE&nbsp;'1'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;기준통화와&nbsp;일치하는&nbsp;데이터만&nbsp;유지<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DELETE&nbsp;ct_items&nbsp;WHERE&nbsp;cur_unit&nbsp;NE&nbsp;lv_fcurr.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CONVERT_RATE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;API에서&nbsp;받은&nbsp;환율&nbsp;문자열을&nbsp;ZTD1FI0006-UKURS&nbsp;타입으로&nbsp;변환한다.<br />
+*&<br />
+*&&nbsp;Example<br />
+*&&nbsp;-&nbsp;API&nbsp;원본&nbsp;:&nbsp;1,392.50<br />
+*&&nbsp;-&nbsp;변환&nbsp;후&nbsp;:&nbsp;1392.50<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;쉼표를&nbsp;제거한&nbsp;뒤&nbsp;숫자&nbsp;타입으로&nbsp;변환한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM convert_rate<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_raw&nbsp;&nbsp;&nbsp;TYPE&nbsp;string<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_ukurs&nbsp;TYPE&nbsp;ztd1fi0006-ukurs<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;&nbsp;&nbsp;TYPE&nbsp;string.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_raw&nbsp;TYPE&nbsp;string.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;반환값&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;cv_ukurs,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;원본&nbsp;환율&nbsp;문자열&nbsp;복사<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lv_raw&nbsp;=&nbsp;iv_raw.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;숫자&nbsp;변환을&nbsp;위해&nbsp;쉼표&nbsp;제거&nbsp;및&nbsp;공백&nbsp;제거<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;','&nbsp;IN&nbsp;lv_raw&nbsp;WITH&nbsp;''.<br />
+&nbsp;&nbsp;CONDENSE&nbsp;lv_raw&nbsp;NO-GAPS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;원본값&nbsp;존재&nbsp;여부&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;lv_raw&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;'환율&nbsp;원본값이&nbsp;비어&nbsp;있습니다.'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;UKURS&nbsp;타입으로&nbsp;변환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TRY.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_ukurs&nbsp;=&nbsp;lv_raw.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;cx_root&nbsp;INTO&nbsp;DATA(lx_root).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_msg&nbsp;=&nbsp;lx_root-&gt;get_text(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SAVE_RATE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;API로&nbsp;조회한&nbsp;환율을&nbsp;ZTD1FI0006에&nbsp;저장한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;MODIFY를&nbsp;사용하므로&nbsp;동일&nbsp;Key가&nbsp;있으면&nbsp;Update,&nbsp;없으면&nbsp;Insert&nbsp;처리된다.<br />
+*&&nbsp;-&nbsp;저장&nbsp;결과는&nbsp;CS_OUT의&nbsp;STATUS&nbsp;/&nbsp;MSG에&nbsp;반영한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM save_rate CHANGING cs_out TYPE ty_output.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_rate&nbsp;TYPE&nbsp;ztd1fi0006.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;DB&nbsp;저장&nbsp;Work&nbsp;Area&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_rate.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;환율&nbsp;테이블&nbsp;저장&nbsp;데이터&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ls_rate-mandt&nbsp;=&nbsp;sy-mandt.<br />
+&nbsp;&nbsp;ls_rate-fcurr&nbsp;=&nbsp;cs_out-fcurr.<br />
+&nbsp;&nbsp;ls_rate-tcurr&nbsp;=&nbsp;cs_out-tcurr.<br />
+&nbsp;&nbsp;ls_rate-gdatu&nbsp;=&nbsp;cs_out-gdatu.<br />
+&nbsp;&nbsp;ls_rate-ukurs&nbsp;=&nbsp;cs_out-ukurs.<br />
+<br />
+&nbsp;&nbsp;ls_rate-ernam&nbsp;=&nbsp;sy-uname.<br />
+&nbsp;&nbsp;ls_rate-erdat&nbsp;=&nbsp;sy-datum.<br />
+&nbsp;&nbsp;ls_rate-erzet&nbsp;=&nbsp;sy-uzeit.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;환율&nbsp;테이블&nbsp;저장<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;동일&nbsp;Key&nbsp;존재&nbsp;시&nbsp;Update<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;없으면&nbsp;Insert<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;MODIFY&nbsp;ztd1fi0006&nbsp;FROM&nbsp;ls_rate.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;저장&nbsp;결과&nbsp;메시지&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'SAVED'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'DB&nbsp;저장&nbsp;완료'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-ernam&nbsp;&nbsp;=&nbsp;ls_rate-ernam.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-erdat&nbsp;&nbsp;=&nbsp;ls_rate-erdat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-erzet&nbsp;&nbsp;=&nbsp;ls_rate-erzet.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-status&nbsp;=&nbsp;'ERROR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;cs_out-msg&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;|DB&nbsp;저장&nbsp;실패.&nbsp;SUBRC={&nbsp;sy-subrc&nbsp;}|.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;DISPLAY_ALV<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;조회/저장&nbsp;결과를&nbsp;SALV&nbsp;ALV로&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;사용자가&nbsp;PA_ALV를&nbsp;선택하고&nbsp;Dialog&nbsp;모드로&nbsp;실행한&nbsp;경우&nbsp;호출된다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM display_alv.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lo_alv&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_salv_table,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_cols&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_salv_columns_table.<br />
+<br />
+&nbsp;&nbsp;TRY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;SALV&nbsp;Object&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cl_salv_table=&gt;factory(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;r_salv_table&nbsp;=&nbsp;lo_alv<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;t_table&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gt_out&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;SALV&nbsp;기본&nbsp;기능&nbsp;활성화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_alv-&gt;get_functions(&nbsp;)-&gt;set_all(&nbsp;abap_true&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;Column&nbsp;Width&nbsp;자동&nbsp;최적화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_cols&nbsp;=&nbsp;lo_alv-&gt;get_columns(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_cols-&gt;set_optimize(&nbsp;abap_true&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;Column&nbsp;Text&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'GDATU'&nbsp;&nbsp;&nbsp;&nbsp;'기준일'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'기준일'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'기준일'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'FCURR'&nbsp;&nbsp;&nbsp;&nbsp;'기준통화'&nbsp;&nbsp;&nbsp;'기준통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'기준통화'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'TCURR'&nbsp;&nbsp;&nbsp;&nbsp;'대상통화'&nbsp;&nbsp;&nbsp;'대상통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'대상통화'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'UKURS'&nbsp;&nbsp;&nbsp;&nbsp;'환율'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'환율'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'환율'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'RAW_RATE'&nbsp;'원본환율'&nbsp;&nbsp;&nbsp;'API&nbsp;원본환율'&nbsp;'API&nbsp;원본환율'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'SOURCE'&nbsp;&nbsp;&nbsp;'소스'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'조회소스'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'조회소스'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'STATUS'&nbsp;&nbsp;&nbsp;'상태'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'처리상태'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'처리상태'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'MSG'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'메시지'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'처리메시지'&nbsp;&nbsp;&nbsp;'처리메시지'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'ERNAM'&nbsp;&nbsp;&nbsp;&nbsp;'생성자'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'생성자'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'생성자'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'ERDAT'&nbsp;&nbsp;&nbsp;&nbsp;'생성일'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'생성일'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'생성일'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_column_text&nbsp;USING&nbsp;lo_alv&nbsp;'ERZET'&nbsp;&nbsp;&nbsp;&nbsp;'생성시간'&nbsp;&nbsp;&nbsp;'생성시간'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'생성시간'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;ALV&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_alv-&gt;display(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;cx_salv_msg&nbsp;INTO&nbsp;DATA(lx_msg).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;SALV&nbsp;생성&nbsp;오류&nbsp;시&nbsp;List&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;lx_msg-&gt;get_text(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_COLUMN_TEXT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;SALV&nbsp;Column의&nbsp;Short&nbsp;/&nbsp;Medium&nbsp;/&nbsp;Long&nbsp;Text를&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;존재하지&nbsp;않는&nbsp;Column은&nbsp;예외를&nbsp;무시하고&nbsp;계속&nbsp;진행한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_column_text<br />
+&nbsp;&nbsp;USING&nbsp;io_alv&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_salv_table<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_col&nbsp;&nbsp;&nbsp;TYPE&nbsp;c<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_short&nbsp;TYPE&nbsp;c<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_med&nbsp;&nbsp;&nbsp;TYPE&nbsp;c<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_long&nbsp;&nbsp;TYPE&nbsp;c.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lo_col&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_salv_column_table.<br />
+<br />
+&nbsp;&nbsp;TRY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;Column&nbsp;Object&nbsp;취득<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_col&nbsp;?=&nbsp;io_alv-&gt;get_columns(&nbsp;)-&gt;get_column(&nbsp;iv_col&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Column&nbsp;Text&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_col-&gt;set_short_text(&nbsp;iv_short&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_col-&gt;set_medium_text(&nbsp;iv_med&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lo_col-&gt;set_long_text(&nbsp;iv_long&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;cx_salv_not_found.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;Column이&nbsp;없는&nbsp;경우&nbsp;무시<br />
+*--------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;WRITE_RESULT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Background&nbsp;실행&nbsp;또는&nbsp;ALV&nbsp;미사용&nbsp;시&nbsp;List&nbsp;형태로&nbsp;결과를&nbsp;출력한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM write_result.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_out&nbsp;TYPE&nbsp;ty_output.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;출력&nbsp;Header<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;'============================================================'.<br />
+&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;'환율&nbsp;조회&nbsp;/&nbsp;저장&nbsp;결과'.<br />
+&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;'============================================================'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;환율&nbsp;조회/저장&nbsp;결과&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_out&nbsp;INTO&nbsp;ls_out.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE:&nbsp;/&nbsp;ls_out-gdatu,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-fcurr,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'-&gt;',<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-tcurr,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-ukurs,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-source,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-status,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_out-msg.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*Text&nbsp;elements<br />
+*----------------------------------------------------------<br />
+*&nbsp;001&nbsp;환율&nbsp;조회&nbsp;조건<br />
+*&nbsp;002&nbsp;실행&nbsp;모드<br />
+*&nbsp;003&nbsp;출력&nbsp;옵션<br />
+<br />
+<br />
+*Selection&nbsp;texts<br />
+*----------------------------------------------------------<br />
+*&nbsp;PA_ALV&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ALV&nbsp;출력<br />
+*&nbsp;PA_FCURR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;기준통화<br />
+*&nbsp;PA_TCURR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;대상통화<br />
+*&nbsp;RB_API&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;API&nbsp;조회만<br />
+*&nbsp;RB_DB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DB&nbsp;조회<br />
+*&nbsp;RB_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;API&nbsp;조회&nbsp;후&nbsp;저장<br />
+*&nbsp;SO_GDATU&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;기준일<br />
+<br />
+<br />
+*Messages<br />
+*----------------------------------------------------------<br />
+*<br />
+*&nbsp;Message&nbsp;class:&nbsp;Hard&nbsp;coded<br />
+*&nbsp;&nbsp;&nbsp;한국수출입은행&nbsp;환율&nbsp;API&nbsp;기준&nbsp;대상통화는&nbsp;KRW만&nbsp;사용합니다.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

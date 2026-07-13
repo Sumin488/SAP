@@ -1,0 +1,339 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_PBO</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_PBO</h2>
+<h3> Description: PBO Modules</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_PBO<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[PBO&nbsp;Module]<br />
+*&<br />
+*&&nbsp;화면이&nbsp;사용자에게&nbsp;출력되기&nbsp;전에&nbsp;실행되는&nbsp;처리&nbsp;로직이다.<br />
+*&<br />
+*&&nbsp;주요&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;-&nbsp;0100&nbsp;:&nbsp;메인&nbsp;탭스트립&nbsp;화면의&nbsp;PF-STATUS,&nbsp;TITLEBAR,&nbsp;기본&nbsp;탭,&nbsp;버튼&nbsp;제어<br />
+*&&nbsp;-&nbsp;0101&nbsp;:&nbsp;미수금/채권&nbsp;전체&nbsp;목록&nbsp;ALV&nbsp;생성&nbsp;또는&nbsp;Refresh<br />
+*&&nbsp;-&nbsp;0102&nbsp;:&nbsp;채권기간&nbsp;분석&nbsp;ALV/Chart&nbsp;생성&nbsp;또는&nbsp;Refresh<br />
+*&&nbsp;-&nbsp;0103&nbsp;:&nbsp;고객별&nbsp;미결&nbsp;분석&nbsp;ALV/Chart&nbsp;생성&nbsp;또는&nbsp;Refresh<br />
+*&&nbsp;-&nbsp;0110&nbsp;:&nbsp;전표조회&nbsp;팝업&nbsp;ALV&nbsp;생성&nbsp;또는&nbsp;Refresh<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;화면&nbsp;객체는&nbsp;최초&nbsp;1회만&nbsp;생성하고&nbsp;이후에는&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;데이터가&nbsp;바뀌는&nbsp;경우에는&nbsp;객체를&nbsp;다시&nbsp;만들지&nbsp;않고&nbsp;Internal&nbsp;Table과<br />
+*&&nbsp;&nbsp;&nbsp;ALV/Chart&nbsp;표시값만&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;메인&nbsp;화면&nbsp;출력&nbsp;전&nbsp;상태바와&nbsp;기본&nbsp;화면&nbsp;상태를&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;0101&nbsp;전체&nbsp;목록&nbsp;탭을&nbsp;기본으로&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;반제&nbsp;버튼은&nbsp;전체&nbsp;목록&nbsp;탭에서만&nbsp;의미가&nbsp;있으므로<br />
+*&&nbsp;&nbsp;&nbsp;분석&nbsp;탭에서는&nbsp;숨긴다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LT_EXCLUDE&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;SY-UCOMM.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LT_EXCLUDE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;최초&nbsp;진입&nbsp;시&nbsp;기본&nbsp;탭을&nbsp;전체&nbsp;목록으로&nbsp;세팅한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;=&nbsp;'FC1'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_SUBSCREEN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'0101'.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;반제&nbsp;처리는&nbsp;개별&nbsp;미결&nbsp;항목을&nbsp;기준으로&nbsp;하므로&nbsp;0101&nbsp;탭에서만&nbsp;노출한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;&lt;&gt;&nbsp;'FC1'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;'CLEARGO'&nbsp;TO&nbsp;LT_EXCLUDE.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'STATUS_0100'&nbsp;EXCLUDING&nbsp;LT_EXCLUDE.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'TITLE_0100'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;CLEAR_OK_CODE&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;이전&nbsp;Function&nbsp;Code가&nbsp;다음&nbsp;PAI에서&nbsp;반복&nbsp;처리되지&nbsp;않도록&nbsp;초기화한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE CLEAR_OK_CODE OUTPUT.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;OK_CODE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0101&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;전체&nbsp;미수금/채권&nbsp;목록&nbsp;ALV를&nbsp;출력한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;Container,&nbsp;ALV,&nbsp;Layout,&nbsp;Field&nbsp;Catalog,&nbsp;Event를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;이후에는&nbsp;기존&nbsp;ALV&nbsp;객체를&nbsp;유지하고&nbsp;데이터만&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_0101 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0101&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0101.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_LAYOUT_0101.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCATALOG_0101.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_EVENT_0101.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0101.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0101.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_CHART_0102&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;분석&nbsp;화면의&nbsp;ALV와&nbsp;Chart를&nbsp;출력한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;0101&nbsp;목록&nbsp;데이터를&nbsp;기준으로&nbsp;구간별&nbsp;요약과&nbsp;고객별&nbsp;크로스탭을&nbsp;만든다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;화면&nbsp;객체와&nbsp;ALV/Chart를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;비교환율&nbsp;적용&nbsp;등으로&nbsp;데이터가&nbsp;바뀐&nbsp;경우에는&nbsp;재집계&nbsp;후&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_CHART_0102 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0102&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;최초&nbsp;진입&nbsp;시&nbsp;분석&nbsp;데이터를&nbsp;먼저&nbsp;구성한&nbsp;뒤&nbsp;화면&nbsp;객체를&nbsp;생성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_SUM_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_LAYOUT_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCATALOG_SUM_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCATALOG_CUST_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_SUM_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_CUST_0102.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;INIT_CHART_TERM.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;이미&nbsp;생성된&nbsp;화면에서는&nbsp;기존&nbsp;객체를&nbsp;유지하고&nbsp;표시&nbsp;데이터만&nbsp;갱신한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0102.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0103&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0103&nbsp;고객별&nbsp;미결&nbsp;분석&nbsp;화면의&nbsp;ALV와&nbsp;Chart를&nbsp;출력한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;0101&nbsp;목록&nbsp;중&nbsp;미결&nbsp;항목을&nbsp;고객별로&nbsp;집계한&nbsp;데이터를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;ALV/Chart&nbsp;객체를&nbsp;생성하고&nbsp;데이터를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;이후에는&nbsp;기존&nbsp;객체를&nbsp;유지하고&nbsp;데이터만&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_0103 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0103&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0103.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_LAYOUT_0103.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCATALOG_0103.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0103.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;INIT_CHART_0103.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0103.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;SET_SCREEN_CONDITION&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Selection&nbsp;Screen&nbsp;조건을&nbsp;0100&nbsp;화면&nbsp;표시용&nbsp;변수로&nbsp;복사한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;사용자가&nbsp;어떤&nbsp;조건으로&nbsp;조회했는지&nbsp;메인&nbsp;화면에서&nbsp;확인할&nbsp;수&nbsp;있게&nbsp;한다.<br />
+*&&nbsp;-&nbsp;SELECT-OPTIONS는&nbsp;Range&nbsp;Table이므로&nbsp;대표적으로&nbsp;첫&nbsp;번째&nbsp;LOW/HIGH&nbsp;값을&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE SET_SCREEN_CONDITION OUTPUT.<br />
+<br />
+&nbsp;&nbsp;GV_BUKRS&nbsp;=&nbsp;PA_BUKRS.<br />
+&nbsp;&nbsp;GV_GJAHR&nbsp;=&nbsp;PA_GJAHR.<br />
+<br />
+&nbsp;&nbsp;GV_KUNNR_LOW&nbsp;&nbsp;=&nbsp;SO_KUNNR-LOW.<br />
+&nbsp;&nbsp;GV_KUNNR_HIGH&nbsp;=&nbsp;SO_KUNNR-HIGH.<br />
+<br />
+&nbsp;&nbsp;WRITE&nbsp;SO_DUDT-LOW&nbsp;&nbsp;TO&nbsp;GV_DUDT_LOW.<br />
+&nbsp;&nbsp;WRITE&nbsp;SO_DUDT-HIGH&nbsp;TO&nbsp;GV_DUDT_HIGH.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0110&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표조회&nbsp;팝업의&nbsp;상태바와&nbsp;타이틀을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;Titlebar에는&nbsp;사용자가&nbsp;클릭한&nbsp;전표&nbsp;Key를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0110 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0110'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0110'&nbsp;WITH&nbsp;GV_DOC_TITLE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0110&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;전표조회&nbsp;팝업&nbsp;ALV를&nbsp;출력한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;최초&nbsp;호출&nbsp;시&nbsp;전표&nbsp;Item&nbsp;ALV&nbsp;객체를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;다른&nbsp;전표를&nbsp;다시&nbsp;조회할&nbsp;때는&nbsp;기존&nbsp;객체를&nbsp;유지하고<br />
+*&&nbsp;&nbsp;&nbsp;GT_DOC_0110&nbsp;데이터만&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_0110 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_0110&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_FCAT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_SORT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_LAYOUT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0110.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV_0110.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

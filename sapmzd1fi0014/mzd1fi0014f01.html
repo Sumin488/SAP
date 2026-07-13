@@ -1,0 +1,2835 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0014F01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0014F01</h2>
+<h3> Description: Subroutines</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0014F01<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;FI&nbsp;계정과목&nbsp;Master&nbsp;관리&nbsp;FORM&nbsp;Routine<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;Master&nbsp;/&nbsp;Text&nbsp;데이터를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;계정그룹&nbsp;기준&nbsp;Tree를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;좌측&nbsp;계정과목&nbsp;ALV와&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;생성,&nbsp;수정,&nbsp;삭제&nbsp;Flag&nbsp;처리를&nbsp;수행한다.<br />
+*&&nbsp;-&nbsp;언어키&nbsp;및&nbsp;계정과목표&nbsp;Search&nbsp;Help를&nbsp;제공한다.<br />
+*&<br />
+*&&nbsp;Main&nbsp;Process<br />
+*&&nbsp;1.&nbsp;계정과목&nbsp;Master&nbsp;및&nbsp;Text&nbsp;조회<br />
+*&&nbsp;2.&nbsp;계정그룹&nbsp;기준&nbsp;Tree&nbsp;구성<br />
+*&&nbsp;3.&nbsp;좌측&nbsp;계정과목&nbsp;ALV&nbsp;/&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV&nbsp;구성<br />
+*&&nbsp;4.&nbsp;선택&nbsp;계정의&nbsp;언어별&nbsp;Text&nbsp;조회<br />
+*&&nbsp;5.&nbsp;수정모드&nbsp;On/Off&nbsp;처리<br />
+*&&nbsp;6.&nbsp;계정과목&nbsp;Master&nbsp;및&nbsp;Text&nbsp;저장<br />
+*&&nbsp;7.&nbsp;신규&nbsp;계정번호&nbsp;채번&nbsp;및&nbsp;계정&nbsp;생성<br />
+*&&nbsp;8.&nbsp;계정과목&nbsp;삭제&nbsp;Flag&nbsp;처리<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;FETCH_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;Master와&nbsp;언어별&nbsp;Text&nbsp;데이터를&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;SAKNR&nbsp;기준으로&nbsp;계정&nbsp;목록&nbsp;중복을&nbsp;제거한다.<br />
+*&&nbsp;-&nbsp;현재&nbsp;로그인&nbsp;언어&nbsp;→&nbsp;한국어&nbsp;→&nbsp;영어&nbsp;→&nbsp;임의&nbsp;Text&nbsp;순서로&nbsp;대표&nbsp;계정명을&nbsp;결정한다.<br />
+*&<br />
+*&&nbsp;Source&nbsp;Tables<br />
+*&&nbsp;-&nbsp;ZTD1FI0001&nbsp;:&nbsp;계정과목&nbsp;Master<br />
+*&&nbsp;-&nbsp;ZTD1FI0002&nbsp;:&nbsp;계정과목&nbsp;Text<br />
+*&&nbsp;-&nbsp;ZTD1FI0014&nbsp;:&nbsp;계정그룹&nbsp;Master<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM fetch_data.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_acct_raw&nbsp;TYPE&nbsp;tt_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_raw&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;조회&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;gt_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_all,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lt_acct_raw.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;계정과목&nbsp;Master&nbsp;조회<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;계정그룹명은&nbsp;계정그룹&nbsp;Master에서&nbsp;LEFT&nbsp;OUTER&nbsp;JOIN으로&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;a~ktoks&nbsp;c~ktokt&nbsp;a~ktopl&nbsp;a~saknr&nbsp;a~mid_grp&nbsp;a~xbilk&nbsp;a~active<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;lt_acct_raw<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0001&nbsp;AS&nbsp;a<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LEFT&nbsp;OUTER&nbsp;JOIN&nbsp;ztd1fi0014&nbsp;AS&nbsp;c<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ON&nbsp;a~ktoks&nbsp;EQ&nbsp;c~ktoks.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;계정과목&nbsp;Text&nbsp;전체&nbsp;조회<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;논리&nbsp;삭제되지&nbsp;않은&nbsp;Text만&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;spras&nbsp;ktopl&nbsp;saknr&nbsp;txt20&nbsp;active<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;gt_text_all<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0002<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;active&nbsp;NE&nbsp;'X'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;대표&nbsp;계정명&nbsp;선정을&nbsp;위한&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;lt_acct_raw&nbsp;BY&nbsp;ktoks&nbsp;saknr&nbsp;ktopl.<br />
+&nbsp;&nbsp;SORT&nbsp;gt_text_all&nbsp;BY&nbsp;saknr&nbsp;spras&nbsp;ktopl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;SAKNR&nbsp;기준으로&nbsp;계정&nbsp;목록&nbsp;중복&nbsp;제거<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;동일&nbsp;계정번호가&nbsp;여러&nbsp;Text와&nbsp;연결되어도&nbsp;좌측&nbsp;ALV에는&nbsp;1건만&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;lt_acct_raw&nbsp;INTO&nbsp;ls_raw.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_acct&nbsp;TRANSPORTING&nbsp;NO&nbsp;FIELDS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;saknr&nbsp;=&nbsp;ls_raw-saknr.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTINUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_acct&nbsp;=&nbsp;ls_raw.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-1.&nbsp;현재&nbsp;로그인&nbsp;언어&nbsp;기준&nbsp;대표&nbsp;계정명&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_text_all&nbsp;INTO&nbsp;ls_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;saknr&nbsp;=&nbsp;ls_acct-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spras&nbsp;=&nbsp;sy-langu.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-2.&nbsp;로그인&nbsp;언어가&nbsp;없으면&nbsp;한국어&nbsp;Text&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_text_all&nbsp;INTO&nbsp;ls_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;saknr&nbsp;=&nbsp;ls_acct-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spras&nbsp;=&nbsp;'K'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-3.&nbsp;한국어가&nbsp;없으면&nbsp;영어&nbsp;Text&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_text_all&nbsp;INTO&nbsp;ls_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;saknr&nbsp;=&nbsp;ls_acct-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spras&nbsp;=&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-4.&nbsp;언어&nbsp;우선순위에&nbsp;해당하는&nbsp;Text가&nbsp;없으면&nbsp;임의&nbsp;Text&nbsp;사용<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_text_all&nbsp;INTO&nbsp;ls_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;saknr&nbsp;=&nbsp;ls_acct-saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-5.&nbsp;대표&nbsp;계정명&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct-ktopl&nbsp;=&nbsp;ls_text-ktopl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct-txt20&nbsp;=&nbsp;ls_text-txt20.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_acct&nbsp;TO&nbsp;gt_acct.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;계정그룹&nbsp;/&nbsp;계정번호&nbsp;기준&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;gt_acct&nbsp;BY&nbsp;ktoks&nbsp;saknr.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;DISPLAY_ACCOUNT_TEXTS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;선택한&nbsp;계정과목의&nbsp;전체&nbsp;언어별&nbsp;계정명을&nbsp;조회한다.<br />
+*&&nbsp;-&nbsp;조회한&nbsp;Text&nbsp;데이터를&nbsp;우측&nbsp;ALV에&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;GV_SEL_KTOPL,&nbsp;GV_SEL_SAKNR에&nbsp;현재&nbsp;선택&nbsp;계정을&nbsp;저장한다.<br />
+*&&nbsp;-&nbsp;수정모드&nbsp;여부에&nbsp;따라&nbsp;우측&nbsp;ALV&nbsp;셀&nbsp;잠금&nbsp;스타일을&nbsp;재설정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM display_account_texts<br />
+&nbsp;&nbsp;USING&nbsp;iv_ktopl&nbsp;TYPE&nbsp;ztd1fi0002-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_saknr&nbsp;TYPE&nbsp;ztd1fi0002-saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;우측&nbsp;ALV&nbsp;Text&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;gt_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;현재&nbsp;선택&nbsp;계정&nbsp;정보&nbsp;보관<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gv_sel_ktopl&nbsp;=&nbsp;iv_ktopl.<br />
+&nbsp;&nbsp;gv_sel_saknr&nbsp;=&nbsp;iv_saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;선택&nbsp;계정의&nbsp;언어별&nbsp;Text&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;spras&nbsp;ktopl&nbsp;saknr&nbsp;txt20&nbsp;active<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;CORRESPONDING&nbsp;FIELDS&nbsp;OF&nbsp;TABLE&nbsp;gt_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0002<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;saknr&nbsp;EQ&nbsp;iv_saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;active&nbsp;NE&nbsp;'X'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;언어키&nbsp;/&nbsp;계정과목표&nbsp;기준&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;gt_text&nbsp;BY&nbsp;spras&nbsp;ktopl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;수정모드&nbsp;여부에&nbsp;따라&nbsp;셀&nbsp;Style&nbsp;재설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;set_text_row_styles<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;gv_edit_mode.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;우측&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;refresh_alv_right.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_TEXT_CELL_STYLE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV의&nbsp;셀&nbsp;단위&nbsp;입력&nbsp;가능&nbsp;여부를&nbsp;제어한다.<br />
+*&<br />
+*&&nbsp;Edit&nbsp;Rule<br />
+*&&nbsp;-&nbsp;조회모드&nbsp;:&nbsp;전체&nbsp;필드&nbsp;잠금<br />
+*&&nbsp;-&nbsp;수정모드&nbsp;기존&nbsp;행&nbsp;:&nbsp;TXT20만&nbsp;수정&nbsp;가능<br />
+*&&nbsp;-&nbsp;수정모드&nbsp;신규&nbsp;행&nbsp;:&nbsp;SPRAS,&nbsp;KTOPL,&nbsp;TXT20&nbsp;입력&nbsp;가능&nbsp;/&nbsp;SAKNR&nbsp;잠금<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_text_cell_style<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_new_row&nbsp;&nbsp;&nbsp;TYPE&nbsp;abap_bool<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_edit_mode&nbsp;TYPE&nbsp;abap_bool<br />
+&nbsp;&nbsp;CHANGING&nbsp;cs_text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_text.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_style&nbsp;TYPE&nbsp;lvc_s_styl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;Cell&nbsp;Style&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;cs_text-celltab.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Cell&nbsp;Style&nbsp;추가용&nbsp;Macro<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DEFINE&nbsp;_style.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_style.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_style-fieldname&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_style-style&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;ls_style&nbsp;INTO&nbsp;TABLE&nbsp;cs_text-celltab.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;수정모드일&nbsp;때&nbsp;셀&nbsp;잠금&nbsp;제어<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;iv_edit_mode&nbsp;EQ&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-1.&nbsp;신규&nbsp;언어&nbsp;Text&nbsp;행<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;언어키&nbsp;/&nbsp;계정과목표&nbsp;/&nbsp;계정명&nbsp;입력&nbsp;가능<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;G/L&nbsp;계정번호는&nbsp;선택&nbsp;계정&nbsp;기준으로&nbsp;자동&nbsp;세팅되므로&nbsp;잠금<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;iv_new_row&nbsp;EQ&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SPRAS'&nbsp;cl_gui_alv_grid=&gt;mc_style_enabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'KTOPL'&nbsp;cl_gui_alv_grid=&gt;mc_style_enabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SAKNR'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'TXT20'&nbsp;cl_gui_alv_grid=&gt;mc_style_enabled.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-2.&nbsp;기존&nbsp;언어&nbsp;Text&nbsp;행<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;Key&nbsp;성격의&nbsp;SPRAS&nbsp;/&nbsp;KTOPL&nbsp;/&nbsp;SAKNR은&nbsp;잠금<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;계정명만&nbsp;수정&nbsp;가능<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SPRAS'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'KTOPL'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SAKNR'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'TXT20'&nbsp;cl_gui_alv_grid=&gt;mc_style_enabled.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;조회모드일&nbsp;때&nbsp;전체&nbsp;필드&nbsp;잠금<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SPRAS'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'KTOPL'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'SAKNR'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;_style&nbsp;'TXT20'&nbsp;cl_gui_alv_grid=&gt;mc_style_disabled.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_TEXT_ROW_STYLES<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV&nbsp;전체&nbsp;행의&nbsp;Cell&nbsp;Style을&nbsp;재설정한다.<br />
+*&&nbsp;-&nbsp;수정모드&nbsp;전환&nbsp;또는&nbsp;계정&nbsp;선택&nbsp;변경&nbsp;시&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_text_row_styles<br />
+&nbsp;&nbsp;USING&nbsp;iv_edit_mode&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:&nbsp;&lt;fs_text&gt;&nbsp;TYPE&nbsp;ty_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전체&nbsp;Text&nbsp;행에&nbsp;대해&nbsp;셀&nbsp;단위&nbsp;Style&nbsp;적용<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_text&nbsp;ASSIGNING&nbsp;&lt;fs_text&gt;.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;set_text_cell_style<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_text&gt;-new_row<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_edit_mode<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;fs_text&gt;.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_TREE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측&nbsp;Docking&nbsp;Container에&nbsp;Simple&nbsp;Tree&nbsp;Object를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;Tree&nbsp;Node&nbsp;Double&nbsp;Click&nbsp;이벤트를&nbsp;등록한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM create_tree.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_event&nbsp;TYPE&nbsp;cntl_simple_events,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_event&nbsp;TYPE&nbsp;cntl_simple_event.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_event.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기존&nbsp;Tree&nbsp;Object가&nbsp;있으면&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_tree&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_tree-&gt;free.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;go_tree.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Simple&nbsp;Tree&nbsp;Object&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_tree<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;go_dock<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node_selection_mode&nbsp;=&nbsp;cl_gui_simple_tree=&gt;node_sel_mode_single.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;Node&nbsp;Double&nbsp;Click&nbsp;Event&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ls_event-eventid&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;cl_gui_column_tree=&gt;eventid_node_double_click.<br />
+&nbsp;&nbsp;ls_event-appl_event&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_event&nbsp;TO&nbsp;lt_event.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_tree-&gt;set_registered_events<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;events&nbsp;=&nbsp;lt_event.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;Event&nbsp;Handler&nbsp;연결<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_node_dbl_click&nbsp;FOR&nbsp;go_tree.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_TREE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;계정그룹&nbsp;기준&nbsp;Tree&nbsp;Node를&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;Root&nbsp;Node&nbsp;하위에&nbsp;자산/부채/자본/수익/비용/임시계정&nbsp;Node를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;각&nbsp;계정과목은&nbsp;계정그룹&nbsp;Node&nbsp;하위&nbsp;Leaf&nbsp;Node로&nbsp;추가한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;Tree&nbsp;Node&nbsp;Key와&nbsp;실제&nbsp;계정정보는&nbsp;GT_NODE_MAP에&nbsp;별도로&nbsp;Mapping한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM build_tree.<br />
+<br />
+&nbsp;&nbsp;TYPES:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;ty_ktoks,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;code&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;1,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name&nbsp;TYPE&nbsp;string,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_ktoks.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_node&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;mtreesnode,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_node&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;mtreesnode,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lt_ktoks&nbsp;&nbsp;&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_ktoks,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_ktoks&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_ktoks,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_map&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_node_map,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_text&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;mtreesnode-text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_seq&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;n&nbsp;LENGTH&nbsp;11,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_nodekey&nbsp;TYPE&nbsp;tv_nodekey.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;Tree&nbsp;Node&nbsp;/&nbsp;Node&nbsp;Mapping&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;lt_node,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_node_map,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_seq.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;계정그룹&nbsp;고정&nbsp;값&nbsp;구성<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;KTOKS&nbsp;값&nbsp;기준으로&nbsp;대분류&nbsp;Node&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'1'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'자산'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'2'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'부채'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'3'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'자본'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'4'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'수익'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'5'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'비용'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;ls_ktoks.<br />
+&nbsp;&nbsp;ls_ktoks-code&nbsp;=&nbsp;'6'.<br />
+&nbsp;&nbsp;ls_ktoks-name&nbsp;=&nbsp;'임시계정'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_ktoks&nbsp;TO&nbsp;lt_ktoks.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;Root&nbsp;Node&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_node.<br />
+&nbsp;&nbsp;ls_node-node_key&nbsp;&nbsp;=&nbsp;gc_root.<br />
+&nbsp;&nbsp;ls_node-relatship&nbsp;=&nbsp;cl_gui_simple_tree=&gt;relat_first_child.<br />
+&nbsp;&nbsp;ls_node-isfolder&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_node-text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'계정과목&nbsp;Master'.<br />
+&nbsp;&nbsp;APPEND&nbsp;ls_node&nbsp;TO&nbsp;lt_node.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;계정그룹&nbsp;Folder&nbsp;Node&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;lt_ktoks&nbsp;INTO&nbsp;ls_ktoks.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_node.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-node_key&nbsp;&nbsp;=&nbsp;|G{&nbsp;ls_ktoks-code&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-relatkey&nbsp;&nbsp;=&nbsp;gc_root.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-relatship&nbsp;=&nbsp;cl_gui_simple_tree=&gt;relat_last_child.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-isfolder&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;|{&nbsp;ls_ktoks-code&nbsp;}.&nbsp;{&nbsp;ls_ktoks-name&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_node&nbsp;TO&nbsp;lt_node.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;계정과목&nbsp;Leaf&nbsp;Node&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_acct&nbsp;INTO&nbsp;ls_acct.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ADD&nbsp;1&nbsp;TO&nbsp;lv_seq.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_nodekey&nbsp;=&nbsp;|A{&nbsp;lv_seq&nbsp;}|.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;lv_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-1.&nbsp;Node&nbsp;표시&nbsp;텍스트&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_acct-txt20&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_text&nbsp;=&nbsp;ls_acct-saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_text&nbsp;=&nbsp;|{&nbsp;ls_acct-saknr&nbsp;}&nbsp;{&nbsp;ls_acct-txt20&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-2.&nbsp;삭제&nbsp;Flag가&nbsp;있는&nbsp;계정은&nbsp;Tree에서도&nbsp;삭제&nbsp;상태&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_acct-active&nbsp;EQ&nbsp;'X'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_text&nbsp;=&nbsp;|[삭제]&nbsp;{&nbsp;lv_text&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-3.&nbsp;계정과목&nbsp;Leaf&nbsp;Node&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_node.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-node_key&nbsp;&nbsp;=&nbsp;lv_nodekey.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-relatkey&nbsp;&nbsp;=&nbsp;|G{&nbsp;ls_acct-ktoks&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-relatship&nbsp;=&nbsp;cl_gui_simple_tree=&gt;relat_last_child.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-isfolder&nbsp;&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_node-text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_text.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_node&nbsp;TO&nbsp;lt_node.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-4.&nbsp;Node&nbsp;Key와&nbsp;실제&nbsp;계정정보&nbsp;Mapping&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_map.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_map-node_key&nbsp;=&nbsp;lv_nodekey.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_map-ktoks&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ls_acct-ktoks.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_map-ktopl&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ls_acct-ktopl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_map-saknr&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ls_acct-saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;ls_map&nbsp;TO&nbsp;gt_node_map.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;Tree에&nbsp;Node&nbsp;일괄&nbsp;추가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_tree-&gt;add_nodes<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;table_structure_name&nbsp;=&nbsp;'MTREESNODE'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node_table&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lt_node.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;Root&nbsp;Node&nbsp;펼침<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_tree-&gt;expand_root_nodes.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_OBJECT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;메인&nbsp;화면&nbsp;0100의&nbsp;좌측/우측&nbsp;ALV&nbsp;Container를&nbsp;생성한다.<br />
+*&&nbsp;-&nbsp;Splitter&nbsp;Container를&nbsp;사용하여&nbsp;계정과목&nbsp;목록과&nbsp;언어별&nbsp;Text&nbsp;영역을&nbsp;분할한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM create_object_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;메인&nbsp;Custom&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_container<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;container_name&nbsp;=&nbsp;'CCON'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'Container&nbsp;생성&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌우&nbsp;분할&nbsp;Splitter&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_splitter<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent&nbsp;&nbsp;=&nbsp;go_container<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rows&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;columns&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'Splitter&nbsp;생성&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;좌측&nbsp;ALV&nbsp;Container&nbsp;취득<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_splitter-&gt;get_container<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;row&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;column&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RECEIVING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;container&nbsp;=&nbsp;go_con_left.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;우측&nbsp;ALV&nbsp;Container&nbsp;취득<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_splitter-&gt;get_container<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;row&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;column&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RECEIVING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;container&nbsp;=&nbsp;go_con_right.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;좌측&nbsp;영역&nbsp;너비&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_splitter-&gt;set_column_width<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width&nbsp;=&nbsp;60.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;좌측&nbsp;계정과목&nbsp;Master&nbsp;ALV&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_alv_left<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_parent&nbsp;=&nbsp;go_con_left<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'왼쪽&nbsp;ALV&nbsp;생성&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;우측&nbsp;언어별&nbsp;계정명&nbsp;ALV&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;go_alv_right<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_parent&nbsp;=&nbsp;go_con_right<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'오른쪽&nbsp;ALV&nbsp;생성&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_LAYOUT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측/우측&nbsp;ALV의&nbsp;공통&nbsp;Layout을&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;Column&nbsp;Width&nbsp;자동&nbsp;조정,&nbsp;Zebra&nbsp;표시,&nbsp;Row&nbsp;선택모드를&nbsp;지정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_layout_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;ALV&nbsp;공통&nbsp;Layout&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;gs_layout.<br />
+&nbsp;&nbsp;gs_layout-cwidth_opt&nbsp;=&nbsp;'A'.<br />
+&nbsp;&nbsp;gs_layout-zebra&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;gs_layout-sel_mode&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Layout&nbsp;Variant&nbsp;기준&nbsp;Report&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;gs_variant.<br />
+&nbsp;&nbsp;gs_variant-report&nbsp;=&nbsp;sy-repid.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_FIELDCAT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측&nbsp;계정과목&nbsp;Master&nbsp;ALV와&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV의&nbsp;Field&nbsp;Catalog를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;Left&nbsp;ALV<br />
+*&&nbsp;-&nbsp;계정번호,&nbsp;계정그룹,&nbsp;계정과목표,&nbsp;중분류,&nbsp;B/S&nbsp;여부,&nbsp;계정명,&nbsp;삭제&nbsp;Flag&nbsp;표시<br />
+*&<br />
+*&&nbsp;Right&nbsp;ALV<br />
+*&&nbsp;-&nbsp;언어키,&nbsp;계정과목표,&nbsp;G/L&nbsp;계정번호,&nbsp;계정명&nbsp;표시<br />
+*&&nbsp;-&nbsp;언어키와&nbsp;계정과목표는&nbsp;F4&nbsp;Help&nbsp;대상이다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_fieldcat_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;좌측&nbsp;계정과목&nbsp;Master&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;gt_fieldcat_l.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;생성&nbsp;Macro<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DEFINE&nbsp;_fcat_l.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;gs_fieldcat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-fieldname&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-coltext&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-hotspot&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-outputlen&nbsp;=&nbsp;&4.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&1&nbsp;EQ&nbsp;'ACTIVE'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-checkbox&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;gs_fieldcat&nbsp;TO&nbsp;gt_fieldcat_l.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;좌측&nbsp;ALV&nbsp;출력&nbsp;필드&nbsp;정의<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;_fcat_l&nbsp;'SAKNR'&nbsp;&nbsp;&nbsp;'G/L&nbsp;계정번호'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_true&nbsp;&nbsp;12.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'KTOKS'&nbsp;&nbsp;&nbsp;'계정그룹'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;8.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'KTOKT'&nbsp;&nbsp;&nbsp;'그룹명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;12.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'KTOPL'&nbsp;&nbsp;&nbsp;'계정과목표'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;8.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'MID_GRP'&nbsp;'B/S&nbsp;중분류'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;10.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'XBILK'&nbsp;&nbsp;&nbsp;'B/S&nbsp;여부'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;8.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'TXT20'&nbsp;&nbsp;&nbsp;'계정명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;20.<br />
+&nbsp;&nbsp;_fcat_l&nbsp;'ACTIVE'&nbsp;&nbsp;'삭제'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;abap_false&nbsp;5.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;gt_fieldcat_r.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;우측&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;생성&nbsp;Macro<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DEFINE&nbsp;_fcat_r.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;gs_fieldcat.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-fieldname&nbsp;&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-coltext&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-edit&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-outputlen&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat-f4availabl&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;gs_fieldcat&nbsp;TO&nbsp;gt_fieldcat_r.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;우측&nbsp;ALV&nbsp;출력&nbsp;필드&nbsp;정의<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;_fcat_r&nbsp;'SPRAS'&nbsp;'언어키'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;abap_true.<br />
+&nbsp;&nbsp;_fcat_r&nbsp;'KTOPL'&nbsp;'계정과목표'&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;abap_true.<br />
+&nbsp;&nbsp;_fcat_r&nbsp;'SAKNR'&nbsp;'G/L&nbsp;계정번호'&nbsp;12&nbsp;abap_false.<br />
+&nbsp;&nbsp;_fcat_r&nbsp;'TXT20'&nbsp;'계정명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;20&nbsp;abap_false.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_DATA_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측/우측&nbsp;ALV를&nbsp;최초&nbsp;출력한다.<br />
+*&&nbsp;-&nbsp;우측&nbsp;ALV는&nbsp;CELLTAB&nbsp;기반&nbsp;셀&nbsp;단위&nbsp;Style&nbsp;제어를&nbsp;적용한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_data_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;좌측&nbsp;ALV&nbsp;제목&nbsp;및&nbsp;Style&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gs_layout-grid_title&nbsp;=&nbsp;'계정과목&nbsp;목록'.<br />
+&nbsp;&nbsp;CLEAR&nbsp;gs_layout-stylefname.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;계정과목&nbsp;Master&nbsp;ALV&nbsp;최초&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;set_table_for_first_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_layout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gs_layout<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_l<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_outtab&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gt_disp<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'왼쪽&nbsp;ALV&nbsp;데이터&nbsp;설정&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;우측&nbsp;ALV&nbsp;제목&nbsp;및&nbsp;Cell&nbsp;Style&nbsp;필드&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gs_layout-grid_title&nbsp;=&nbsp;'언어별&nbsp;계정명'.<br />
+&nbsp;&nbsp;gs_layout-stylefname&nbsp;=&nbsp;'CELLTAB'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;우측&nbsp;ALV&nbsp;셀&nbsp;잠금&nbsp;Style&nbsp;적용<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;set_text_row_styles<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;gv_edit_mode.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV&nbsp;최초&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;set_table_for_first_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_layout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gs_layout<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_r<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_outtab&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;gt_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'오른쪽&nbsp;ALV&nbsp;데이터&nbsp;설정&nbsp;오류'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;우측&nbsp;ALV&nbsp;F4&nbsp;Help&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;register_f4_right.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_EVENT_0100<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측/우측&nbsp;ALV의&nbsp;Event&nbsp;Handler를&nbsp;등록한다.<br />
+*&<br />
+*&&nbsp;Left&nbsp;ALV&nbsp;Events<br />
+*&&nbsp;-&nbsp;Hotspot&nbsp;Click<br />
+*&&nbsp;-&nbsp;Double&nbsp;Click<br />
+*&&nbsp;-&nbsp;Data&nbsp;Changed<br />
+*&&nbsp;-&nbsp;Toolbar<br />
+*&<br />
+*&&nbsp;Right&nbsp;ALV&nbsp;Events<br />
+*&&nbsp;-&nbsp;Data&nbsp;Changed<br />
+*&&nbsp;-&nbsp;F4&nbsp;Help<br />
+*&&nbsp;-&nbsp;Toolbar<br />
+*&&nbsp;-&nbsp;User&nbsp;Command<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_event_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;좌측&nbsp;계정과목&nbsp;Master&nbsp;ALV&nbsp;Event&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_hotspot_click&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_left.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_double_click_left&nbsp;&nbsp;FOR&nbsp;go_alv_left.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_data_changed_left&nbsp;&nbsp;FOR&nbsp;go_alv_left.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_toolbar_left&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_left.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV&nbsp;Event&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_data_changed_right&nbsp;FOR&nbsp;go_alv_right.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_f4_right&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_right.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_toolbar_right&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_right.<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;lcl_event=&gt;on_ucomm_right&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;go_alv_right.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REGISTER_F4_RIGHT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV의&nbsp;F4&nbsp;Help&nbsp;대상&nbsp;필드를&nbsp;등록한다.<br />
+*&&nbsp;-&nbsp;언어키(SPRAS),&nbsp;계정과목표(KTOPL)에&nbsp;Search&nbsp;Help를&nbsp;제공한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM register_f4_right.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_f4&nbsp;TYPE&nbsp;lvc_t_f4,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_f4&nbsp;TYPE&nbsp;lvc_s_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;우측&nbsp;ALV가&nbsp;생성되지&nbsp;않았으면&nbsp;종료<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CHECK&nbsp;go_alv_right&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;lt_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;언어키&nbsp;F4&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_f4.<br />
+&nbsp;&nbsp;ls_f4-fieldname&nbsp;&nbsp;=&nbsp;'SPRAS'.<br />
+&nbsp;&nbsp;ls_f4-register&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-getbefore&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-chngeafter&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;INSERT&nbsp;ls_f4&nbsp;INTO&nbsp;TABLE&nbsp;lt_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;계정과목표&nbsp;F4&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_f4.<br />
+&nbsp;&nbsp;ls_f4-fieldname&nbsp;&nbsp;=&nbsp;'KTOPL'.<br />
+&nbsp;&nbsp;ls_f4-register&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-getbefore&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-chngeafter&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;INSERT&nbsp;ls_f4&nbsp;INTO&nbsp;TABLE&nbsp;lt_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;ALV&nbsp;Grid에&nbsp;F4&nbsp;Field&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;register_f4_for_fields<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_f4&nbsp;=&nbsp;lt_f4.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REGISTER_F4_TEXT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV의&nbsp;언어키&nbsp;F4&nbsp;Help를&nbsp;등록한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM register_f4_text.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_f4&nbsp;TYPE&nbsp;lvc_t_f4,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_f4&nbsp;TYPE&nbsp;lvc_s_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;팝업&nbsp;Text&nbsp;ALV가&nbsp;생성되지&nbsp;않았으면&nbsp;종료<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CHECK&nbsp;go_alv_text&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;lt_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;언어키&nbsp;F4&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_f4.<br />
+&nbsp;&nbsp;ls_f4-fieldname&nbsp;&nbsp;=&nbsp;'SPRAS'.<br />
+&nbsp;&nbsp;ls_f4-register&nbsp;&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-getbefore&nbsp;&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_f4-chngeafter&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;INSERT&nbsp;ls_f4&nbsp;INTO&nbsp;TABLE&nbsp;lt_f4.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;ALV&nbsp;Grid에&nbsp;F4&nbsp;Field&nbsp;등록<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;register_f4_for_fields<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_f4&nbsp;=&nbsp;lt_f4.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALV<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측/우측&nbsp;ALV를&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;Stable&nbsp;옵션을&nbsp;사용하여&nbsp;Row/Column&nbsp;위치를&nbsp;유지한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM refresh_alv.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_stable&nbsp;TYPE&nbsp;lvc_s_stbl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;ALV&nbsp;Refresh&nbsp;위치&nbsp;유지&nbsp;옵션<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ls_stable-row&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_stable-col&nbsp;=&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_left&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;ls_stable<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;우측&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_right&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;ls_stable<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALV_RIGHT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;ALV만&nbsp;Refresh한다.<br />
+*&&nbsp;-&nbsp;계정&nbsp;선택&nbsp;후&nbsp;Text&nbsp;데이터가&nbsp;변경될&nbsp;때&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM refresh_alv_right.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_stable&nbsp;TYPE&nbsp;lvc_s_stbl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;ALV&nbsp;Refresh&nbsp;위치&nbsp;유지&nbsp;옵션<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ls_stable-row&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;ls_stable-col&nbsp;=&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;우측&nbsp;ALV가&nbsp;없으면&nbsp;종료<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_right&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;우측&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;ls_stable<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_EDIT_ON<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;수정모드로&nbsp;전환한다.<br />
+*&&nbsp;-&nbsp;변경&nbsp;전&nbsp;데이터를&nbsp;Backup한다.<br />
+*&&nbsp;-&nbsp;좌측&nbsp;ALV는&nbsp;ACTIVE&nbsp;삭제&nbsp;Flag만&nbsp;수정&nbsp;가능하게&nbsp;한다.<br />
+*&&nbsp;-&nbsp;우측&nbsp;ALV는&nbsp;Cell&nbsp;Style&nbsp;기준으로&nbsp;언어별&nbsp;Text를&nbsp;수정&nbsp;가능하게&nbsp;한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_edit_on.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;수정&nbsp;취소&nbsp;시&nbsp;복원을&nbsp;위한&nbsp;Backup<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gt_disp_bak&nbsp;=&nbsp;gt_disp.<br />
+&nbsp;&nbsp;gt_text_bak&nbsp;=&nbsp;gt_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;수정모드&nbsp;Flag&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gv_edit_mode&nbsp;=&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;좌측&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;수정<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;ACTIVE&nbsp;삭제&nbsp;Flag만&nbsp;수정&nbsp;가능<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_fieldcat_l&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;fs_l&gt;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;fs_l&gt;-fieldname.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'ACTIVE'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_l&gt;-edit&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_l&gt;-edit&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;좌측&nbsp;ALV&nbsp;입력&nbsp;가능&nbsp;상태로&nbsp;전환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;set_frontend_fieldcatalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_l.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;set_ready_for_input<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_ready_for_input&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;VALUE&nbsp;#(&nbsp;row&nbsp;=&nbsp;abap_true&nbsp;col&nbsp;=&nbsp;abap_true&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;우측&nbsp;ALV&nbsp;Field&nbsp;Catalog&nbsp;수정<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;실제&nbsp;수정&nbsp;가능&nbsp;여부는&nbsp;CELLTAB에서&nbsp;필드별로&nbsp;제어<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_fieldcat_r&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;fs_r&gt;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;fs_r&gt;-fieldname.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'SPRAS'&nbsp;OR&nbsp;'KTOPL'&nbsp;OR&nbsp;'SAKNR'&nbsp;OR&nbsp;'TXT20'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_r&gt;-edit&nbsp;=&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_r&gt;-edit&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;우측&nbsp;ALV&nbsp;Cell&nbsp;Style&nbsp;수정모드&nbsp;기준으로&nbsp;재설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;set_text_row_styles<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;abap_true.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;우측&nbsp;ALV&nbsp;입력&nbsp;가능&nbsp;상태로&nbsp;전환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;set_frontend_fieldcatalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_r.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;set_ready_for_input<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_ready_for_input&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;VALUE&nbsp;#(&nbsp;row&nbsp;=&nbsp;abap_true&nbsp;col&nbsp;=&nbsp;abap_true&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_EDIT_OFF<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;조회모드로&nbsp;전환한다.<br />
+*&&nbsp;-&nbsp;좌측/우측&nbsp;ALV&nbsp;입력을&nbsp;비활성화한다.<br />
+*&&nbsp;-&nbsp;모든&nbsp;Field&nbsp;Catalog의&nbsp;Edit&nbsp;속성을&nbsp;해제한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM set_alv_edit_off.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;수정모드&nbsp;Flag&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gv_edit_mode&nbsp;=&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;ALV&nbsp;전체&nbsp;필드&nbsp;Edit&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_fieldcat_l&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;fs_l&gt;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_l&gt;-edit&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;좌측&nbsp;ALV&nbsp;입력&nbsp;비활성화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_left&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;set_frontend_fieldcatalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_l.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;set_ready_for_input<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_ready_for_input&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;VALUE&nbsp;#(&nbsp;row&nbsp;=&nbsp;abap_true&nbsp;col&nbsp;=&nbsp;abap_true&nbsp;).<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;우측&nbsp;ALV&nbsp;Cell&nbsp;Style&nbsp;조회모드&nbsp;기준으로&nbsp;재설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;set_text_row_styles<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;우측&nbsp;ALV&nbsp;전체&nbsp;필드&nbsp;Edit&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_fieldcat_r&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;fs_r&gt;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_r&gt;-edit&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;우측&nbsp;ALV&nbsp;입력&nbsp;비활성화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_right&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;set_frontend_fieldcatalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;it_fieldcatalog&nbsp;=&nbsp;gt_fieldcat_r.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;set_ready_for_input<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i_ready_for_input&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;refresh_table_display<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;is_stable&nbsp;=&nbsp;VALUE&nbsp;#(&nbsp;row&nbsp;=&nbsp;abap_true&nbsp;col&nbsp;=&nbsp;abap_true&nbsp;).<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SAVE_ALV_CHANGES<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;수정모드에서&nbsp;변경한&nbsp;계정과목&nbsp;Master&nbsp;및&nbsp;언어별&nbsp;Text를&nbsp;저장한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;좌측/우측&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*&&nbsp;2.&nbsp;언어별&nbsp;Text&nbsp;입력값&nbsp;검증<br />
+*&&nbsp;3.&nbsp;계정과목&nbsp;Master&nbsp;삭제&nbsp;Flag&nbsp;저장<br />
+*&&nbsp;4.&nbsp;변경된&nbsp;언어별&nbsp;Text&nbsp;저장<br />
+*&&nbsp;5.&nbsp;Commit&nbsp;및&nbsp;전체&nbsp;데이터&nbsp;재조회<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM save_alv_changes<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_success&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_valid_l&nbsp;TYPE&nbsp;char01,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_valid_r&nbsp;TYPE&nbsp;char01,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_text_ok&nbsp;TYPE&nbsp;abap_bool,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_acct.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;결과&nbsp;Flag&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_success&nbsp;=&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_left&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;check_changed_data<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_valid&nbsp;=&nbsp;lv_valid_l.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;우측&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_right&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_right-&gt;check_changed_data<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_valid&nbsp;=&nbsp;lv_valid_r.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;ALV&nbsp;입력값&nbsp;유효성&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;lv_valid_l&nbsp;EQ&nbsp;abap_false&nbsp;OR&nbsp;lv_valid_r&nbsp;EQ&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'입력값을&nbsp;확인하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'W'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;선택&nbsp;계정이&nbsp;있는&nbsp;경우&nbsp;언어별&nbsp;Text&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gv_sel_saknr&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;validate_text_table<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;gt_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;lv_text_ok.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_text_ok&nbsp;EQ&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;좌측&nbsp;ALV의&nbsp;계정과목&nbsp;Master&nbsp;삭제&nbsp;Flag&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_disp&nbsp;INTO&nbsp;ls_acct.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;UPDATE&nbsp;ztd1fi0001<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;active&nbsp;=&nbsp;ls_acct-active<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aenam&nbsp;&nbsp;=&nbsp;sy-uname<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aedat&nbsp;&nbsp;=&nbsp;sy-datum<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aezet&nbsp;&nbsp;=&nbsp;sy-uzeit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;saknr&nbsp;EQ&nbsp;ls_acct-saknr.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;우측&nbsp;ALV의&nbsp;언어별&nbsp;Text&nbsp;변경사항&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;save_changed_texts.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;DB&nbsp;Commit<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;COMMIT&nbsp;WORK.<br />
+<br />
+&nbsp;&nbsp;MESSAGE&nbsp;'저장&nbsp;완료'&nbsp;TYPE&nbsp;'S'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;성공&nbsp;Flag&nbsp;반환&nbsp;및&nbsp;전체&nbsp;데이터&nbsp;재조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_success&nbsp;=&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;refresh_all_data.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SAVE_CHANGED_TEXTS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;우측&nbsp;ALV에서&nbsp;변경된&nbsp;언어별&nbsp;계정명을&nbsp;저장한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;-&nbsp;기존&nbsp;Backup에는&nbsp;있었지만&nbsp;현재&nbsp;GT_TEXT에&nbsp;없는&nbsp;행은&nbsp;삭제&nbsp;Flag&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;현재&nbsp;GT_TEXT의&nbsp;행은&nbsp;Update&nbsp;후&nbsp;없으면&nbsp;Insert한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM save_changed_texts.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_old&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db&nbsp;TYPE&nbsp;ztd1fi0002.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;선택&nbsp;계정이&nbsp;없으면&nbsp;저장&nbsp;대상&nbsp;없음<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gv_sel_saknr&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;삭제된&nbsp;언어&nbsp;Text&nbsp;행&nbsp;논리&nbsp;삭제&nbsp;처리<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;Backup에는&nbsp;있었지만&nbsp;현재&nbsp;GT_TEXT에는&nbsp;없으면&nbsp;삭제된&nbsp;것으로&nbsp;판단<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_text_bak&nbsp;INTO&nbsp;ls_old.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_text&nbsp;TRANSPORTING&nbsp;NO&nbsp;FIELDS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;ktopl&nbsp;=&nbsp;ls_old-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;saknr&nbsp;=&nbsp;ls_old-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spras&nbsp;=&nbsp;ls_old-spras.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UPDATE&nbsp;ztd1fi0002<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;active&nbsp;=&nbsp;'X'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aenam&nbsp;&nbsp;=&nbsp;sy-uname<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aedat&nbsp;&nbsp;=&nbsp;sy-datum<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aezet&nbsp;&nbsp;=&nbsp;sy-uzeit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;ktopl&nbsp;EQ&nbsp;ls_old-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;saknr&nbsp;EQ&nbsp;ls_old-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;spras&nbsp;EQ&nbsp;ls_old-spras.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;현재&nbsp;언어&nbsp;Text&nbsp;행&nbsp;저장<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;기존&nbsp;행은&nbsp;UPDATE<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;신규&nbsp;행은&nbsp;UPDATE&nbsp;실패&nbsp;시&nbsp;INSERT<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_text&nbsp;INTO&nbsp;ls_text.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;ls_text-spras&nbsp;IS&nbsp;NOT&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;ls_text-ktopl&nbsp;IS&nbsp;NOT&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;ls_text-txt20&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-1.&nbsp;신규&nbsp;행에서&nbsp;SAKNR이&nbsp;비어있으면&nbsp;현재&nbsp;선택&nbsp;계정번호&nbsp;세팅<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_text-saknr&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text-saknr&nbsp;=&nbsp;gv_sel_saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-2.&nbsp;기존&nbsp;Text&nbsp;Update<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;UPDATE&nbsp;ztd1fi0002<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;txt20&nbsp;&nbsp;=&nbsp;ls_text-txt20<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;active&nbsp;=&nbsp;space<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aenam&nbsp;&nbsp;=&nbsp;sy-uname<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aedat&nbsp;&nbsp;=&nbsp;sy-datum<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aezet&nbsp;&nbsp;=&nbsp;sy-uzeit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;ktopl&nbsp;EQ&nbsp;ls_text-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;saknr&nbsp;EQ&nbsp;ls_text-saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;spras&nbsp;EQ&nbsp;ls_text-spras.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;3-3.&nbsp;기존&nbsp;데이터가&nbsp;없으면&nbsp;신규&nbsp;Insert<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_text_db.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-spras&nbsp;&nbsp;=&nbsp;ls_text-spras.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-ktopl&nbsp;&nbsp;=&nbsp;ls_text-ktopl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-saknr&nbsp;&nbsp;=&nbsp;ls_text-saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-txt20&nbsp;&nbsp;=&nbsp;ls_text-txt20.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-active&nbsp;=&nbsp;space.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-ernam&nbsp;&nbsp;=&nbsp;sy-uname.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-erdat&nbsp;&nbsp;=&nbsp;sy-datum.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-erzet&nbsp;&nbsp;=&nbsp;sy-uzeit.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;ztd1fi0002&nbsp;FROM&nbsp;ls_text_db.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SAVE_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;팝업에서&nbsp;입력한&nbsp;데이터를&nbsp;저장한다.<br />
+*&<br />
+*&&nbsp;Process<br />
+*&&nbsp;1.&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*&&nbsp;2.&nbsp;생성&nbsp;입력값&nbsp;검증<br />
+*&&nbsp;3.&nbsp;계정번호&nbsp;자동&nbsp;채번<br />
+*&&nbsp;4.&nbsp;ZTD1FI0001&nbsp;계정과목&nbsp;Master&nbsp;Insert<br />
+*&&nbsp;5.&nbsp;ZTD1FI0002&nbsp;언어별&nbsp;Text&nbsp;Insert<br />
+*&&nbsp;6.&nbsp;Commit&nbsp;및&nbsp;전체&nbsp;데이터&nbsp;재조회<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM save_data<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_success&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_acct_db&nbsp;TYPE&nbsp;ztd1fi0001.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;결과&nbsp;Flag&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_success&nbsp;=&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_text&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;check_changed_data.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;입력값&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;validate_create_data<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;cv_success.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;cv_success&nbsp;EQ&nbsp;abap_false.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;검증&nbsp;이후&nbsp;저장&nbsp;처리를&nbsp;위해&nbsp;결과&nbsp;Flag&nbsp;재초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_success&nbsp;=&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;계정번호&nbsp;자동&nbsp;채번<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;get_next_saknr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-ktoks<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;gs_acct_edit-saknr.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;gs_acct_edit-saknr&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'채번&nbsp;실패.&nbsp;넘버레인지를&nbsp;확인하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;계정과목&nbsp;Master&nbsp;Insert&nbsp;데이터&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ls_acct_db.<br />
+&nbsp;&nbsp;ls_acct_db-ktopl&nbsp;&nbsp;&nbsp;=&nbsp;gs_acct_edit-ktopl.<br />
+&nbsp;&nbsp;ls_acct_db-saknr&nbsp;&nbsp;&nbsp;=&nbsp;gs_acct_edit-saknr.<br />
+&nbsp;&nbsp;ls_acct_db-ktoks&nbsp;&nbsp;&nbsp;=&nbsp;gs_acct_edit-ktoks.<br />
+&nbsp;&nbsp;ls_acct_db-mid_grp&nbsp;=&nbsp;gs_acct_edit-mid_grp.<br />
+&nbsp;&nbsp;ls_acct_db-xbilk&nbsp;&nbsp;&nbsp;=&nbsp;gs_acct_edit-xbilk.<br />
+&nbsp;&nbsp;ls_acct_db-active&nbsp;&nbsp;=&nbsp;space.<br />
+&nbsp;&nbsp;ls_acct_db-ernam&nbsp;&nbsp;&nbsp;=&nbsp;sy-uname.<br />
+&nbsp;&nbsp;ls_acct_db-erdat&nbsp;&nbsp;&nbsp;=&nbsp;sy-datum.<br />
+&nbsp;&nbsp;ls_acct_db-erzet&nbsp;&nbsp;&nbsp;=&nbsp;sy-uzeit.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;계정과목&nbsp;Master&nbsp;Insert<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;INSERT&nbsp;ztd1fi0001&nbsp;FROM&nbsp;ls_acct_db.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ROLLBACK&nbsp;WORK.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'생성&nbsp;실패:&nbsp;이미&nbsp;존재하는&nbsp;계정이거나&nbsp;Master&nbsp;INSERT&nbsp;오류입니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;생성&nbsp;계정의&nbsp;언어별&nbsp;Text&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;save_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;gs_acct_edit-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_acct_edit-saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;DB&nbsp;Commit<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;COMMIT&nbsp;WORK.<br />
+<br />
+&nbsp;&nbsp;MESSAGE&nbsp;|계정&nbsp;{&nbsp;gs_acct_edit-saknr&nbsp;}&nbsp;생성&nbsp;완료|&nbsp;TYPE&nbsp;'S'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;성공&nbsp;Flag&nbsp;반환&nbsp;및&nbsp;생성&nbsp;입력&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_success&nbsp;=&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;gs_acct_edit,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_edit.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;11.&nbsp;전체&nbsp;데이터&nbsp;재조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;refresh_all_data.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;VALIDATE_CREATE_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;전&nbsp;필수&nbsp;입력값을&nbsp;검증한다.<br />
+*&<br />
+*&&nbsp;Check&nbsp;List<br />
+*&&nbsp;-&nbsp;계정과목표&nbsp;입력&nbsp;여부<br />
+*&&nbsp;-&nbsp;계정그룹&nbsp;입력&nbsp;여부<br />
+*&&nbsp;-&nbsp;계정그룹&nbsp;Master&nbsp;존재&nbsp;여부<br />
+*&&nbsp;-&nbsp;언어별&nbsp;Text&nbsp;최소&nbsp;1건&nbsp;이상&nbsp;입력&nbsp;여부<br />
+*&&nbsp;-&nbsp;언어키/계정과목표&nbsp;중복&nbsp;여부<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM validate_create_data<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_valid&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기본값은&nbsp;검증&nbsp;실패<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_valid&nbsp;=&nbsp;abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;계정과목표&nbsp;필수&nbsp;입력&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gs_acct_edit-ktopl&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'계정과목표를&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;계정그룹&nbsp;필수&nbsp;입력&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;gs_acct_edit-ktoks&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'계정그룹을&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;계정그룹&nbsp;Master&nbsp;존재&nbsp;여부&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;xbilk&nbsp;ktokt<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;(gs_acct_edit-xbilk,&nbsp;gs_acct_edit-ktokt)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0014<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;ktoks&nbsp;EQ&nbsp;gs_acct_edit-ktoks.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'존재하지&nbsp;않는&nbsp;계정그룹입니다.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;데이터에&nbsp;계정과목표&nbsp;일괄&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_text_edit&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;fs_text_edit&gt;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;fs_text_edit&gt;-ktopl&nbsp;=&nbsp;gs_acct_edit-ktopl.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;언어별&nbsp;Text&nbsp;입력값&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;validate_text_table<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;gt_text_edit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;cv_valid.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;VALIDATE_TEXT_TABLE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;언어별&nbsp;계정명&nbsp;Internal&nbsp;Table의&nbsp;입력값을&nbsp;검증한다.<br />
+*&<br />
+*&&nbsp;Validation<br />
+*&&nbsp;-&nbsp;언어키,&nbsp;계정과목표,&nbsp;계정명&nbsp;필수<br />
+*&&nbsp;-&nbsp;KTOPL&nbsp;+&nbsp;SPRAS&nbsp;조합&nbsp;중복&nbsp;방지<br />
+*&&nbsp;-&nbsp;최소&nbsp;1건&nbsp;이상&nbsp;입력&nbsp;필수<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM validate_text_table<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;it_text&nbsp;&nbsp;TYPE&nbsp;tt_text<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_valid&nbsp;TYPE&nbsp;abap_bool.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_key&nbsp;&nbsp;&nbsp;TYPE&nbsp;SORTED&nbsp;TABLE&nbsp;OF&nbsp;string&nbsp;WITH&nbsp;UNIQUE&nbsp;KEY&nbsp;table_line,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text&nbsp;&nbsp;TYPE&nbsp;ty_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_count&nbsp;TYPE&nbsp;i,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_key&nbsp;&nbsp;&nbsp;TYPE&nbsp;string.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;기본값은&nbsp;검증&nbsp;실패<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_valid&nbsp;=&nbsp;abap_false.<br />
+&nbsp;&nbsp;CLEAR&nbsp;lv_count.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;언어별&nbsp;Text&nbsp;행&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;it_text&nbsp;INTO&nbsp;ls_text.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;기존&nbsp;빈&nbsp;행은&nbsp;검증&nbsp;대상에서&nbsp;제외<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_text-spras&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;AND&nbsp;ls_text-ktopl&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;AND&nbsp;ls_text-txt20&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;AND&nbsp;ls_text-new_row&nbsp;NE&nbsp;abap_true.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTINUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-2.&nbsp;필수값&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;ls_text-spras&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;ls_text-ktopl&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;ls_text-txt20&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'언어키,&nbsp;계정과목표,&nbsp;계정명을&nbsp;모두&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-3.&nbsp;계정과목표&nbsp;+&nbsp;언어키&nbsp;조합&nbsp;중복&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;lv_key&nbsp;=&nbsp;|{&nbsp;ls_text-ktopl&nbsp;}/{&nbsp;ls_text-spras&nbsp;}|.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;lt_key&nbsp;TRANSPORTING&nbsp;NO&nbsp;FIELDS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;TABLE&nbsp;KEY&nbsp;table_line&nbsp;=&nbsp;lv_key.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;|계정과목표&nbsp;{&nbsp;ls_text-ktopl&nbsp;},&nbsp;언어키&nbsp;{&nbsp;ls_text-spras&nbsp;}가&nbsp;중복되었습니다.|&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;lv_key&nbsp;INTO&nbsp;TABLE&nbsp;lt_key.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ADD&nbsp;1&nbsp;TO&nbsp;lv_count.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;최소&nbsp;1건&nbsp;이상&nbsp;입력&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;lv_count&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'언어별&nbsp;계정명을&nbsp;최소&nbsp;1개&nbsp;이상&nbsp;입력하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;모든&nbsp;검증&nbsp;통과<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;cv_valid&nbsp;=&nbsp;abap_true.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SAVE_TEXT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;계정&nbsp;생성&nbsp;팝업에서&nbsp;입력한&nbsp;언어별&nbsp;계정명을&nbsp;저장한다.<br />
+*&&nbsp;-&nbsp;생성된&nbsp;계정번호를&nbsp;기준으로&nbsp;ZTD1FI0002에&nbsp;Insert한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM save_text<br />
+&nbsp;&nbsp;USING&nbsp;iv_ktopl&nbsp;TYPE&nbsp;ztd1fi0002-ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iv_saknr&nbsp;TYPE&nbsp;ztd1fi0002-saknr.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;ls_edit&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ty_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db&nbsp;TYPE&nbsp;ztd1fi0002.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;변경&nbsp;데이터&nbsp;반영<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_text&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;check_changed_data.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;입력된&nbsp;언어별&nbsp;Text&nbsp;저장<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;gt_text_edit&nbsp;INTO&nbsp;ls_edit.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;ls_edit-spras&nbsp;IS&nbsp;NOT&nbsp;INITIAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;ls_edit-txt20&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-1.&nbsp;Text&nbsp;Table&nbsp;Insert&nbsp;데이터&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ls_text_db.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-spras&nbsp;&nbsp;=&nbsp;ls_edit-spras.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-ktopl&nbsp;&nbsp;=&nbsp;iv_ktopl.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-saknr&nbsp;&nbsp;=&nbsp;iv_saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-txt20&nbsp;&nbsp;=&nbsp;ls_edit-txt20.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-active&nbsp;=&nbsp;space.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-ernam&nbsp;&nbsp;=&nbsp;sy-uname.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-erdat&nbsp;&nbsp;=&nbsp;sy-datum.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ls_text_db-erzet&nbsp;&nbsp;=&nbsp;sy-uzeit.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;2-2.&nbsp;Text&nbsp;Table&nbsp;Insert<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;ztd1fi0002&nbsp;FROM&nbsp;ls_text_db.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;DELETE_SELECTED_ACCT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;좌측&nbsp;ALV에서&nbsp;선택한&nbsp;계정과목을&nbsp;삭제&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;실제&nbsp;DB&nbsp;Delete가&nbsp;아니라&nbsp;ACTIVE&nbsp;=&nbsp;'X'로&nbsp;논리&nbsp;삭제&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;Master와&nbsp;Text&nbsp;Table을&nbsp;함께&nbsp;삭제&nbsp;Flag&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM delete_selected_acct.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_rows&nbsp;TYPE&nbsp;lvc_t_row,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_row&nbsp;&nbsp;TYPE&nbsp;lvc_s_row,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_acct&nbsp;TYPE&nbsp;ty_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_ans&nbsp;&nbsp;TYPE&nbsp;c.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;좌측&nbsp;ALV&nbsp;생성&nbsp;여부&nbsp;확인<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_left&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;선택&nbsp;Row&nbsp;가져오기<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_left-&gt;get_selected_rows<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;et_index_rows&nbsp;=&nbsp;lt_rows.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;선택&nbsp;여부&nbsp;검증<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;lt_rows&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'삭제할&nbsp;계정과목을&nbsp;선택하세요.'&nbsp;TYPE&nbsp;'S'&nbsp;DISPLAY&nbsp;LIKE&nbsp;'W'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;삭제&nbsp;확인&nbsp;팝업<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'POPUP_TO_CONFIRM'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;titlebar&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'계정과목&nbsp;삭제'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text_question&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'선택한&nbsp;계정과목을&nbsp;삭제&nbsp;처리하시겠습니까?'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text_button_1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'예'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text_button_2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'아니오'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;default_button&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'2'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;display_cancel_button&nbsp;=&nbsp;space<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;answer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_ans<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;lv_ans&nbsp;NE&nbsp;'1'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;선택&nbsp;계정과목&nbsp;논리&nbsp;삭제&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;lt_rows&nbsp;INTO&nbsp;ls_row.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;gt_disp&nbsp;INTO&nbsp;ls_acct&nbsp;INDEX&nbsp;ls_row-index.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-1.&nbsp;계정과목&nbsp;Master&nbsp;삭제&nbsp;Flag&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;UPDATE&nbsp;ztd1fi0001<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;active&nbsp;=&nbsp;'X'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aenam&nbsp;&nbsp;=&nbsp;sy-uname<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aedat&nbsp;&nbsp;=&nbsp;sy-datum<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aezet&nbsp;&nbsp;=&nbsp;sy-uzeit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;saknr&nbsp;EQ&nbsp;ls_acct-saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;5-2.&nbsp;언어별&nbsp;Text&nbsp;삭제&nbsp;Flag&nbsp;처리<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;UPDATE&nbsp;ztd1fi0002<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET&nbsp;active&nbsp;=&nbsp;'X'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aenam&nbsp;&nbsp;=&nbsp;sy-uname<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aedat&nbsp;&nbsp;=&nbsp;sy-datum<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;aezet&nbsp;&nbsp;=&nbsp;sy-uzeit<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;saknr&nbsp;EQ&nbsp;ls_acct-saknr.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;DB&nbsp;Commit&nbsp;및&nbsp;화면&nbsp;재조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;COMMIT&nbsp;WORK.<br />
+<br />
+&nbsp;&nbsp;MESSAGE&nbsp;'삭제&nbsp;처리&nbsp;완료'&nbsp;TYPE&nbsp;'S'.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;refresh_all_data.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_NEXT_SAKNR<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Number&nbsp;Range&nbsp;Object를&nbsp;사용하여&nbsp;신규&nbsp;G/L&nbsp;계정번호를&nbsp;채번한다.<br />
+*&<br />
+*&&nbsp;Number&nbsp;Range<br />
+*&&nbsp;-&nbsp;Object&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;ZNRD1FI02<br />
+*&&nbsp;-&nbsp;Range&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;01<br />
+*&&nbsp;-&nbsp;Subobject&nbsp;:&nbsp;계정그룹(KTOKS)<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM get_next_saknr<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_ktoks&nbsp;TYPE&nbsp;ztd1fi0001-ktoks<br />
+&nbsp;&nbsp;CHANGING&nbsp;ev_saknr&nbsp;TYPE&nbsp;ztd1fi0001-saknr.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_number&nbsp;TYPE&nbsp;numc10.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;반환&nbsp;계정번호&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ev_saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Number&nbsp;Range&nbsp;채번<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'NUMBER_GET_NEXT'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nr_range_nr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'01'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;object&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'ZNRD1FI02'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;subobject&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;iv_ktoks<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;number&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_number<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interval_not_found&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;number_range_not_intern&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;object_not_found&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;3<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interval_overflow&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;4<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;5.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;채번&nbsp;실패&nbsp;시&nbsp;초기값&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ev_saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;신규&nbsp;계정번호&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;ev_saknr&nbsp;=&nbsp;lv_number.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;GET_PREVIEW_SAKNR<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;생성&nbsp;팝업에서&nbsp;다음&nbsp;계정번호를&nbsp;미리보기로&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;NRIV의&nbsp;현재&nbsp;번호&nbsp;수준을&nbsp;읽어&nbsp;다음&nbsp;번호를&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;Key&nbsp;Point<br />
+*&&nbsp;-&nbsp;실제&nbsp;채번은&nbsp;수행하지&nbsp;않고&nbsp;Preview&nbsp;용도로만&nbsp;사용한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM get_preview_saknr<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;iv_ktoks&nbsp;TYPE&nbsp;ztd1fi0001-ktoks<br />
+&nbsp;&nbsp;CHANGING&nbsp;ev_saknr&nbsp;TYPE&nbsp;ztd1fi0001-saknr.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lv_status&nbsp;TYPE&nbsp;nriv-nrlevel,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_next&nbsp;&nbsp;&nbsp;TYPE&nbsp;numc10.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;미리보기&nbsp;계정번호&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ev_saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;Number&nbsp;Range&nbsp;현재&nbsp;번호&nbsp;수준&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;nrlevel<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;lv_status<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;nriv<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;object&nbsp;&nbsp;&nbsp;&nbsp;EQ&nbsp;'ZNRD1FI02'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;nrrangenr&nbsp;EQ&nbsp;'01'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;subobject&nbsp;EQ&nbsp;iv_ktoks.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;ev_saknr.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;다음&nbsp;예상&nbsp;번호&nbsp;계산<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;lv_next&nbsp;=&nbsp;lv_status&nbsp;+&nbsp;1.<br />
+&nbsp;&nbsp;ev_saknr&nbsp;=&nbsp;lv_next.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;F4_SPRAS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;언어키&nbsp;Search&nbsp;Help를&nbsp;제공한다.<br />
+*&&nbsp;-&nbsp;SAP&nbsp;표준&nbsp;언어&nbsp;테이블&nbsp;T002의&nbsp;SPRAS&nbsp;값을&nbsp;조회한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM f4_spras<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_spras&nbsp;TYPE&nbsp;any.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_return&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;ddshretval,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_return&nbsp;TYPE&nbsp;ddshretval.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;표준&nbsp;언어키&nbsp;Search&nbsp;Help&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'F4IF_FIELD_VALUE_REQUEST'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tabname&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'T002'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;fieldname&nbsp;&nbsp;&nbsp;=&nbsp;'SPRAS'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynpprog&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;sy-repid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynpnr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;sy-dynnr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynprofield&nbsp;=&nbsp;'GT_TEXT-SPRAS'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TABLES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return_tab&nbsp;&nbsp;=&nbsp;lt_return<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;선택한&nbsp;언어키&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;lt_return&nbsp;INTO&nbsp;ls_return&nbsp;INDEX&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_spras&nbsp;=&nbsp;ls_return-fieldval.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;F4_KTOPL_ALV<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;계정과목표&nbsp;Search&nbsp;Help를&nbsp;제공한다.<br />
+*&&nbsp;-&nbsp;현재&nbsp;계정과목&nbsp;Master에&nbsp;존재하는&nbsp;KTOPL&nbsp;목록을&nbsp;기준으로&nbsp;F4&nbsp;Help를&nbsp;구성한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM f4_ktopl_alv<br />
+&nbsp;&nbsp;CHANGING&nbsp;cv_ktopl&nbsp;TYPE&nbsp;any.<br />
+<br />
+&nbsp;&nbsp;TYPES:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;ty_ktopl_f4,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ktopl&nbsp;TYPE&nbsp;ztd1fi0001-ktopl,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_ktopl_f4.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;lt_ktopl&nbsp;&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_ktopl_f4,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lt_return&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;ddshretval,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ls_return&nbsp;TYPE&nbsp;ddshretval.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;계정과목표&nbsp;목록&nbsp;조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SELECT&nbsp;DISTINCT&nbsp;ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;TABLE&nbsp;lt_ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ztd1fi0001<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;ktopl&nbsp;NE&nbsp;space.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;계정과목표&nbsp;정렬<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;lt_ktopl&nbsp;BY&nbsp;ktopl.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;Internal&nbsp;Table&nbsp;기반&nbsp;F4&nbsp;Help&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'F4IF_INT_TABLE_VALUE_REQUEST'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;retfield&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'KTOPL'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynpprog&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;sy-repid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynpnr&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;sy-dynnr<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dynprofield&nbsp;=&nbsp;'GT_TEXT-KTOPL'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value_org&nbsp;&nbsp;&nbsp;=&nbsp;'S'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TABLES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;value_tab&nbsp;&nbsp;&nbsp;=&nbsp;lt_ktopl<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return_tab&nbsp;&nbsp;=&nbsp;lt_return<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;선택한&nbsp;계정과목표&nbsp;반환<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;lt_return&nbsp;INTO&nbsp;ls_return&nbsp;INDEX&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;sy-subrc&nbsp;EQ&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cv_ktopl&nbsp;=&nbsp;ls_return-fieldval.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALL_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;저장/삭제/생성&nbsp;후&nbsp;전체&nbsp;데이터를&nbsp;재조회한다.<br />
+*&&nbsp;-&nbsp;Tree와&nbsp;ALV를&nbsp;최신&nbsp;DB&nbsp;기준으로&nbsp;다시&nbsp;구성한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM refresh_all_data.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;계정과목&nbsp;Master&nbsp;/&nbsp;Text&nbsp;전체&nbsp;재조회<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;fetch_data.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;좌측&nbsp;ALV&nbsp;표시&nbsp;데이터&nbsp;전체&nbsp;계정으로&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;gt_disp&nbsp;=&nbsp;gt_acct.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;선택&nbsp;계정&nbsp;및&nbsp;Backup&nbsp;데이터&nbsp;초기화<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR:&nbsp;gt_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_bak,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_disp_bak,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gv_sel_ktopl,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gv_sel_saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;기존&nbsp;Tree&nbsp;Object&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_tree&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_tree-&gt;free.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;go_tree.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;Tree&nbsp;재생성&nbsp;및&nbsp;Node&nbsp;재구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;create_tree.<br />
+&nbsp;&nbsp;PERFORM&nbsp;build_tree.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;ALV&nbsp;Refresh<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;refresh_alv.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;FREE_POPUP_OBJECTS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;신규&nbsp;생성&nbsp;팝업에서&nbsp;사용한&nbsp;ALV와&nbsp;Container&nbsp;Object를&nbsp;해제한다.<br />
+*&&nbsp;-&nbsp;다음&nbsp;팝업&nbsp;호출&nbsp;시&nbsp;Object가&nbsp;새로&nbsp;생성될&nbsp;수&nbsp;있도록&nbsp;초기화한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM free_popup_objects.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;Object&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_alv_text&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_alv_text-&gt;free.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;go_alv_text.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;팝업&nbsp;Container&nbsp;Object&nbsp;해제<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;go_con_text&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;go_con_text-&gt;free.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;go_con_text.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

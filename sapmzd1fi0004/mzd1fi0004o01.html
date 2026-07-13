@@ -1,0 +1,477 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0004O01</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0004O01</h2>
+<h3> Description: PBO-Modules</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MZD1FI0004O01<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[PBO&nbsp;모듈]<br />
+*&<br />
+*&&nbsp;화면이&nbsp;사용자에게&nbsp;출력되기&nbsp;전에&nbsp;실행되는&nbsp;처리&nbsp;로직이다.<br />
+*&<br />
+*&&nbsp;주요&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;-&nbsp;0100&nbsp;:&nbsp;메인&nbsp;조회&nbsp;화면의&nbsp;상태바&nbsp;/&nbsp;ALV&nbsp;표시<br />
+*&&nbsp;-&nbsp;0110&nbsp;:&nbsp;1차&nbsp;역분개&nbsp;팝업의&nbsp;기본값,&nbsp;역분개&nbsp;유형,&nbsp;전기일,&nbsp;미리보기&nbsp;구성<br />
+*&&nbsp;-&nbsp;0120&nbsp;:&nbsp;원전표&nbsp;추가&nbsp;역분개&nbsp;팝업의&nbsp;기본값,&nbsp;원전표&nbsp;기준&nbsp;전기일,&nbsp;미리보기&nbsp;구성<br />
+*&&nbsp;-&nbsp;0130&nbsp;:&nbsp;저장된&nbsp;역분개&nbsp;상세사유&nbsp;조회&nbsp;팝업&nbsp;표시<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;ALV&nbsp;객체는&nbsp;최초&nbsp;1회만&nbsp;생성하고&nbsp;이후에는&nbsp;Refresh&nbsp;한다.<br />
+*&&nbsp;-&nbsp;0110&nbsp;/&nbsp;0120의&nbsp;Header&nbsp;구조는&nbsp;화면&nbsp;필드와&nbsp;직접&nbsp;연결되어&nbsp;있으므로<br />
+*&&nbsp;&nbsp;&nbsp;PBO에서&nbsp;역분개&nbsp;유형과&nbsp;전기일이&nbsp;올바르게&nbsp;복원되어야&nbsp;한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;메인&nbsp;조회&nbsp;화면의&nbsp;GUI&nbsp;Status와&nbsp;Title을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;0100은&nbsp;사용자가&nbsp;역분개&nbsp;대상&nbsp;전표를&nbsp;조회하고,<br />
+*&&nbsp;조회&nbsp;결과&nbsp;ALV에서&nbsp;전표를&nbsp;선택하는&nbsp;시작&nbsp;화면이다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0100'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0100'.&nbsp;"&nbsp;[FI]&nbsp;역분개&nbsp;프로그램<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;SET_ALV_0100&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;메인&nbsp;ALV를&nbsp;생성하거나&nbsp;Refresh&nbsp;한다.<br />
+*&<br />
+*&&nbsp;최초&nbsp;진입&nbsp;시<br />
+*&&nbsp;-&nbsp;Header&nbsp;/&nbsp;Item&nbsp;ALV&nbsp;Container&nbsp;생성<br />
+*&&nbsp;-&nbsp;Layout,&nbsp;Field&nbsp;Catalog,&nbsp;Event&nbsp;Handler&nbsp;세팅<br />
+*&&nbsp;-&nbsp;조회&nbsp;결과를&nbsp;ALV에&nbsp;최초&nbsp;출력<br />
+*&<br />
+*&&nbsp;이후&nbsp;PBO<br />
+*&&nbsp;-&nbsp;기존&nbsp;ALV&nbsp;객체를&nbsp;유지한&nbsp;채&nbsp;데이터만&nbsp;Refresh<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE SET_ALV_0100 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_HEADER&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_LAYOUT_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCAT_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_EVENT_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0100.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_GRID_HEADER.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_GRID_ITEM.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0110&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;1차&nbsp;역분개&nbsp;팝업&nbsp;출력&nbsp;전&nbsp;기본값을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;0110&nbsp;업무&nbsp;역할<br />
+*&&nbsp;-&nbsp;현재&nbsp;처리할&nbsp;전표를&nbsp;확인한다.<br />
+*&&nbsp;-&nbsp;역분개&nbsp;유형&nbsp;ListBox를&nbsp;세팅한다.<br />
+*&&nbsp;-&nbsp;최초&nbsp;진입&nbsp;시&nbsp;기본&nbsp;역분개&nbsp;유형을&nbsp;일반&nbsp;역분개(01)로&nbsp;지정한다.<br />
+*&&nbsp;-&nbsp;역분개&nbsp;유형에&nbsp;따라&nbsp;전기일을&nbsp;미리&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;0110의&nbsp;처리&nbsp;기준&nbsp;전표<br />
+*&&nbsp;-&nbsp;일반&nbsp;전표&nbsp;역분개&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;원전표<br />
+*&&nbsp;-&nbsp;반제전표&nbsp;역분개&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;반제전표<br />
+*&&nbsp;-&nbsp;반제된&nbsp;원전표&nbsp;선택&nbsp;시&nbsp;:&nbsp;연결된&nbsp;반제전표<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0110 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_BASE_HEAD&nbsp;TYPE&nbsp;ZTD1FI0003.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0110'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0110'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;역분개&nbsp;유형&nbsp;ListBox&nbsp;구성<br />
+*&nbsp;-&nbsp;일반&nbsp;/&nbsp;발생주의&nbsp;/&nbsp;외화평가&nbsp;역분개&nbsp;유형을&nbsp;화면에&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SET_STGRD_LIST&nbsp;USING&nbsp;'GS_HEAD_REV_0110-STGRD'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110에서&nbsp;실제로&nbsp;미리볼&nbsp;기준&nbsp;전표를&nbsp;결정한다.<br />
+*&nbsp;-&nbsp;반제된&nbsp;원전표&nbsp;시나리오에서는&nbsp;원전표가&nbsp;아니라&nbsp;반제전표를&nbsp;먼저&nbsp;처리한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;GET_0110_BASE_HEAD&nbsp;CHANGING&nbsp;LS_BASE_HEAD.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;최초&nbsp;진입&nbsp;시&nbsp;기본&nbsp;역분개&nbsp;유형은&nbsp;일반&nbsp;역분개(01)로&nbsp;세팅한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_HEAD_REV_0110-STGRD&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_HEAD_REV_0110-STGRD&nbsp;=&nbsp;GC_STGRD_NORMAL.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;역분개&nbsp;유형에&nbsp;따른&nbsp;전기일을&nbsp;화면&nbsp;Header&nbsp;구조에&nbsp;반영한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SET_REVDT_TO_SCREEN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;LS_BASE_HEAD<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;GS_HEAD_REV_0110.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0110&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0110&nbsp;팝업의&nbsp;좌우&nbsp;미리보기&nbsp;ALV를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;좌측&nbsp;ALV<br />
+*&&nbsp;-&nbsp;실제&nbsp;처리&nbsp;대상&nbsp;전표&nbsp;Item<br />
+*&<br />
+*&&nbsp;우측&nbsp;ALV<br />
+*&&nbsp;-&nbsp;차/대변을&nbsp;반대로&nbsp;구성한&nbsp;역분개&nbsp;Item&nbsp;미리보기<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;0110은&nbsp;시나리오에&nbsp;따라&nbsp;표시&nbsp;대상이&nbsp;달라진다.<br />
+*&&nbsp;-&nbsp;미리보기&nbsp;데이터는&nbsp;실제&nbsp;저장&nbsp;데이터가&nbsp;아니며,<br />
+*&&nbsp;&nbsp;&nbsp;저장은&nbsp;CREATE_REVERSAL_FOR_DOCUMENT에서&nbsp;별도로&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_0110 OUTPUT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;현재&nbsp;시나리오와&nbsp;역분개&nbsp;유형&nbsp;기준으로&nbsp;미리보기&nbsp;데이터를&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;PREPARE_0110_DATA.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;최초&nbsp;1회만&nbsp;ALV&nbsp;객체를&nbsp;생성하고,&nbsp;이후에는&nbsp;Refresh&nbsp;한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_CONT_SRC_0110&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCAT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0110.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_SRC_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_REV_0110.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;새&nbsp;역분개&nbsp;흐름으로&nbsp;0110이&nbsp;처음&nbsp;열릴&nbsp;때만&nbsp;상세사유를&nbsp;비운다.<br />
+*&nbsp;RVTYP&nbsp;변경&nbsp;등으로&nbsp;PBO가&nbsp;다시&nbsp;돌&nbsp;때는&nbsp;사용자가&nbsp;입력한&nbsp;사유를&nbsp;유지한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GV_CLEAR_TEXT_0110&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CLEAR_TEXTEDIT_0110.<br />
+&nbsp;&nbsp;GV_CLEAR_TEXT_0110&nbsp;=&nbsp;ABAP_FALSE.<br />
+<br />
+ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0120&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0120&nbsp;원전표&nbsp;추가&nbsp;역분개&nbsp;팝업&nbsp;출력&nbsp;전&nbsp;기본값을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;0120&nbsp;업무&nbsp;역할<br />
+*&&nbsp;-&nbsp;0110에서&nbsp;반제전표&nbsp;역분개가&nbsp;끝난&nbsp;뒤&nbsp;원전표도&nbsp;역분개할지&nbsp;확인한다.<br />
+*&&nbsp;-&nbsp;0110에서&nbsp;선택한&nbsp;역분개&nbsp;유형만&nbsp;이어받는다.<br />
+*&&nbsp;-&nbsp;역분개&nbsp;전기일은&nbsp;0120의&nbsp;처리&nbsp;대상인&nbsp;원전표&nbsp;GS_HEAD_SRC&nbsp;기준으로&nbsp;새로&nbsp;계산한다.<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;0120은&nbsp;반제된&nbsp;원전표&nbsp;시나리오에서만&nbsp;호출된다.<br />
+*&&nbsp;-&nbsp;0120에서&nbsp;사용자가&nbsp;전기일을&nbsp;직접&nbsp;수정하면&nbsp;최종&nbsp;저장&nbsp;시&nbsp;그&nbsp;값을&nbsp;사용한다.<br />
+*&&nbsp;-&nbsp;0120에서&nbsp;사용자가&nbsp;상세사유를&nbsp;수정하면&nbsp;최종&nbsp;원전표&nbsp;DETAIL에&nbsp;저장된다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0120 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0120'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0120'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;역분개&nbsp;유형&nbsp;ListBox&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SET_STGRD_LIST&nbsp;USING&nbsp;'GS_HEAD_REV_0120-STGRD'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110에서&nbsp;선택한&nbsp;역분개&nbsp;유형만&nbsp;0120으로&nbsp;이어받는다.<br />
+*&nbsp;전기일은&nbsp;0110&nbsp;값을&nbsp;가져오지&nbsp;않고&nbsp;원전표&nbsp;기준으로&nbsp;다시&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_HEAD_REV_0120-STGRD&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;AND&nbsp;GV_STGRD&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_HEAD_REV_0120-STGRD&nbsp;=&nbsp;GV_STGRD.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;값이&nbsp;없으면&nbsp;기본&nbsp;역분개&nbsp;유형을&nbsp;일반&nbsp;역분개로&nbsp;세팅한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_HEAD_REV_0120-STGRD&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GS_HEAD_REV_0120-STGRD&nbsp;=&nbsp;GC_STGRD_NORMAL.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0120&nbsp;최초&nbsp;진입&nbsp;시에는&nbsp;원전표&nbsp;기준으로&nbsp;전기일을&nbsp;제안한다.<br />
+*&nbsp;이후&nbsp;사용자가&nbsp;전기일을&nbsp;직접&nbsp;수정한&nbsp;경우에는&nbsp;다시&nbsp;덮어쓰지&nbsp;않는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GS_HEAD_REV_0120-BUDAT&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_REVDT_TO_SCREEN&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;GS_HEAD_SRC<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;GS_HEAD_REV_0120.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_STGRD&nbsp;=&nbsp;GS_HEAD_REV_0120-STGRD.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GV_REVDT&nbsp;=&nbsp;GS_HEAD_REV_0120-BUDAT.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_ALV_0120&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0120&nbsp;팝업의&nbsp;원전표&nbsp;/&nbsp;원전표&nbsp;역분개&nbsp;미리보기&nbsp;ALV를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;좌측&nbsp;ALV<br />
+*&&nbsp;-&nbsp;원전표&nbsp;Item<br />
+*&<br />
+*&&nbsp;우측&nbsp;ALV<br />
+*&&nbsp;-&nbsp;원전표&nbsp;역분개&nbsp;Item&nbsp;미리보기<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;0120은&nbsp;항상&nbsp;원전표&nbsp;GS_HEAD_SRC&nbsp;/&nbsp;GT_ITEM_SRC를&nbsp;기준으로&nbsp;구성한다.<br />
+*&&nbsp;-&nbsp;0110과&nbsp;0120은&nbsp;같은&nbsp;Item&nbsp;구조를&nbsp;사용하므로&nbsp;Field&nbsp;Catalog를&nbsp;공유한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_ALV_0120 OUTPUT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;원전표&nbsp;기준으로&nbsp;0120&nbsp;미리보기&nbsp;데이터를&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;PREPARE_0120_DATA.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;최초&nbsp;1회만&nbsp;ALV&nbsp;객체를&nbsp;생성하고,&nbsp;이후에는&nbsp;Refresh&nbsp;한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GO_CONT_SRC_0120&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0120.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0120은&nbsp;0110과&nbsp;동일한&nbsp;Item&nbsp;ALV&nbsp;구조를&nbsp;사용한다.<br />
+*&nbsp;보통&nbsp;0110에서&nbsp;이미&nbsp;생성되지만,&nbsp;안전하게&nbsp;비어&nbsp;있으면&nbsp;생성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GT_FCAT_0110&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_FIELDCAT_0110.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_ALV_DATA_0120.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_SRC_0120.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALV&nbsp;USING&nbsp;GO_ALV_REV_0120.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;STATUS_0130&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0130&nbsp;상세사유&nbsp;조회&nbsp;팝업의&nbsp;GUI&nbsp;Status와&nbsp;Title을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;0130은&nbsp;저장된&nbsp;역분개&nbsp;전표의&nbsp;DETAIL을&nbsp;조회&nbsp;전용으로&nbsp;보여주는&nbsp;화면이다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE STATUS_0130 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;PF-STATUS&nbsp;'S0130'.<br />
+&nbsp;&nbsp;SET&nbsp;TITLEBAR&nbsp;&nbsp;'T0130'.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;INIT_DETAIL_0130&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0130&nbsp;상세사유&nbsp;TextEdit을&nbsp;생성하고&nbsp;상세사유를&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;-&nbsp;0100에서&nbsp;역분개&nbsp;전표를&nbsp;선택한다.<br />
+*&&nbsp;-&nbsp;상세사유&nbsp;보기&nbsp;버튼을&nbsp;누르면&nbsp;DB의&nbsp;DETAIL&nbsp;값을&nbsp;읽는다.<br />
+*&&nbsp;-&nbsp;0130&nbsp;TextEdit에&nbsp;조회&nbsp;전용으로&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE INIT_DETAIL_0130 OUTPUT.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_OBJECT_0130.<br />
+&nbsp;&nbsp;PERFORM&nbsp;SET_DETAIL_TEXT_0130.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;CLEAR_OK_CODE&nbsp;OUTPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;화면의&nbsp;OK_CODE를&nbsp;초기화한다.<br />
+*&<br />
+*&&nbsp;이전&nbsp;Function&nbsp;Code가&nbsp;다음&nbsp;PAI에서&nbsp;반복&nbsp;처리되지&nbsp;않도록&nbsp;방지한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE CLEAR_OK_CODE OUTPUT.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;OK_CODE.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

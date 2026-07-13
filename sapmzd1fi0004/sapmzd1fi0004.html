@@ -1,0 +1,241 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>SAPMZD1FI0004</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: SAPMZD1FI0004</h2>
+<h3> Description: [FI] 역분개 프로그램</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&======================================================================*<br />
+*&&nbsp;Program&nbsp;&nbsp;&nbsp;:&nbsp;SAPMZD1FI0004<br />
+*&&nbsp;Title&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;[FI]&nbsp;역분개&nbsp;전표&nbsp;조회&nbsp;및&nbsp;실행&nbsp;모듈풀<br />
+*&======================================================================*<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0100&nbsp;화면에서&nbsp;역분개&nbsp;대상&nbsp;전표를&nbsp;조회한다.<br />
+*&&nbsp;2.&nbsp;사용자가&nbsp;전표&nbsp;한&nbsp;건을&nbsp;선택하고&nbsp;역분개를&nbsp;실행한다.<br />
+*&&nbsp;3.&nbsp;선택&nbsp;전표의&nbsp;반제&nbsp;여부에&nbsp;따라&nbsp;역분개&nbsp;시나리오를&nbsp;판단한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;일반&nbsp;전표&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;전표를&nbsp;바로&nbsp;역분개<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;반제전표&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;반제정보&nbsp;초기화&nbsp;후&nbsp;반제전표&nbsp;역분개<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;반제된&nbsp;원전표&nbsp;&nbsp;&nbsp;:&nbsp;반제전표를&nbsp;먼저&nbsp;역분개한&nbsp;뒤&nbsp;원전표&nbsp;역분개&nbsp;여부&nbsp;확인<br />
+*&&nbsp;4.&nbsp;0110&nbsp;팝업에서&nbsp;1차&nbsp;역분개&nbsp;내용을&nbsp;미리보고&nbsp;상세사유를&nbsp;입력한다.<br />
+*&&nbsp;5.&nbsp;필요&nbsp;시&nbsp;0120&nbsp;팝업에서&nbsp;원전표&nbsp;역분개를&nbsp;추가&nbsp;확인한다.<br />
+*&&nbsp;6.&nbsp;최종&nbsp;확인&nbsp;시&nbsp;역분개&nbsp;Header&nbsp;/&nbsp;Item을&nbsp;저장하고&nbsp;원전표에&nbsp;역분개&nbsp;정보를&nbsp;연결한다.<br />
+*&======================================================================*<br />
+   </div>
+   <div class="code">
+PROGRAM SAPMZD1FI0004 MESSAGE-ID ZD1_MSG.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Include&nbsp;구성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+include <a href ="mzd1fi0004top.html">MZD1FI0004TOP</a>. " 공통 전역 데이터: 조회, 선택 전표, 역분개 시나리오, 반제 버퍼<br />
+include <a href ="mzd1fi0004t01.html">MZD1FI0004T01</a>. " 0110 팝업 데이터: 1차 역분개 미리보기, 역분개 유형, 상세사유 입력<br />
+include <a href ="mzd1fi0004t02.html">MZD1FI0004T02</a>. " 0120 팝업 데이터: 원전표 추가 역분개 미리보기, 상세사유 수정<br />
+include <a href ="mzd1fi0004scr.html">MZD1FI0004SCR</a>. " 0100 조회 조건 서브스크린<br />
+include <a href ="mzd1fi0004cls.html">MZD1FI0004CLS</a>. " ALV 이벤트 처리: 역분개 전표 Hotspot 클릭<br />
+include <a href ="mzd1fi0004o01.html">MZD1FI0004O01</a>. " PBO 처리: 화면 출력 전 기본값, ListBox, ALV 생성/Refresh<br />
+include <a href ="mzd1fi0004i01.html">MZD1FI0004I01</a>. " PAI 처리: 조회, 역분개 실행, 팝업 확인/취소<br />
+include <a href ="mzd1fi0004f01.html">MZD1FI0004F01</a>. " 공통 FORM: 조회, 선택 전표 Load, 전체 역분개 흐름 제어<br />
+include <a href ="mzd1fi0004f02.html">MZD1FI0004F02</a>. " 역분개 FORM: 시나리오 판단, 반제 초기화, 역분개 전표 생성<br />
+include <a href ="mzd1fi0004f03.html">MZD1FI0004F03</a>. " 팝업 FORM: 0110/0120 미리보기 ALV, 전기일 계산<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;프로그램&nbsp;최초&nbsp;실행&nbsp;시&nbsp;기본&nbsp;조회&nbsp;조건과&nbsp;초기&nbsp;목록을&nbsp;세팅한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+LOAD-OF-PROGRAM.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;SET_SCR.&nbsp;&nbsp;&nbsp;"&nbsp;회사코드,&nbsp;회계연도,&nbsp;전기일&nbsp;기본&nbsp;조건&nbsp;세팅<br />
+&nbsp;&nbsp;PERFORM&nbsp;SET_LIST.&nbsp;&nbsp;"&nbsp;역분개&nbsp;상태&nbsp;ListBox&nbsp;세팅<br />
+&nbsp;&nbsp;PERFORM&nbsp;SET_DATA.&nbsp;&nbsp;"&nbsp;최초&nbsp;전표&nbsp;목록&nbsp;조회<br />
+<br />
+   </div>
+   <div class="codeComment">
+*GUI&nbsp;Texts<br />
+*----------------------------------------------------------<br />
+*&nbsp;T0100&nbsp;--&gt;&nbsp;[FI]&nbsp;역분개&nbsp;프로그램<br />
+*&nbsp;T0110&nbsp;--&gt;&nbsp;역분개&nbsp;처리&nbsp;확인<br />
+*&nbsp;T0120&nbsp;--&gt;&nbsp;원전표&nbsp;역분개&nbsp;처리&nbsp;확인<br />
+*&nbsp;T0130&nbsp;--&gt;&nbsp;역분개&nbsp;상세사유<br />
+<br />
+*Text&nbsp;elements<br />
+*----------------------------------------------------------<br />
+*&nbsp;001&nbsp;전체<br />
+*&nbsp;002&nbsp;역분개됨<br />
+*&nbsp;003&nbsp;역분개가능<br />
+*&nbsp;004&nbsp;회사코드<br />
+*&nbsp;005&nbsp;회계연도<br />
+*&nbsp;006&nbsp;상태<br />
+*&nbsp;007&nbsp;전표번호<br />
+*&nbsp;008&nbsp;전표유형<br />
+*&nbsp;009&nbsp;전기일<br />
+*&nbsp;010&nbsp;헤더텍스트<br />
+*&nbsp;011&nbsp;통화<br />
+*&nbsp;012&nbsp;라인수<br />
+*&nbsp;013&nbsp;반제여부<br />
+*&nbsp;014&nbsp;역분개전표<br />
+*&nbsp;015&nbsp;라인<br />
+*&nbsp;016&nbsp;G/L&nbsp;계정<br />
+*&nbsp;017&nbsp;차/대변<br />
+*&nbsp;018&nbsp;거래통화금액<br />
+*&nbsp;019&nbsp;거래통화<br />
+*&nbsp;020&nbsp;로컬통화금액<br />
+*&nbsp;021&nbsp;로컬통화<br />
+*&nbsp;022&nbsp;아이템텍스트<br />
+*&nbsp;023&nbsp;생성자<br />
+*&nbsp;024&nbsp;1차&nbsp;처리&nbsp;대상:&nbsp;반제전표<br />
+*&nbsp;025&nbsp;처리&nbsp;대상&nbsp;전표<br />
+*&nbsp;026&nbsp;반제전표&nbsp;역분개&nbsp;미리보기<br />
+*&nbsp;027&nbsp;역분개&nbsp;아이템&nbsp;미리보기<br />
+*&nbsp;028&nbsp;2차&nbsp;처리&nbsp;대상:&nbsp;원전표<br />
+*&nbsp;029&nbsp;원전표&nbsp;역분개&nbsp;미리보기<br />
+*&nbsp;030&nbsp;일반&nbsp;역분개<br />
+*&nbsp;031&nbsp;발생주의&nbsp;역분개<br />
+*&nbsp;032&nbsp;외화평가&nbsp;역분개<br />
+*&nbsp;033&nbsp;역분개&nbsp;확인<br />
+*&nbsp;034&nbsp;역분개&nbsp;결과<br />
+*&nbsp;035&nbsp;검색&nbsp;조건<br />
+*&nbsp;036&nbsp;(역분개)<br />
+*&nbsp;037&nbsp;역분개&nbsp;유형<br />
+*&nbsp;038&nbsp;역분개&nbsp;전기일<br />
+*&nbsp;B01&nbsp;예<br />
+*&nbsp;B02&nbsp;아니오<br />
+*&nbsp;T01&nbsp;검색&nbsp;조건<br />
+*&nbsp;T02&nbsp;역분개&nbsp;처리&nbsp;예정&nbsp;확인<br />
+<br />
+<br />
+*Selection&nbsp;texts<br />
+*----------------------------------------------------------<br />
+*&nbsp;PA_BUKRS&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;PA_GJAHR&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;PA_STAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;전표&nbsp;상태<br />
+*&nbsp;SO_BELNR&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;SO_BLART&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+*&nbsp;SO_BUDAT&nbsp;D&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.<br />
+<br />
+<br />
+*Messages<br />
+*----------------------------------------------------------<br />
+*<br />
+*&nbsp;Message&nbsp;class:&nbsp;ZD1_MSG<br />
+*000&nbsp;&nbsp;&nbsp;조회된&nbsp;데이터가&nbsp;없습니다.<br />
+*001&nbsp;&nbsp;&nbsp;조회가&nbsp;완료되었습니다.<br />
+*013&nbsp;&nbsp;&nbsp;&1&nbsp;은(는)&nbsp;필수&nbsp;입력&nbsp;항목입니다.<br />
+*090&nbsp;&nbsp;&nbsp;Custom&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*096&nbsp;&nbsp;&nbsp;Splitter&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*097&nbsp;&nbsp;&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*098&nbsp;&nbsp;&nbsp;ALV&nbsp;Grid&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*100&nbsp;&nbsp;&nbsp;ALV&nbsp;Grid&nbsp;에&nbsp;데이터를&nbsp;전달하는&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*300&nbsp;&nbsp;&nbsp;선택된&nbsp;역분개&nbsp;전표가&nbsp;없습니다.<br />
+*301&nbsp;&nbsp;&nbsp;역분개&nbsp;사유가&nbsp;없습니다.<br />
+*302&nbsp;&nbsp;&nbsp;전표&nbsp;한&nbsp;건을&nbsp;먼저&nbsp;선택하세요.<br />
+*303&nbsp;&nbsp;&nbsp;역분개할&nbsp;전표는&nbsp;한&nbsp;건만&nbsp;선택하세요.<br />
+*304&nbsp;&nbsp;&nbsp;선택한&nbsp;행을&nbsp;읽을&nbsp;수&nbsp;없습니다.<br />
+*305&nbsp;&nbsp;&nbsp;이미&nbsp;역분개된&nbsp;전표입니다.<br />
+*306&nbsp;&nbsp;&nbsp;원전표&nbsp;&&nbsp;를&nbsp;찾을&nbsp;수&nbsp;없습니다.<br />
+*307&nbsp;&nbsp;&nbsp;원전표&nbsp;&&nbsp;의&nbsp;아이템이&nbsp;없습니다.<br />
+*308&nbsp;&nbsp;&nbsp;이미&nbsp;역분개된&nbsp;전표입니다.&nbsp;역분개&nbsp;전표번호:&nbsp;&<br />
+*309&nbsp;&nbsp;&nbsp;차대변&nbsp;지시자&nbsp;오류.&nbsp;라인&nbsp;&<br />
+*310&nbsp;&nbsp;&nbsp;차대변&nbsp;금액이&nbsp;맞지&nbsp;않습니다.&nbsp;차변&nbsp;&1,&nbsp;대변&nbsp;&2<br />
+*311&nbsp;&nbsp;&nbsp;하나의&nbsp;전표에&nbsp;여러&nbsp;반제전표가&nbsp;연결되어&nbsp;있습니다.&nbsp;수동&nbsp;확인이&nbsp;필요합니다.<br />
+*312&nbsp;&nbsp;&nbsp;전표&nbsp;헤더를&nbsp;찾을&nbsp;수&nbsp;없습니다.&nbsp;전표번호:&nbsp;&<br />
+*313&nbsp;&nbsp;&nbsp;전표&nbsp;아이템이&nbsp;없습니다.&nbsp;전표번호:&nbsp;&<br />
+*314&nbsp;&nbsp;&nbsp;반제전표&nbsp;&&nbsp;가&nbsp;이미&nbsp;역분개되어&nbsp;있습니다.<br />
+*315&nbsp;&nbsp;&nbsp;역분개가&nbsp;취소되었습니다.<br />
+*316&nbsp;&nbsp;&nbsp;선택&nbsp;전표&nbsp;&1&nbsp;를&nbsp;역분개합니다.&nbsp;계속하시겠습니까?<br />
+*317&nbsp;&nbsp;&nbsp;선택&nbsp;전표&nbsp;&1&nbsp;는&nbsp;반제전표입니다.&nbsp;반제정보를&nbsp;초기화하고&nbsp;해당&nbsp;반제전표를&nbsp;역분개합니다.<br />
+*318&nbsp;&nbsp;&nbsp;선택&nbsp;전표&nbsp;&1&nbsp;는&nbsp;반제된&nbsp;원전표입니다.&nbsp;반제전표&nbsp;&2&nbsp;를&nbsp;먼저&nbsp;역분개한&nbsp;뒤,&nbsp;원전표&nbsp;역분개&nbsp;여부를&nbsp;다시&nbsp;확인합니다.<br />
+*319&nbsp;&nbsp;&nbsp;역분개를&nbsp;실행하시겠습니까?<br />
+*320&nbsp;&nbsp;&nbsp;역분개&nbsp;저장&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*321&nbsp;&nbsp;&nbsp;역분개&nbsp;전표&nbsp;헤더를&nbsp;찾을&nbsp;수&nbsp;없습니다.<br />
+*328&nbsp;&nbsp;&nbsp;반제전표&nbsp;&1&nbsp;로&nbsp;연결된&nbsp;라인아이템이&nbsp;없습니다.<br />
+*329&nbsp;&nbsp;&nbsp;반제정보&nbsp;초기화&nbsp;실패<br />
+*330&nbsp;&nbsp;&nbsp;전표유형&nbsp;&1&nbsp;번호&nbsp;채번&nbsp;실패<br />
+*331&nbsp;&nbsp;&nbsp;이미&nbsp;역분개된&nbsp;전표입니다.&nbsp;전표번호:&nbsp;&1<br />
+*332&nbsp;&nbsp;&nbsp;역분개&nbsp;헤더&nbsp;INSERT&nbsp;실패.&nbsp;원전표&nbsp;&1<br />
+*333&nbsp;&nbsp;&nbsp;역분개&nbsp;아이템&nbsp;INSERT&nbsp;실패.&nbsp;원전표&nbsp;&1<br />
+*334&nbsp;&nbsp;&nbsp;잘못된&nbsp;차대변&nbsp;지시자입니다.&nbsp;전표&nbsp;&1,&nbsp;라인&nbsp;&2<br />
+*335&nbsp;&nbsp;&nbsp;원전표&nbsp;&1&nbsp;의&nbsp;역분개&nbsp;링크&nbsp;업데이트&nbsp;실패<br />
+*336&nbsp;&nbsp;&nbsp;전표&nbsp;&1&nbsp;를&nbsp;역분개하시겠습니까?<br />
+*337&nbsp;&nbsp;&nbsp;전표&nbsp;&1&nbsp;가&nbsp;역분개전표&nbsp;&2&nbsp;로&nbsp;역분개되었습니다.<br />
+*338&nbsp;&nbsp;&nbsp;반제전표&nbsp;&1&nbsp;를&nbsp;역분개하시겠습니까?<br />
+*339&nbsp;&nbsp;&nbsp;반제전표&nbsp;&1&nbsp;가&nbsp;역분개전표&nbsp;&2&nbsp;로&nbsp;역분개되었습니다.<br />
+*340&nbsp;&nbsp;&nbsp;반제전표&nbsp;역분개가&nbsp;취소되었습니다.<br />
+*341&nbsp;&nbsp;&nbsp;원전표&nbsp;&1&nbsp;도&nbsp;역분개하시겠습니까?<br />
+*342&nbsp;&nbsp;&nbsp;반제전표&nbsp;&1&nbsp;가&nbsp;역분개전표&nbsp;&2&nbsp;로&nbsp;역분개되었습니다.&nbsp;원전표는&nbsp;역분개하지&nbsp;않았습니다.<br />
+*343&nbsp;&nbsp;&nbsp;역분개&nbsp;처리&nbsp;시나리오를&nbsp;판단할&nbsp;수&nbsp;없습니다.<br />
+*344&nbsp;&nbsp;&nbsp;원전표&nbsp;&1&nbsp;를&nbsp;역분개하시겠습니까?<br />
+*345&nbsp;&nbsp;&nbsp;원전표&nbsp;&1&nbsp;가&nbsp;역분개전표&nbsp;&2&nbsp;로&nbsp;역분개되었습니다.<br />
+*346&nbsp;&nbsp;&nbsp;대상&nbsp;전표의&nbsp;전기일이&nbsp;없습니다.<br />
+*347&nbsp;&nbsp;&nbsp;역분개&nbsp;유형이&nbsp;올바르지&nbsp;않습니다:&nbsp;&1<br />
+*348&nbsp;&nbsp;&nbsp;1차&nbsp;처리&nbsp;대상:&nbsp;반제전표&nbsp;&1<br />
+*349&nbsp;&nbsp;&nbsp;처리&nbsp;대상&nbsp;전표&nbsp;&1<br />
+*350&nbsp;&nbsp;&nbsp;2차&nbsp;처리&nbsp;대상:&nbsp;원전표&nbsp;&1<br />
+*352&nbsp;&nbsp;&nbsp;상세사유&nbsp;표시&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+*353&nbsp;&nbsp;&nbsp;역분개&nbsp;처리를&nbsp;취소하시겠습니까?<br />
+*354&nbsp;&nbsp;&nbsp;원전표&nbsp;역분개를&nbsp;취소하고&nbsp;반제전표&nbsp;역분개만&nbsp;저장하시겠습니까?<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

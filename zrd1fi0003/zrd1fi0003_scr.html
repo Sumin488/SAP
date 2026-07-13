@@ -1,0 +1,106 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0003_SCR</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0003_SCR</h2>
+<h3> Description: Selection Screen</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;ZRD1FI0003_SCR<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;Selection&nbsp;Screen<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;전표&nbsp;Header&nbsp;조회조건을&nbsp;입력받는다.<br />
+*&&nbsp;-&nbsp;기본&nbsp;검색조건과&nbsp;상세&nbsp;검색조건을&nbsp;분리한다.<br />
+*&&nbsp;-&nbsp;상세&nbsp;검색조건은&nbsp;Toggle&nbsp;버튼으로&nbsp;접기/펼치기&nbsp;가능하다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+SELECTION-SCREEN BEGIN OF BLOCK b01 WITH FRAME TITLE text-001.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:&nbsp;pa_bukrs&nbsp;TYPE&nbsp;ztd1fi0003-bukrs&nbsp;MODIF&nbsp;ID&nbsp;fix.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:&nbsp;pa_gjahr&nbsp;TYPE&nbsp;ztd1fi0003-gjahr&nbsp;OBLIGATORY.<br />
+<br />
+&nbsp;&nbsp;SELECT-OPTIONS:&nbsp;so_budat&nbsp;FOR&nbsp;ztd1fi0003-budat&nbsp;OBLIGATORY,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;so_belnr&nbsp;FOR&nbsp;ztd1fi0003-belnr.<br />
+<br />
+SELECTION-SCREEN END OF BLOCK b01.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&nbsp;상세&nbsp;검색&nbsp;영역&nbsp;표시/숨김&nbsp;Toggle&nbsp;버튼<br />
+   </div>
+   <div class="code">
+SELECTION-SCREEN PUSHBUTTON /1(20) gv_btn USER-COMMAND detl.<br />
+<br />
+SELECTION-SCREEN BEGIN OF BLOCK blk3 WITH FRAME TITLE text-003.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:&nbsp;pa_blart&nbsp;TYPE&nbsp;ztd1fi0003-blart<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AS&nbsp;LISTBOX&nbsp;VISIBLE&nbsp;LENGTH&nbsp;20&nbsp;MODIF&nbsp;ID&nbsp;dtl.<br />
+<br />
+&nbsp;&nbsp;PARAMETERS:&nbsp;pa_all&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;rg1&nbsp;DEFAULT&nbsp;'X'&nbsp;MODIF&nbsp;ID&nbsp;dtl,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_nor&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;rg1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MODIF&nbsp;ID&nbsp;dtl,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pa_rev&nbsp;RADIOBUTTON&nbsp;GROUP&nbsp;rg1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MODIF&nbsp;ID&nbsp;dtl.<br />
+<br />
+SELECTION-SCREEN END OF BLOCK blk3.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

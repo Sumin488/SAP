@@ -1,0 +1,253 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>MZD1FI0014TOP</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: MZD1FI0014TOP</h2>
+<h3> Description: Include MZD1FI0014TOP</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&=======================================================================*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;MZD1FI0014TOP<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;전역&nbsp;Data&nbsp;선언부<br />
+*&=======================================================================*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;계정과목&nbsp;Master&nbsp;관리&nbsp;프로그램에서&nbsp;사용하는&nbsp;전역&nbsp;Type,&nbsp;Internal&nbsp;Table,<br />
+*&&nbsp;&nbsp;&nbsp;Work&nbsp;Area,&nbsp;ALV&nbsp;Object,&nbsp;Tree&nbsp;Object,&nbsp;편집모드&nbsp;Flag를&nbsp;선언한다.<br />
+*&<br />
+*&&nbsp;Main&nbsp;Data<br />
+*&&nbsp;-&nbsp;GT_ACCT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;DB에서&nbsp;조회한&nbsp;전체&nbsp;계정과목&nbsp;Master&nbsp;목록<br />
+*&&nbsp;-&nbsp;GT_DISP&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;좌측&nbsp;ALV에&nbsp;실제&nbsp;표시할&nbsp;계정과목&nbsp;목록<br />
+*&&nbsp;-&nbsp;GT_TEXT_ALL&nbsp;&nbsp;:&nbsp;전체&nbsp;언어별&nbsp;계정명&nbsp;데이터<br />
+*&&nbsp;-&nbsp;GT_TEXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;선택&nbsp;계정의&nbsp;언어별&nbsp;계정명&nbsp;데이터<br />
+*&&nbsp;-&nbsp;GT_NODE_MAP&nbsp;&nbsp;:&nbsp;Tree&nbsp;Node&nbsp;Key와&nbsp;계정과목&nbsp;Mapping&nbsp;정보<br />
+*&&nbsp;-&nbsp;GV_EDIT_MODE&nbsp;:&nbsp;수정모드&nbsp;여부<br />
+*&=======================================================================*<br />
+<br />
+   </div>
+   <div class="code">
+TYPE-POOLS: icon.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;계정과목&nbsp;Master&nbsp;ALV&nbsp;출력용&nbsp;Type<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;좌측&nbsp;ALV에&nbsp;표시할&nbsp;계정과목&nbsp;기본정보&nbsp;구조<br />
+*&nbsp;계정그룹,&nbsp;계정과목표,&nbsp;G/L&nbsp;계정번호,&nbsp;중분류,&nbsp;B/S&nbsp;여부,&nbsp;계정명,&nbsp;삭제여부&nbsp;표시<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;ty_acct,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktoks&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-ktoks,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정그룹<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktokt&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0014-ktokt,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정그룹명<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktopl&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-ktopl,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정과목표<br />
+&nbsp;&nbsp;&nbsp;&nbsp;saknr&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-saknr,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;G/L&nbsp;계정번호<br />
+&nbsp;&nbsp;&nbsp;&nbsp;mid_grp&nbsp;TYPE&nbsp;ztd1fi0001-mid_grp,&nbsp;&nbsp;&nbsp;"&nbsp;중분류<br />
+&nbsp;&nbsp;&nbsp;&nbsp;xbilk&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-xbilk,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;B/S&nbsp;계정&nbsp;여부<br />
+&nbsp;&nbsp;&nbsp;&nbsp;txt20&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-txt20,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정명<br />
+&nbsp;&nbsp;&nbsp;&nbsp;active&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-active,&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;삭제&nbsp;Flag<br />
+&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_acct,<br />
+&nbsp;&nbsp;tt_acct&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_acct&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+DATA: gt_acct     TYPE tt_acct,   " 전체 계정과목 Master 데이터<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_disp&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;tt_acct,&nbsp;&nbsp;&nbsp;"&nbsp;좌측&nbsp;ALV&nbsp;표시&nbsp;데이터<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_disp_bak&nbsp;TYPE&nbsp;tt_acct.&nbsp;&nbsp;&nbsp;"&nbsp;수정&nbsp;취소&nbsp;시&nbsp;복원용&nbsp;Backup&nbsp;데이터<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;계정과목&nbsp;Text&nbsp;ALV&nbsp;출력용&nbsp;Type<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;우측&nbsp;ALV에&nbsp;표시할&nbsp;언어별&nbsp;계정명&nbsp;구조<br />
+*&nbsp;CELLTAB을&nbsp;통해&nbsp;수정모드에서&nbsp;셀&nbsp;단위&nbsp;입력&nbsp;가능&nbsp;여부를&nbsp;제어한다.<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;ty_text,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;spras&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-spras,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;언어키<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktopl&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-ktopl,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정과목표<br />
+&nbsp;&nbsp;&nbsp;&nbsp;saknr&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-saknr,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;G/L&nbsp;계정번호<br />
+&nbsp;&nbsp;&nbsp;&nbsp;txt20&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-txt20,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정명<br />
+&nbsp;&nbsp;&nbsp;&nbsp;active&nbsp;&nbsp;TYPE&nbsp;ztd1fi0002-active,&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;삭제&nbsp;Flag<br />
+&nbsp;&nbsp;&nbsp;&nbsp;new_row&nbsp;TYPE&nbsp;abap_bool,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;신규&nbsp;행&nbsp;여부<br />
+&nbsp;&nbsp;&nbsp;&nbsp;celltab&nbsp;TYPE&nbsp;lvc_t_styl,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;셀&nbsp;단위&nbsp;Edit&nbsp;Style<br />
+&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_text,<br />
+&nbsp;&nbsp;tt_text&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_text&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+DATA: gt_text_all  TYPE tt_text,   " 전체 계정과목 Text 데이터<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;tt_text,&nbsp;&nbsp;&nbsp;"&nbsp;선택&nbsp;계정의&nbsp;언어별&nbsp;Text&nbsp;표시&nbsp;데이터<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_bak&nbsp;&nbsp;TYPE&nbsp;tt_text,&nbsp;&nbsp;&nbsp;"&nbsp;수정&nbsp;취소&nbsp;시&nbsp;복원용&nbsp;Backup&nbsp;데이터<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_text_edit&nbsp;TYPE&nbsp;tt_text.&nbsp;&nbsp;&nbsp;"&nbsp;신규&nbsp;생성&nbsp;팝업의&nbsp;언어별&nbsp;Text&nbsp;입력&nbsp;데이터<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;Tree&nbsp;Node&nbsp;Key&nbsp;매핑용&nbsp;Type<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;Tree&nbsp;Node는&nbsp;문자열&nbsp;Key만&nbsp;가지므로,&nbsp;실제&nbsp;계정정보와&nbsp;연결하기&nbsp;위한&nbsp;Mapping&nbsp;Table&nbsp;사용<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+TYPES:<br />
+&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;ty_node_map,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;node_key&nbsp;TYPE&nbsp;tv_nodekey,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;Tree&nbsp;Node&nbsp;Key<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktoks&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-ktoks,&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정그룹<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ktopl&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-ktopl,&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;계정과목표<br />
+&nbsp;&nbsp;&nbsp;&nbsp;saknr&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ztd1fi0001-saknr,&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;G/L&nbsp;계정번호<br />
+&nbsp;&nbsp;END&nbsp;OF&nbsp;ty_node_map,<br />
+&nbsp;&nbsp;tt_node_map&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ty_node_map&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+DATA: gt_node_map TYPE tt_node_map.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;현재&nbsp;선택&nbsp;계정<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;우측&nbsp;언어별&nbsp;Text&nbsp;조회/수정/추가&nbsp;시&nbsp;기준이&nbsp;되는&nbsp;현재&nbsp;선택&nbsp;계정정보<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: gv_sel_ktopl TYPE ztd1fi0001-ktopl,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gv_sel_saknr&nbsp;TYPE&nbsp;ztd1fi0001-saknr.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;생성&nbsp;팝업용&nbsp;Work&nbsp;Area<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;화면&nbsp;0200에서&nbsp;신규&nbsp;계정과목&nbsp;생성&nbsp;시&nbsp;입력값을&nbsp;담는&nbsp;구조<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: gs_acct_edit TYPE ty_acct.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;편집모드&nbsp;Flag<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;수정모드&nbsp;여부에&nbsp;따라&nbsp;버튼&nbsp;제어,&nbsp;Tree&nbsp;선택&nbsp;제한,&nbsp;ALV&nbsp;Edit&nbsp;가능&nbsp;여부를&nbsp;제어한다.<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: gv_edit_mode TYPE abap_bool VALUE abap_false.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;상수<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+CONSTANTS:<br />
+&nbsp;&nbsp;gc_root&nbsp;TYPE&nbsp;tv_nodekey&nbsp;VALUE&nbsp;'ROOT'.&nbsp;"&nbsp;Tree&nbsp;Root&nbsp;Node&nbsp;Key<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;화면&nbsp;제어<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: ok_code TYPE sy-ucomm.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;GUI&nbsp;Object<br />
+*----------------------------------------------------------------------*<br />
+*&nbsp;GO_DOCK&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;좌측&nbsp;계정과목&nbsp;Tree&nbsp;영역<br />
+*&nbsp;GO_TREE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;계정과목&nbsp;Tree&nbsp;Object<br />
+*&nbsp;GO_CONTAINER&nbsp;:&nbsp;메인&nbsp;ALV&nbsp;Container<br />
+*&nbsp;GO_SPLITTER&nbsp;&nbsp;:&nbsp;좌측/우측&nbsp;ALV&nbsp;분할&nbsp;Container<br />
+*&nbsp;GO_ALV_LEFT&nbsp;&nbsp;:&nbsp;계정과목&nbsp;Master&nbsp;ALV<br />
+*&nbsp;GO_ALV_RIGHT&nbsp;:&nbsp;언어별&nbsp;계정명&nbsp;ALV<br />
+*&nbsp;GO_ALV_TEXT&nbsp;&nbsp;:&nbsp;신규&nbsp;생성&nbsp;팝업의&nbsp;언어별&nbsp;Text&nbsp;ALV<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: go_dock      TYPE REF TO cl_gui_docking_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_tree&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_simple_tree,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_container&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_custom_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_splitter&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_splitter_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_con_left&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_con_right&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_alv_left&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_alv_grid,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_alv_right&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_alv_grid,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_con_text&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_custom_container,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;go_alv_text&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;cl_gui_alv_grid.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*----------------------------------------------------------------------*<br />
+*&nbsp;ALV&nbsp;설정<br />
+*----------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+DATA: gt_fieldcat_l TYPE lvc_t_fcat,   " 좌측 ALV Field Catalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_fieldcat_r&nbsp;TYPE&nbsp;lvc_t_fcat,&nbsp;&nbsp;&nbsp;"&nbsp;우측&nbsp;ALV&nbsp;Field&nbsp;Catalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gt_fcat_text&nbsp;&nbsp;TYPE&nbsp;lvc_t_fcat,&nbsp;&nbsp;&nbsp;"&nbsp;생성&nbsp;팝업&nbsp;Text&nbsp;ALV&nbsp;Field&nbsp;Catalog<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_fieldcat&nbsp;&nbsp;&nbsp;TYPE&nbsp;lvc_s_fcat,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_layout&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;lvc_s_layo,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs_variant&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;disvariant.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

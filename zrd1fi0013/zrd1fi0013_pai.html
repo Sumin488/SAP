@@ -1,0 +1,221 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_PAI</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_PAI</h2>
+<h3> Description: PAI Modules</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_PAI<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[PAI&nbsp;Module]<br />
+*&<br />
+*&&nbsp;사용자가&nbsp;화면에서&nbsp;버튼을&nbsp;누르거나&nbsp;탭을&nbsp;변경했을&nbsp;때&nbsp;실행되는<br />
+*&&nbsp;사용자&nbsp;명령&nbsp;처리&nbsp;로직이다.<br />
+*&<br />
+*&&nbsp;주요&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;-&nbsp;0100&nbsp;:&nbsp;탭&nbsp;전환,&nbsp;비교환율&nbsp;적용,&nbsp;반제&nbsp;프로그램&nbsp;호출<br />
+*&&nbsp;-&nbsp;EXIT&nbsp;:&nbsp;프로그램&nbsp;종료&nbsp;또는&nbsp;현재&nbsp;화면&nbsp;취소<br />
+*&<br />
+*&&nbsp;주의<br />
+*&&nbsp;-&nbsp;탭&nbsp;이동은&nbsp;MY_TABSTRIP-ACTIVETAB과&nbsp;GV_SUBSCREEN을&nbsp;함께&nbsp;변경한다.<br />
+*&&nbsp;-&nbsp;비교환율&nbsp;적용은&nbsp;DB를&nbsp;재조회하지&nbsp;않고&nbsp;현재&nbsp;메모리&nbsp;데이터&nbsp;기준으로&nbsp;재계산한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;USER_COMMAND_0100&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0100&nbsp;메인&nbsp;화면&nbsp;사용자&nbsp;명령을&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Function&nbsp;Code<br />
+*&&nbsp;-&nbsp;BACK&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;이전&nbsp;화면으로&nbsp;이동<br />
+*&&nbsp;-&nbsp;FC1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;전체&nbsp;미수금/채권&nbsp;목록&nbsp;탭<br />
+*&&nbsp;-&nbsp;FC2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;채권기간&nbsp;분석&nbsp;탭<br />
+*&&nbsp;-&nbsp;FC3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;고객별&nbsp;미결&nbsp;분석&nbsp;탭<br />
+*&&nbsp;-&nbsp;BTN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;비교환율&nbsp;적용<br />
+*&&nbsp;-&nbsp;CLEARGO&nbsp;:&nbsp;선택&nbsp;미결항목&nbsp;기준&nbsp;반제&nbsp;프로그램&nbsp;호출<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE USER_COMMAND_0100 INPUT.<br />
+<br />
+&nbsp;&nbsp;CASE&nbsp;OK_CODE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'BACK'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;메인&nbsp;화면을&nbsp;종료하고&nbsp;Selection&nbsp;Screen으로&nbsp;복귀한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'FC1'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전체&nbsp;목록&nbsp;탭으로&nbsp;이동한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;=&nbsp;'FC1'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SUBSCREEN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'0101'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'FC2'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;채권기간&nbsp;분석&nbsp;탭으로&nbsp;이동한다.<br />
+*&nbsp;실제&nbsp;ALV/Chart&nbsp;생성&nbsp;또는&nbsp;Refresh는&nbsp;PBO에서&nbsp;처리한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;=&nbsp;'FC2'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SUBSCREEN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'0102'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'FC3'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;미결&nbsp;분석&nbsp;탭으로&nbsp;이동한다.<br />
+*&nbsp;0103은&nbsp;고객별&nbsp;집계&nbsp;데이터가&nbsp;필요하므로&nbsp;탭&nbsp;이동&nbsp;시&nbsp;데이터를&nbsp;먼저&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MY_TABSTRIP-ACTIVETAB&nbsp;=&nbsp;'FC3'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SUBSCREEN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'0103'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'BTN'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;비교환율&nbsp;적용<br />
+*&nbsp;-&nbsp;DB&nbsp;재조회&nbsp;없이&nbsp;현재&nbsp;조회&nbsp;데이터&nbsp;기준으로&nbsp;계산&nbsp;필드만&nbsp;재계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;GV_NEW_RATE&nbsp;&lt;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;371&nbsp;:&nbsp;환율을&nbsp;0보다&nbsp;크게&nbsp;입력하세요.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;I371&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;APPLY_NEW_RATE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_RATE_DESC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;SET_HEADER_0100.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;REFRESH_ALL_ALV.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CLEARGO'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택한&nbsp;미결&nbsp;전표를&nbsp;기준으로&nbsp;반제&nbsp;프로그램을&nbsp;호출한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;CALL_CLEARING_PROGRAM.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDMODULE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Module&nbsp;EXIT&nbsp;INPUT<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;화면&nbsp;종료&nbsp;관련&nbsp;Function&nbsp;Code를&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;Function&nbsp;Code<br />
+*&&nbsp;-&nbsp;EXIT&nbsp;:&nbsp;프로그램&nbsp;완전&nbsp;종료<br />
+*&&nbsp;-&nbsp;CANC&nbsp;:&nbsp;현재&nbsp;화면을&nbsp;닫고&nbsp;이전&nbsp;화면으로&nbsp;복귀<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+MODULE EXIT INPUT.<br />
+<br />
+&nbsp;&nbsp;CASE&nbsp;OK_CODE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'EXIT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;PROGRAM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CANC'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEAVE&nbsp;TO&nbsp;SCREEN&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;OTHERS.<br />
+<br />
+&nbsp;&nbsp;ENDCASE.<br />
+<br />
+ENDMODULE.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

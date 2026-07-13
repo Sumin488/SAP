@@ -1,0 +1,527 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0014_F04</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0014_F04</h2>
+<h3> Description: Subroutines 0103</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0014_F04<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+FORM SET_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_VEND&nbsp;TYPE&nbsp;TY_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:&nbsp;&lt;LS_VEND&gt;&nbsp;TYPE&nbsp;TY_DATA_0103,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_AP&gt;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DATA_0101.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0101&nbsp;ASSIGNING&nbsp;&lt;LS_AP&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;&lt;LS_AP&gt;-TERM_CAT&nbsp;NE&nbsp;'반제완료'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_DATA_0103&nbsp;ASSIGNING&nbsp;&lt;LS_VEND&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;LIFNR&nbsp;=&nbsp;&lt;LS_AP&gt;-LIFNR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_VEND.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_VEND-LIFNR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AP&gt;-LIFNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_VEND-NAME1&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AP&gt;-NAME1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_VEND-LAND1&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AP&gt;-LAND1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_VEND-WAERS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AP&gt;-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_VEND-ZWAER&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AP&gt;-ZWAERS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_VEND&nbsp;TO&nbsp;GT_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_DATA_0103&nbsp;ASSIGNING&nbsp;&lt;LS_VEND&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;LIFNR&nbsp;=&nbsp;&lt;LS_AP&gt;-LIFNR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-OPEN_CNT&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-AMT_FC&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;&lt;LS_AP&gt;-WRBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-AMT_LC&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;&lt;LS_AP&gt;-DMBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-AMT_LC_NEW&nbsp;&nbsp;+=&nbsp;&lt;LS_AP&gt;-DMBTR_NEW.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-AMT_LC_DIFF&nbsp;+=&nbsp;&lt;LS_AP&gt;-DMBTR_DIFF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;LS_VEND&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;ADD_DIFF_CELL_COLOR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;'AMT_LC_DIFF'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_VEND&gt;-AMT_LC_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;LS_VEND&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;SORT&nbsp;GT_DATA_0103&nbsp;BY&nbsp;AMT_LC&nbsp;DESCENDING.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM CREATE_OBJECT_0103.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CC_CUST'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'0103&nbsp;Container&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_SPLIT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;&nbsp;=&nbsp;GO_CONT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROWS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMNS&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'0103&nbsp;Splitter&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;GO_SPLIT_0103-&gt;SET_COLUMN_WIDTH(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDTH&nbsp;=&nbsp;40<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_SPLIT_0103-&gt;SET_COLUMN_WIDTH(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDTH&nbsp;=&nbsp;60<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_CONT_CHART_0103&nbsp;=&nbsp;GO_SPLIT_0103-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;1&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_CONT_ALV_0103&nbsp;=&nbsp;GO_SPLIT_0103-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;2&nbsp;).<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CHART_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;GO_CONT_CHART_0103.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_ALV_0103.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_IXML_0103&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_IXML_0103&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;CL_IXML=&gt;CREATE(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_IXML_SF_0103&nbsp;=&nbsp;GO_IXML_0103-&gt;CREATE_STREAM_FACTORY(&nbsp;).<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_ALV_LAYOUT_0103.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GS_VARIANT_0103,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_0103,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_0103.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_0103-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_0103-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_0103-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;GS_LAYOUT_0103-CTAB_FNAME&nbsp;=&nbsp;'CELL_COLOR'.<br />
+<br />
+&nbsp;&nbsp;GS_VARIANT_0103-REPORT&nbsp;=&nbsp;SY-REPID.<br />
+&nbsp;&nbsp;GV_SAVE_0103&nbsp;=&nbsp;'A'.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_ALV_FIELDCATALOG_0103.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FCAT&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_FCAT_0103.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FCAT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FCAT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FCAT-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FCAT-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FCAT-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FCAT-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FCAT&nbsp;TO&nbsp;GT_FCAT_0103.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'LIFNR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'공급업체ID'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;&nbsp;1.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'NAME1'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'공급업체명'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;&nbsp;2.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'LAND1'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'국가'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;3.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'OPEN_CNT'&nbsp;&nbsp;&nbsp;&nbsp;'미결건수'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;4.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'AMT_FC'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'미결거래금액'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;5.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'WAERS'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'거래통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;6.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'AMT_LC'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'미결로컬금액(기존)'&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;7.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'AMT_LC_NEW'&nbsp;&nbsp;'미결로컬금액(비교)'&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;8.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'AMT_LC_DIFF'&nbsp;'환산손익'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;9.<br />
+&nbsp;&nbsp;ADD_FCAT&nbsp;'ZWAER'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'로컬통화'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;10.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_0103&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;FS_FCAT&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;FS_FCAT&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'AMT_FC'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-JUST&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'R'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'AMT_LC'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'AMT_LC_NEW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAER'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-JUST&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'R'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'AMT_LC_DIFF'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAER'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-JUST&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'R'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'OPEN_CNT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-DO_SUM&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FS_FCAT&gt;-JUST&nbsp;&nbsp;&nbsp;=&nbsp;'R'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM SET_ALV_DATA_0103.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0103-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_VARIANT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_VARIANT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GV_SAVE_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_DATA_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'0103&nbsp;ALV&nbsp;출력&nbsp;중&nbsp;오류가&nbsp;발생했습니다.'&nbsp;TYPE&nbsp;'E'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM REFRESH_ALV_0103.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;INIT_CHART_0103.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0103-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_0103<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0103-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM INIT_CHART_0103.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_DATA_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CUST_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_OSTREAM&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_OSTREAM,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_XDATA&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;XSTRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_XCUST&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;XSTRING.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LV_XDATA.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_CHART_DATA_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LO_DATA_DOC.<br />
+<br />
+&nbsp;&nbsp;LO_OSTREAM&nbsp;=&nbsp;GO_IXML_SF_0103-&gt;CREATE_OSTREAM_XSTRING(&nbsp;LV_XDATA&nbsp;).<br />
+&nbsp;&nbsp;LO_DATA_DOC-&gt;RENDER(&nbsp;OSTREAM&nbsp;=&nbsp;LO_OSTREAM&nbsp;).<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LV_XCUST.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_CHART_CUSTOM_0103<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LO_CUST_DOC.<br />
+<br />
+&nbsp;&nbsp;LO_OSTREAM&nbsp;=&nbsp;GO_IXML_SF_0103-&gt;CREATE_OSTREAM_XSTRING(&nbsp;LV_XCUST&nbsp;).<br />
+&nbsp;&nbsp;LO_CUST_DOC-&gt;RENDER(&nbsp;OSTREAM&nbsp;=&nbsp;LO_OSTREAM&nbsp;).<br />
+<br />
+&nbsp;&nbsp;TRY.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0103-&gt;SET_DATA(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XDATA&nbsp;=&nbsp;LV_XDATA<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0103-&gt;SET_CUSTOMIZING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XDATA&nbsp;=&nbsp;LV_XCUST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0103-&gt;RENDER(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_ROOT&nbsp;INTO&nbsp;DATA(LX_ROOT).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;LX_ROOT-&gt;GET_TEXT(&nbsp;)&nbsp;TYPE&nbsp;'I'.<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM CREATE_CHART_DATA_0103<br />
+&nbsp;&nbsp;CHANGING&nbsp;P_IXML_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_ROOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CATEGORIES&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SERIES&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ENCODING&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ENCODING.<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC&nbsp;=&nbsp;GO_IXML_0103-&gt;CREATE_DOCUMENT(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ENCODING&nbsp;=&nbsp;GO_IXML_0103-&gt;CREATE_ENCODING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BYTE_ORDER&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IF_IXML_ENCODING=&gt;CO_LITTLE_ENDIAN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHARACTER_SET&nbsp;=&nbsp;'utf-8'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;SET_ENCODING(&nbsp;LO_ENCODING&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ROOT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'SimpleChartData'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;P_IXML_DOC<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_CATEGORIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Categories'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0103&nbsp;INTO&nbsp;DATA(LS_VEND).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'C'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_CATEGORIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT-&gt;IF_IXML_NODE~SET_VALUE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONV&nbsp;STRING(&nbsp;LS_VEND-NAME1&nbsp;)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;LO_SERIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'label'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'미결로컬금액'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'customizing'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0103&nbsp;INTO&nbsp;LS_VEND.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'S'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT-&gt;IF_IXML_NODE~SET_VALUE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONV&nbsp;STRING(&nbsp;LS_VEND-AMT_LC&nbsp;)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+FORM CREATE_CHART_CUSTOM_0103<br />
+&nbsp;&nbsp;CHANGING&nbsp;P_IXML_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_ROOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_GLOBAL&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_DEFAULT&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENTS&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CHART&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_TITLE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_TEXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_VALUES&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SERIES&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ENCODING&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ENCODING.<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC&nbsp;=&nbsp;GO_IXML_0103-&gt;CREATE_DOCUMENT(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ENCODING&nbsp;=&nbsp;GO_IXML_0103-&gt;CREATE_ENCODING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BYTE_ORDER&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IF_IXML_ENCODING=&gt;CO_LITTLE_ENDIAN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHARACTER_SET&nbsp;=&nbsp;'utf-8'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;SET_ENCODING(&nbsp;LO_ENCODING&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ROOT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;P_IXML_DOC<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'SAPChartCustomizing'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ROOT-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'version'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'1.1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_GLOBAL&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'GlobalSettings'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'FileType'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'PNG'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Dimension'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'PseudoThree'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Width'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'700'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Height'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'420'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_DEFAULT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Defaults'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_DEFAULT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'FontFamily'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'Arial'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ELEMENTS&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Elements'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_CHART&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ELEMENTS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'ChartElements'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_TITLE&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_CHART<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Title'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TITLE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Caption'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'공급업체별&nbsp;미결금액'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_TEXT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TITLE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Text'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Size'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'22'&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_VALUES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Values'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_VALUES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'id'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Color'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'RGB(51,102,204)'&nbsp;).<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

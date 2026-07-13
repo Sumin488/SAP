@@ -1,0 +1,1972 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_F02</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_F02</h2>
+<h3> Description: Subroutines 0101</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_F02<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0101&nbsp;목록&nbsp;ALV&nbsp;/&nbsp;독촉장&nbsp;발송&nbsp;/&nbsp;전표조회&nbsp;팝업&nbsp;호출&nbsp;FORM]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;0101&nbsp;전체&nbsp;미수금/채권&nbsp;목록&nbsp;화면에서&nbsp;사용하는<br />
+*&&nbsp;ALV&nbsp;생성,&nbsp;Field&nbsp;Catalog,&nbsp;Event&nbsp;등록,&nbsp;독촉장&nbsp;발송,<br />
+*&&nbsp;전표조회&nbsp;팝업&nbsp;호출&nbsp;로직을&nbsp;담당한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0101&nbsp;목록&nbsp;ALV&nbsp;객체를&nbsp;생성하고&nbsp;조회&nbsp;데이터를&nbsp;표시한다.<br />
+*&&nbsp;2.&nbsp;전표번호와&nbsp;반제전표번호를&nbsp;Hotspot으로&nbsp;설정하여&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&&nbsp;3.&nbsp;선택된&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;묶는다.<br />
+*&&nbsp;4.&nbsp;고객&nbsp;마스터에서&nbsp;이메일&nbsp;주소를&nbsp;조회한다.<br />
+*&&nbsp;5.&nbsp;고객별&nbsp;독촉장&nbsp;HTML&nbsp;메일을&nbsp;생성하고&nbsp;발송한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_OBJECT_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;전체&nbsp;미수금/채권&nbsp;목록&nbsp;ALV&nbsp;객체를&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;0101은&nbsp;사용자가&nbsp;미수금/채권&nbsp;항목을&nbsp;조회하고&nbsp;후속&nbsp;처리하는&nbsp;메인&nbsp;목록이다.<br />
+*&&nbsp;-&nbsp;ALV&nbsp;객체는&nbsp;최초&nbsp;1회만&nbsp;생성하고&nbsp;이후에는&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_OBJECT_0101.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CC_LIST'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E090.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E098.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_LAYOUT_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;ALV의&nbsp;기본&nbsp;표시&nbsp;속성을&nbsp;세팅한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;목록을&nbsp;보기&nbsp;쉽게&nbsp;컬럼폭&nbsp;자동&nbsp;조정과&nbsp;Zebra를&nbsp;적용한다.<br />
+*&&nbsp;-&nbsp;여러&nbsp;행&nbsp;선택이&nbsp;가능하도록&nbsp;선택&nbsp;모드를&nbsp;설정한다.<br />
+*&&nbsp;-&nbsp;환율&nbsp;차이금액은&nbsp;셀&nbsp;색상으로&nbsp;강조한다.<br />
+*&&nbsp;-&nbsp;사용자가&nbsp;Layout&nbsp;Variant를&nbsp;저장할&nbsp;수&nbsp;있게&nbsp;한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_LAYOUT_0101.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GS_VARIANT_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_0101.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_0101-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_0101-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_0101-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;GS_LAYOUT_0101-CTAB_FNAME&nbsp;=&nbsp;'CELL_COLOR'.<br />
+<br />
+&nbsp;&nbsp;GS_VARIANT_0101-REPORT&nbsp;=&nbsp;SY-REPID.<br />
+&nbsp;&nbsp;GV_SAVE_0101&nbsp;=&nbsp;'A'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_FIELDCATALOG_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;ALV에&nbsp;표시할&nbsp;컬럼과&nbsp;속성을&nbsp;정의한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;전표번호와&nbsp;반제전표번호는&nbsp;Hotspot으로&nbsp;설정하여&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&&nbsp;-&nbsp;거래금액은&nbsp;거래통화&nbsp;WAERS를&nbsp;참조한다.<br />
+*&&nbsp;-&nbsp;원화금액과&nbsp;환율&nbsp;차이금액은&nbsp;로컬통화&nbsp;ZWAERS를&nbsp;참조한다.<br />
+*&&nbsp;-&nbsp;내부&nbsp;처리용&nbsp;필드는&nbsp;기본&nbsp;숨김&nbsp;처리한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_FIELDCATALOG_0101.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_FCAT_0101.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FC&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-NO_OUT&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FC&nbsp;TO&nbsp;GT_FCAT_0101.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;상태&nbsp;/&nbsp;고객&nbsp;/&nbsp;전표&nbsp;기본&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-001&nbsp;:&nbsp;상태<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'LIGHT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-001&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-002&nbsp;:&nbsp;고객코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-002&nbsp;'&nbsp;'&nbsp;'X'&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-003&nbsp;:&nbsp;고객명<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KUNNR_NM'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-003&nbsp;'&nbsp;'&nbsp;'X'&nbsp;3.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-004&nbsp;:&nbsp;전표번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BELNR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-004&nbsp;'&nbsp;'&nbsp;'X'&nbsp;4.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-005&nbsp;:&nbsp;전기일<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUDAT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-005&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;5.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-006&nbsp;:&nbsp;만기일<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DUEDATE'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-006&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;6.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-007&nbsp;:&nbsp;잔여기간<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'REMAINDAYS'&nbsp;&nbsp;TEXT-007&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;7.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-008&nbsp;:&nbsp;G/L계정<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'HKONT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-008&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;8.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-009&nbsp;:&nbsp;환율<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'KURSF'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-009&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;9.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;금액&nbsp;/&nbsp;통화&nbsp;/&nbsp;환율&nbsp;차이&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-010&nbsp;:&nbsp;거래금액<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WRBTR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-010&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;10.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-011&nbsp;:&nbsp;거래통화<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'WAERS'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-011&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;11.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-012&nbsp;:&nbsp;로컬금액(기존환율)<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DMBTR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-012&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;12.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-013&nbsp;:&nbsp;로컬금액(비교환율)<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DMBTR_NEW'&nbsp;&nbsp;&nbsp;TEXT-013&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;13.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-015&nbsp;:&nbsp;환산손익<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'DMBTR_DIFF'&nbsp;&nbsp;TEXT-015&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;14.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-014&nbsp;:&nbsp;로컬통화<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZWAERS'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-014&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;15.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;텍스트&nbsp;/&nbsp;반제&nbsp;정보<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-016&nbsp;:&nbsp;텍스트<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'SGTXT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-016&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;16.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-017&nbsp;:&nbsp;반제전표번호<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGBL'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-017&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;17.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-018&nbsp;:&nbsp;반제일<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGDT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-018&nbsp;'&nbsp;'&nbsp;''&nbsp;&nbsp;18.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;내부&nbsp;처리용&nbsp;필드<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-019&nbsp;:&nbsp;회사코드<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUKRS'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-019&nbsp;'X'&nbsp;''&nbsp;&nbsp;19.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-020&nbsp;:&nbsp;지급기준일<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ZFBDT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-020&nbsp;'X'&nbsp;''&nbsp;&nbsp;20.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-021&nbsp;:&nbsp;상태&nbsp;텍스트<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'TERMCAT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-021&nbsp;'X'&nbsp;''&nbsp;&nbsp;21.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-022&nbsp;:&nbsp;항목<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'BUZEI'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-022&nbsp;'X'&nbsp;''&nbsp;&nbsp;22.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-023&nbsp;:&nbsp;기준일수<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'TERMDAYS'&nbsp;&nbsp;&nbsp;&nbsp;TEXT-023&nbsp;'X'&nbsp;''&nbsp;&nbsp;23.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-024&nbsp;:&nbsp;회계연도<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'GJAHR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-024&nbsp;'X'&nbsp;''&nbsp;&nbsp;24.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-025&nbsp;:&nbsp;반제&nbsp;회계연도<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'AUGGJ'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-025&nbsp;'X'&nbsp;''&nbsp;&nbsp;25.<br />
+<br />
+&nbsp;&nbsp;ADD_FC&nbsp;'ROW_COLOR'&nbsp;&nbsp;&nbsp;''&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'X'&nbsp;''&nbsp;&nbsp;26.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;업무&nbsp;컬럼별&nbsp;특수&nbsp;속성&nbsp;지정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_0101&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;FC&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;FC&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'BELNR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'AUGBL'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-HOTSPOT&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'WRBTR'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'WAERS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_NEW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR_DIFF'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'LIGHT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-ICON&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_DATA_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;ALV에&nbsp;조회&nbsp;데이터를&nbsp;최초&nbsp;출력한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_DATA_0101.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0101-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_VARIANT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_VARIANT_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GV_SAVE_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_DATA_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_0101<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E100.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALV_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;이미&nbsp;생성된&nbsp;0101&nbsp;목록&nbsp;ALV를&nbsp;현재&nbsp;데이터&nbsp;기준으로&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_ALV_0101.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0101-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_0101<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_ALV_0101-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;PROCESS_DUNNING_SEND<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;선택된&nbsp;만기초과&nbsp;항목&nbsp;기준으로&nbsp;독촉장&nbsp;발송&nbsp;흐름을&nbsp;시작한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;사용자가&nbsp;선택한&nbsp;ALV&nbsp;행을&nbsp;확인한다.<br />
+*&&nbsp;2.&nbsp;선택&nbsp;행&nbsp;중&nbsp;만기초과&nbsp;항목만&nbsp;발송&nbsp;대상으로&nbsp;담는다.<br />
+*&&nbsp;3.&nbsp;고객별로&nbsp;발송&nbsp;대상을&nbsp;그룹핑한다.<br />
+*&&nbsp;4.&nbsp;고객&nbsp;이메일&nbsp;주소가&nbsp;있는&nbsp;대상만&nbsp;발송&nbsp;목록에&nbsp;포함한다.<br />
+*&&nbsp;5.&nbsp;발송&nbsp;전&nbsp;확인&nbsp;팝업을&nbsp;띄운다.<br />
+*&&nbsp;6.&nbsp;고객별&nbsp;HTML&nbsp;독촉장&nbsp;메일을&nbsp;발송한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM PROCESS_DUNNING_SEND.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LT_SEL_ROWS&nbsp;&nbsp;TYPE&nbsp;LVC_T_ROW,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_DUNNING&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_CUST_LIST&nbsp;TYPE&nbsp;TT_DUNNING_CUST,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ANSWER&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0101&nbsp;ALV에서&nbsp;독촉장&nbsp;발송&nbsp;대상으로&nbsp;선택한&nbsp;행을&nbsp;가져온다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_ALV_0101-&gt;GET_SELECTED_ROWS(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ET_INDEX_ROWS&nbsp;=&nbsp;LT_SEL_ROWS<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LT_SEL_ROWS&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"373&nbsp;:&nbsp;독촉장을&nbsp;발송할&nbsp;행을&nbsp;선택해&nbsp;주세요.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S373&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택한&nbsp;행&nbsp;중&nbsp;만기초과&nbsp;항목만&nbsp;실제&nbsp;발송&nbsp;대상으로&nbsp;담는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;LT_SEL_ROWS&nbsp;INTO&nbsp;DATA(LS_ROW).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;DATA(LS_AR)&nbsp;INDEX&nbsp;LS_ROW-INDEX.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;LS_AR-TERMCAT&nbsp;=&nbsp;'만기초과'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_AR&nbsp;TO&nbsp;LT_DUNNING.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LT_DUNNING&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;374&nbsp;:&nbsp;선택한&nbsp;행&nbsp;중&nbsp;만기초과&nbsp;건이&nbsp;없습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S374&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;묶고,&nbsp;발송&nbsp;가능한&nbsp;이메일&nbsp;주소를&nbsp;확인한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;BUILD_DUNNING_CUST_LIST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;LT_DUNNING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LT_CUST_LIST.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LT_CUST_LIST&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;'이메일&nbsp;주소가&nbsp;등록된&nbsp;고객이&nbsp;없습니다.'&nbsp;TYPE&nbsp;'W'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;발송&nbsp;전&nbsp;대상&nbsp;고객과&nbsp;금액을&nbsp;사용자에게&nbsp;확인받는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SHOW_DUNNING_POPUP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;LT_DUNNING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_CUST_LIST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_ANSWER.<br />
+<br />
+&nbsp;&nbsp;CHECK&nbsp;LV_ANSWER&nbsp;=&nbsp;'1'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;독촉장&nbsp;메일을&nbsp;발송한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;SEND_DUNNING_MAILS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;LT_DUNNING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_CUST_LIST.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_DUNNING_CUST_LIST<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;묶고,&nbsp;고객&nbsp;이메일&nbsp;주소를&nbsp;조회한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;독촉장은&nbsp;전표별로&nbsp;발송하지&nbsp;않고&nbsp;고객별로&nbsp;한&nbsp;번씩&nbsp;발송한다.<br />
+*&&nbsp;-&nbsp;고객별로&nbsp;만기초과&nbsp;건수를&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;거래통화가&nbsp;여러&nbsp;개일&nbsp;수&nbsp;있으므로&nbsp;통화별&nbsp;금액&nbsp;합계를&nbsp;별도로&nbsp;관리한다.<br />
+*&&nbsp;-&nbsp;고객&nbsp;이메일은&nbsp;LOOP&nbsp;안에서&nbsp;SELECT하지&nbsp;않고,&nbsp;사전에&nbsp;한&nbsp;번에&nbsp;조회한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM BUILD_DUNNING_CUST_LIST<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PT_DUNNING&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM<br />
+&nbsp;&nbsp;CHANGING&nbsp;PT_CUST_LIST&nbsp;TYPE&nbsp;TT_DUNNING_CUST.<br />
+<br />
+&nbsp;&nbsp;TYPES:&nbsp;BEGIN&nbsp;OF&nbsp;TY_KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;TYPE&nbsp;ZTD1SD0001-KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_KUNNR,<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;TY_MAIL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;TYPE&nbsp;ZTD1SD0001-KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CUEML&nbsp;TYPE&nbsp;ZTD1SD0001-CUEML,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_MAIL.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LT_KUNNR&nbsp;&nbsp;&nbsp;TYPE&nbsp;SORTED&nbsp;TABLE&nbsp;OF&nbsp;TY_KUNNR&nbsp;WITH&nbsp;UNIQUE&nbsp;KEY&nbsp;KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_MAIL_DB&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;TY_MAIL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_MAIL&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;HASHED&nbsp;TABLE&nbsp;OF&nbsp;TY_MAIL&nbsp;WITH&nbsp;UNIQUE&nbsp;KEY&nbsp;KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_MAIL&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_MAIL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DUNNING_CUST.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:&nbsp;&lt;LS_AR&gt;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DATA_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;&nbsp;TYPE&nbsp;TY_DUNNING_CUST,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_AMT&gt;&nbsp;&nbsp;TYPE&nbsp;TY_DUNNING_AMT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_MAIL&gt;&nbsp;TYPE&nbsp;TY_MAIL.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;PT_CUST_LIST.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;독촉&nbsp;대상에서&nbsp;고객코드만&nbsp;먼저&nbsp;중복&nbsp;제거하여&nbsp;수집한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_DUNNING&nbsp;ASSIGNING&nbsp;&lt;LS_AR&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;&lt;LS_AR&gt;-KUNNR&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;VALUE&nbsp;TY_KUNNR(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;=&nbsp;&lt;LS_AR&gt;-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;INTO&nbsp;TABLE&nbsp;LT_KUNNR.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;고객&nbsp;이메일을&nbsp;한&nbsp;번에&nbsp;조회한다.<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;LOOP&nbsp;안&nbsp;SELECT를&nbsp;피하기&nbsp;위한&nbsp;사전&nbsp;조회이다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LT_KUNNR&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;SELECT&nbsp;KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CUEML<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1SD0001<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;TABLE&nbsp;@LT_MAIL_DB<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;ALL&nbsp;ENTRIES&nbsp;IN&nbsp;@LT_KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHERE&nbsp;KUNNR&nbsp;=&nbsp;@LT_KUNNR-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;CUEML&nbsp;&lt;&gt;&nbsp;@SPACE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;LT_MAIL_DB&nbsp;ASSIGNING&nbsp;&lt;LS_MAIL&gt;.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;&lt;LS_MAIL&gt;&nbsp;INTO&nbsp;TABLE&nbsp;LT_MAIL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;그룹핑한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_DUNNING&nbsp;ASSIGNING&nbsp;&lt;LS_AR&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;PT_CUST_LIST&nbsp;ASSIGNING&nbsp;&lt;LS_CUST&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;KUNNR&nbsp;=&nbsp;&lt;LS_AR&gt;-KUNNR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;이미&nbsp;발송&nbsp;대상에&nbsp;등록된&nbsp;고객이면&nbsp;건수와&nbsp;통화별&nbsp;금액만&nbsp;누적한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;-CNT&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;&lt;LS_CUST&gt;-LT_AMT&nbsp;ASSIGNING&nbsp;&lt;LS_AMT&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;WAERS&nbsp;=&nbsp;&lt;LS_AR&gt;-WAERS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_AMT&gt;-AMT&nbsp;+=&nbsp;&lt;LS_AR&gt;-WRBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;VALUE&nbsp;TY_DUNNING_AMT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WAERS&nbsp;=&nbsp;&lt;LS_AR&gt;-WAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AMT&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AR&gt;-WRBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;TO&nbsp;&lt;LS_CUST&gt;-LT_AMT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;처음&nbsp;등장한&nbsp;고객이면&nbsp;사전&nbsp;조회한&nbsp;이메일&nbsp;테이블에서&nbsp;이메일을&nbsp;읽는다.<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;이메일이&nbsp;없으면&nbsp;발송&nbsp;대상에서&nbsp;제외한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;LT_MAIL&nbsp;INTO&nbsp;LS_MAIL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;TABLE&nbsp;KEY&nbsp;KUNNR&nbsp;=&nbsp;&lt;LS_AR&gt;-KUNNR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;LS_MAIL-CUEML&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_CUST.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-KUNNR&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AR&gt;-KUNNR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-KUNNR_NM&nbsp;=&nbsp;&lt;LS_AR&gt;-KUNNR_NM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-CUEML&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LS_MAIL-CUEML.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-CNT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;VALUE&nbsp;TY_DUNNING_AMT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WAERS&nbsp;=&nbsp;&lt;LS_AR&gt;-WAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AMT&nbsp;&nbsp;&nbsp;=&nbsp;&lt;LS_AR&gt;-WRBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;TO&nbsp;LS_CUST-LT_AMT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_CUST&nbsp;TO&nbsp;PT_CUST_LIST.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SHOW_DUNNING_POPUP<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;독촉장&nbsp;발송&nbsp;전&nbsp;대상&nbsp;고객과&nbsp;금액을&nbsp;사용자에게&nbsp;확인받는다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;실제&nbsp;메일&nbsp;발송&nbsp;전&nbsp;발송&nbsp;대상&nbsp;고객&nbsp;수와&nbsp;항목&nbsp;건수를&nbsp;안내한다.<br />
+*&&nbsp;-&nbsp;이메일이&nbsp;없는&nbsp;고객은&nbsp;제외되었음을&nbsp;함께&nbsp;보여준다.<br />
+*&&nbsp;-&nbsp;고객별&nbsp;금액은&nbsp;통화별로&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;팝업에는&nbsp;최대&nbsp;5개&nbsp;고객까지만&nbsp;상세&nbsp;표시하고,&nbsp;나머지는&nbsp;건수로&nbsp;요약한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SHOW_DUNNING_POPUP<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PT_DUNNING&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_CUST_LIST&nbsp;TYPE&nbsp;TT_DUNNING_CUST<br />
+&nbsp;&nbsp;CHANGING&nbsp;PV_ANSWER&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;C.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:&nbsp;&lt;LS_CUST&gt;&nbsp;TYPE&nbsp;TY_DUNNING_CUST,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_AMT&gt;&nbsp;&nbsp;TYPE&nbsp;TY_DUNNING_AMT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_CUST_CNT&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TOTAL_CNT&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_NO_MAIL_CNT&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMT_STR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR30,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMT_LINE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_POPUP_TEXT&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_LINE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LT_UNIQUE&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;ZTD1FI0004-KUNNR&nbsp;WITH&nbsp;DEFAULT&nbsp;KEY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;발송&nbsp;가능한&nbsp;고객&nbsp;수와&nbsp;총&nbsp;발송&nbsp;항목&nbsp;건수를&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_CUST_CNT&nbsp;=&nbsp;LINES(&nbsp;PT_CUST_LIST&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_CUST_LIST&nbsp;ASSIGNING&nbsp;&lt;LS_CUST&gt;.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TOTAL_CNT&nbsp;+=&nbsp;&lt;LS_CUST&gt;-CNT.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택한&nbsp;만기초과&nbsp;고객&nbsp;중&nbsp;이메일&nbsp;미등록&nbsp;고객&nbsp;수를&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_DUNNING&nbsp;INTO&nbsp;DATA(LS_AR).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_AR-KUNNR&nbsp;TO&nbsp;LT_UNIQUE.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;SORT&nbsp;LT_UNIQUE.<br />
+&nbsp;&nbsp;DELETE&nbsp;ADJACENT&nbsp;DUPLICATES&nbsp;FROM&nbsp;LT_UNIQUE.<br />
+<br />
+&nbsp;&nbsp;LV_NO_MAIL_CNT&nbsp;=&nbsp;LINES(&nbsp;LT_UNIQUE&nbsp;)&nbsp;-&nbsp;LV_CUST_CNT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;팝업&nbsp;기본&nbsp;문구를&nbsp;생성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_POPUP_TEXT&nbsp;=&nbsp;|발송&nbsp;대상:&nbsp;{&nbsp;LV_CUST_CNT&nbsp;}개&nbsp;고객&nbsp;/&nbsp;{&nbsp;LV_TOTAL_CNT&nbsp;}건|.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_NO_MAIL_CNT&nbsp;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_POPUP_TEXT&nbsp;=&nbsp;|{&nbsp;LV_POPUP_TEXT&nbsp;}|<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&&&nbsp;|&nbsp;(이메일&nbsp;미등록&nbsp;{&nbsp;LV_NO_MAIL_CNT&nbsp;}개&nbsp;고객&nbsp;제외)|.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;통화별&nbsp;금액을&nbsp;최대&nbsp;5개&nbsp;고객까지만&nbsp;상세&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_CUST_LIST&nbsp;ASSIGNING&nbsp;&lt;LS_CUST&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_LINE&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;LV_LINE&nbsp;&lt;=&nbsp;5.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LV_AMT_LINE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;&lt;LS_CUST&gt;-LT_AMT&nbsp;ASSIGNING&nbsp;&lt;LS_AMT&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LV_AMT_STR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;&lt;LS_AMT&gt;-AMT&nbsp;TO&nbsp;LV_AMT_STR&nbsp;CURRENCY&nbsp;&lt;LS_AMT&gt;-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONDENSE&nbsp;LV_AMT_STR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LV_AMT_LINE&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMT_LINE&nbsp;=&nbsp;|{&nbsp;LV_AMT_STR&nbsp;}&nbsp;{&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMT_LINE&nbsp;=&nbsp;|{&nbsp;LV_AMT_LINE&nbsp;}&nbsp;/&nbsp;{&nbsp;LV_AMT_STR&nbsp;}&nbsp;{&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_POPUP_TEXT&nbsp;=&nbsp;|{&nbsp;LV_POPUP_TEXT&nbsp;}\n|<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&&&nbsp;|&nbsp;&nbsp;{&nbsp;&lt;LS_CUST&gt;-KUNNR&nbsp;}&nbsp;{&nbsp;&lt;LS_CUST&gt;-KUNNR_NM&nbsp;}|<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&&&nbsp;|&nbsp;({&nbsp;&lt;LS_CUST&gt;-CNT&nbsp;}건&nbsp;/&nbsp;{&nbsp;LV_AMT_LINE&nbsp;})|.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_CUST_CNT&nbsp;&gt;&nbsp;5.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_POPUP_TEXT&nbsp;=&nbsp;|{&nbsp;LV_POPUP_TEXT&nbsp;}\n&nbsp;&nbsp;...&nbsp;외&nbsp;{&nbsp;LV_CUST_CNT&nbsp;-&nbsp;5&nbsp;}개&nbsp;고객|.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;발송&nbsp;전&nbsp;최종&nbsp;확인<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'POPUP_TO_CONFIRM'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-028&nbsp;:&nbsp;독촉장&nbsp;발송&nbsp;확인<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TITLEBAR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;TEXT-028<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT_QUESTION&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LV_POPUP_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-029&nbsp;:&nbsp;발송<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT_BUTTON_1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;TEXT-029<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-030&nbsp;:&nbsp;취소<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT_BUTTON_2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;TEXT-030<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DEFAULT_BUTTON&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'2'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DISPLAY_CANCEL_BUTTON&nbsp;=&nbsp;'&nbsp;'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ANSWER&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;PV_ANSWER.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SEND_DUNNING_MAILS<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;고객별&nbsp;독촉장&nbsp;메일을&nbsp;발송한다.<br />
+*&<br />
+*&&nbsp;전체&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;PT_DUNNING에는&nbsp;사용자가&nbsp;선택한&nbsp;만기초과&nbsp;항목들이&nbsp;들어&nbsp;있다.<br />
+*&&nbsp;2.&nbsp;PT_CUST_LIST에는&nbsp;이메일&nbsp;주소가&nbsp;있는&nbsp;고객별&nbsp;발송&nbsp;대상이&nbsp;들어&nbsp;있다.<br />
+*&&nbsp;3.&nbsp;먼저&nbsp;PT_DUNNING을&nbsp;고객별로&nbsp;묶어&nbsp;LT_ITEM_MAP에&nbsp;저장한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;이유:&nbsp;고객별&nbsp;발송&nbsp;LOOP&nbsp;안에서&nbsp;PT_DUNNING&nbsp;전체를&nbsp;매번&nbsp;다시&nbsp;돌지&nbsp;않기&nbsp;위해서.<br />
+*&&nbsp;4.&nbsp;이후&nbsp;PT_CUST_LIST를&nbsp;돌면서&nbsp;해당&nbsp;고객의&nbsp;만기초과&nbsp;항목만&nbsp;읽어&nbsp;메일을&nbsp;발송한다.<br />
+*&&nbsp;5.&nbsp;발송&nbsp;성공/실패&nbsp;건수를&nbsp;집계하여&nbsp;마지막에&nbsp;메시지를&nbsp;출력한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SEND_DUNNING_MAILS<br />
+&nbsp;&nbsp;USING&nbsp;PT_DUNNING&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_CUST_LIST&nbsp;TYPE&nbsp;TT_DUNNING_CUST.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;Item&nbsp;묶음&nbsp;구조<br />
+*<br />
+*&nbsp;KUNNR<br />
+*&nbsp;-&nbsp;고객코드<br />
+*<br />
+*&nbsp;LT_ITEMS<br />
+*&nbsp;-&nbsp;해당&nbsp;고객에게&nbsp;발송할&nbsp;만기초과&nbsp;전표&nbsp;목록<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;LT_ITEM_MAP<br />
+*&nbsp;&nbsp;&nbsp;KUNNR&nbsp;=&nbsp;CU00000001<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_ITEMS&nbsp;=&nbsp;전표&nbsp;1,&nbsp;전표&nbsp;2,&nbsp;전표&nbsp;3<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;KUNNR&nbsp;=&nbsp;CU00000002<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_ITEMS&nbsp;=&nbsp;전표&nbsp;4,&nbsp;전표&nbsp;5<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TYPES:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;BEGIN&nbsp;OF&nbsp;TY_CUST_ITEM_MAP,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ZTD1FI0004-KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_ITEMS&nbsp;TYPE&nbsp;TT_DUNNING_ITEM,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;END&nbsp;OF&nbsp;TY_CUST_ITEM_MAP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;LT_ITEM_MAP<br />
+*&nbsp;-&nbsp;고객별&nbsp;만기초과&nbsp;항목을&nbsp;담는&nbsp;Hash&nbsp;Table<br />
+*&nbsp;-&nbsp;고객코드&nbsp;KUNNR를&nbsp;Key로&nbsp;사용하므로&nbsp;READ&nbsp;TABLE이&nbsp;빠르다.<br />
+*<br />
+*&nbsp;LS_AR<br />
+*&nbsp;-&nbsp;PT_DUNNING의&nbsp;한&nbsp;줄,&nbsp;즉&nbsp;만기초과&nbsp;전표&nbsp;한&nbsp;건<br />
+*<br />
+*&nbsp;LV_SENT_CNT&nbsp;/&nbsp;LV_ERR_CNT<br />
+*&nbsp;-&nbsp;최종&nbsp;발송&nbsp;결과&nbsp;집계용&nbsp;변수<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DATA:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LT_ITEM_MAP&nbsp;TYPE&nbsp;HASHED&nbsp;TABLE&nbsp;OF&nbsp;TY_CUST_ITEM_MAP<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;UNIQUE&nbsp;KEY&nbsp;KUNNR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_AR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DATA_0101,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_SENT_CNT&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_ERR_CNT&nbsp;&nbsp;TYPE&nbsp;I.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;&nbsp;TYPE&nbsp;TY_DUNNING_CUST,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_MAP&gt;&nbsp;&nbsp;TYPE&nbsp;TY_CUST_ITEM_MAP.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;LV_SENT_CNT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ERR_CNT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_ITEM_MAP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;만기초과&nbsp;항목을&nbsp;고객별로&nbsp;먼저&nbsp;그룹핑한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_DUNNING&nbsp;INTO&nbsp;LS_AR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;고객코드가&nbsp;없는&nbsp;항목은&nbsp;고객별&nbsp;독촉장&nbsp;발송&nbsp;대상이&nbsp;될&nbsp;수&nbsp;없다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CHECK&nbsp;LS_AR-KUNNR&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;현재&nbsp;전표의&nbsp;고객코드가&nbsp;이미&nbsp;LT_ITEM_MAP에&nbsp;있는지&nbsp;확인한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;LT_ITEM_MAP&nbsp;ASSIGNING&nbsp;&lt;LS_MAP&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;TABLE&nbsp;KEY&nbsp;KUNNR&nbsp;=&nbsp;LS_AR-KUNNR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;아직&nbsp;해당&nbsp;고객의&nbsp;묶음이&nbsp;없으면&nbsp;새로&nbsp;만든다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INSERT&nbsp;VALUE&nbsp;TY_CUST_ITEM_MAP(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;=&nbsp;LS_AR-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;INTO&nbsp;TABLE&nbsp;LT_ITEM_MAP&nbsp;ASSIGNING&nbsp;&lt;LS_MAP&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;현재&nbsp;만기초과&nbsp;전표를&nbsp;해당&nbsp;고객의&nbsp;Item&nbsp;목록에&nbsp;추가한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_AR&nbsp;TO&nbsp;&lt;LS_MAP&gt;-LT_ITEMS.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;고객별&nbsp;발송&nbsp;대상&nbsp;목록을&nbsp;기준으로&nbsp;실제&nbsp;메일을&nbsp;발송한다.<br />
+*<br />
+*&nbsp;PT_CUST_LIST<br />
+*&nbsp;-&nbsp;이메일&nbsp;주소가&nbsp;있는&nbsp;고객만&nbsp;들어&nbsp;있다.<br />
+*<br />
+*&nbsp;LT_ITEM_MAP<br />
+*&nbsp;-&nbsp;고객별&nbsp;만기초과&nbsp;전표&nbsp;목록이&nbsp;들어&nbsp;있다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_CUST_LIST&nbsp;ASSIGNING&nbsp;&lt;LS_CUST&gt;.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;현재&nbsp;고객의&nbsp;만기초과&nbsp;전표&nbsp;목록을&nbsp;읽는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;LT_ITEM_MAP&nbsp;ASSIGNING&nbsp;&lt;LS_MAP&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;TABLE&nbsp;KEY&nbsp;KUNNR&nbsp;=&nbsp;&lt;LS_CUST&gt;-KUNNR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;고객은&nbsp;발송&nbsp;대상인데&nbsp;전표&nbsp;목록이&nbsp;없으면&nbsp;발송할&nbsp;내용이&nbsp;없으므로&nbsp;건너뛴다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0<br />
+&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;&lt;LS_MAP&gt;-LT_ITEMS&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTINUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;고객&nbsp;1명에&nbsp;대한&nbsp;HTML&nbsp;메일&nbsp;생성&nbsp;및&nbsp;발송<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;BUILD_AND_SEND_ONE_MAIL&nbsp;안에서&nbsp;수행되는&nbsp;일:<br />
+*&nbsp;&nbsp;&nbsp;1.&nbsp;고객&nbsp;이메일&nbsp;확인<br />
+*&nbsp;&nbsp;&nbsp;2.&nbsp;HTML&nbsp;본문&nbsp;생성<br />
+*&nbsp;&nbsp;&nbsp;3.&nbsp;로고&nbsp;이미지&nbsp;포함&nbsp;메일&nbsp;문서&nbsp;생성<br />
+*&nbsp;&nbsp;&nbsp;4.&nbsp;BCS&nbsp;메일&nbsp;발송<br />
+*&nbsp;&nbsp;&nbsp;5.&nbsp;성공/실패&nbsp;카운트&nbsp;증가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;BUILD_AND_SEND_ONE_MAIL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_MAP&gt;-LT_ITEMS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_SENT_CNT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ERR_CNT.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;전체&nbsp;발송&nbsp;결과&nbsp;메시지&nbsp;출력<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LV_ERR_CNT&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;365&nbsp;:&nbsp;독촉장&nbsp;발송&nbsp;완료:&nbsp;&1개&nbsp;고객&nbsp;성공<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S365&nbsp;WITH&nbsp;LV_SENT_CNT.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;366&nbsp;:&nbsp;발송&nbsp;완료&nbsp;-&nbsp;성공:&nbsp;&1건&nbsp;/&nbsp;실패:&nbsp;&2건<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W366&nbsp;WITH&nbsp;LV_SENT_CNT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ERR_CNT.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_AND_SEND_ONE_MAIL<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;고객&nbsp;1명에&nbsp;대한&nbsp;독촉장&nbsp;HTML&nbsp;메일을&nbsp;생성하고&nbsp;발송한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;고객&nbsp;이메일&nbsp;주소를&nbsp;확인한다.<br />
+*&&nbsp;2.&nbsp;고객별&nbsp;독촉장&nbsp;HTML&nbsp;본문을&nbsp;생성한다.<br />
+*&&nbsp;3.&nbsp;HTML&nbsp;본문과&nbsp;로고&nbsp;이미지를&nbsp;multipart/related&nbsp;문서로&nbsp;구성한다.<br />
+*&&nbsp;4.&nbsp;BCS&nbsp;메일&nbsp;요청을&nbsp;생성한다.<br />
+*&&nbsp;5.&nbsp;수신자를&nbsp;추가하고&nbsp;즉시&nbsp;발송한다.<br />
+*&&nbsp;6.&nbsp;발송&nbsp;성공/실패&nbsp;건수를&nbsp;갱신한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM BUILD_AND_SEND_ONE_MAIL<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DUNNING_CUST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_ITEMS&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM<br />
+&nbsp;&nbsp;CHANGING&nbsp;PV_SENT_CNT&nbsp;TYPE&nbsp;I<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;&nbsp;TYPE&nbsp;I.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_SEND_REQUEST&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_BCS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_DOCUMENT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_DOCUMENT_BCS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_RECIPIENT&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_RECIPIENT_BCS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LX_BCS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CX_BCS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_CONTENT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;BCSY_TEXT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_SUBJECT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;SO_OBJ_DES,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_EMAIL&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ADR6-SMTP_ADDR.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;LV_EMAIL.<br />
+<br />
+&nbsp;&nbsp;LV_EMAIL&nbsp;=&nbsp;PS_CUST-CUEML.<br />
+&nbsp;&nbsp;CONDENSE&nbsp;LV_EMAIL&nbsp;NO-GAPS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;이메일&nbsp;주소가&nbsp;없으면&nbsp;해당&nbsp;고객은&nbsp;발송&nbsp;실패로&nbsp;처리한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LV_EMAIL&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;364&nbsp;:&nbsp;&1&nbsp;&2&nbsp;:&nbsp;이메일&nbsp;주소&nbsp;없음<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W364&nbsp;WITH&nbsp;PS_CUST-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST-KUNNR_NM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;LV_SUBJECT&nbsp;=&nbsp;|[미수금&nbsp;독촉]&nbsp;{&nbsp;PS_CUST-KUNNR_NM&nbsp;}&nbsp;{&nbsp;PS_CUST-CNT&nbsp;}건|.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;HTML&nbsp;본문&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;BUILD_DUNNING_HTML<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_ITEMS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LT_CONTENT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LT_CONTENT&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;362&nbsp;:&nbsp;&1&nbsp;&2&nbsp;:&nbsp;HTML&nbsp;본문&nbsp;생성&nbsp;실패<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W362&nbsp;WITH&nbsp;PS_CUST-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST-KUNNR_NM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;HTML&nbsp;본문과&nbsp;로고&nbsp;이미지를&nbsp;하나의&nbsp;메일&nbsp;문서로&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_HTML_DOCUMENT_WITH_LOGO<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;LT_CONTENT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_SUBJECT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LO_DOCUMENT.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LO_DOCUMENT&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;363&nbsp;:&nbsp;&1&nbsp;&2&nbsp;:&nbsp;메일&nbsp;문서&nbsp;생성&nbsp;실패<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W363&nbsp;WITH&nbsp;PS_CUST-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST-KUNNR_NM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;BCS&nbsp;메일&nbsp;요청&nbsp;생성&nbsp;및&nbsp;발송<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TRY.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SEND_REQUEST&nbsp;=&nbsp;CL_BCS=&gt;CREATE_PERSISTENT(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SEND_REQUEST-&gt;SET_DOCUMENT(&nbsp;LO_DOCUMENT&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_RECIPIENT&nbsp;=&nbsp;CL_CAM_ADDRESS_BCS=&gt;CREATE_INTERNET_ADDRESS(&nbsp;LV_EMAIL&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SEND_REQUEST-&gt;ADD_RECIPIENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_RECIPIENT&nbsp;=&nbsp;LO_RECIPIENT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_EXPRESS&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SEND_REQUEST-&gt;SET_SEND_IMMEDIATELY(&nbsp;ABAP_TRUE&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LO_SEND_REQUEST-&gt;SEND(&nbsp;I_WITH_ERROR_SCREEN&nbsp;=&nbsp;ABAP_FALSE&nbsp;)&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COMMIT&nbsp;WORK&nbsp;AND&nbsp;WAIT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_SENT_CNT&nbsp;+=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROLLBACK&nbsp;WORK.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;360&nbsp;:&nbsp;&1&nbsp;&2&nbsp;발송&nbsp;실패<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W360&nbsp;WITH&nbsp;PS_CUST-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST-KUNNR_NM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_BCS&nbsp;INTO&nbsp;LX_BCS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROLLBACK&nbsp;WORK.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_ERR_CNT&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;361&nbsp;:&nbsp;&1&nbsp;&2&nbsp;발송&nbsp;오류:&nbsp;&3<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W361&nbsp;WITH&nbsp;PS_CUST-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST-KUNNR_NM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LX_BCS-&gt;GET_TEXT(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;BUILD_DUNNING_HTML<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;고객별&nbsp;독촉장&nbsp;HTML&nbsp;본문을&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;전체&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;고객의&nbsp;통화&nbsp;구성을&nbsp;확인한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;KRW만&nbsp;있으면&nbsp;국내&nbsp;고객용&nbsp;한국어&nbsp;템플릿&nbsp;사용<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;그&nbsp;외에는&nbsp;해외&nbsp;고객용&nbsp;영어&nbsp;템플릿&nbsp;사용<br />
+*&<br />
+*&&nbsp;2.&nbsp;SMW0에&nbsp;저장된&nbsp;HTML&nbsp;템플릿을&nbsp;읽는다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;ZPD1_REMINDER_KRW&nbsp;:&nbsp;국내용&nbsp;독촉장&nbsp;템플릿<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;ZPD1_REMINDER_USD&nbsp;:&nbsp;해외용&nbsp;독촉장&nbsp;템플릿<br />
+*&<br />
+*&&nbsp;3.&nbsp;고객별&nbsp;만기초과&nbsp;전표&nbsp;목록을&nbsp;HTML&nbsp;&lt;tr&gt;&nbsp;Row&nbsp;문자열로&nbsp;만든다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;각&nbsp;전표의&nbsp;청구번호,&nbsp;만기일,&nbsp;초과일수,&nbsp;금액,&nbsp;통화를&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;4.&nbsp;고객별&nbsp;통화별&nbsp;합계&nbsp;Row를&nbsp;만든다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;KRW&nbsp;/&nbsp;USD&nbsp;등&nbsp;통화별로&nbsp;합계&nbsp;금액을&nbsp;표시한다.<br />
+*&<br />
+*&&nbsp;5.&nbsp;HTML&nbsp;템플릿&nbsp;안의&nbsp;Placeholder를&nbsp;실제&nbsp;값으로&nbsp;치환한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;예:<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&TODAY;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→&nbsp;오늘&nbsp;날짜<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&KUNNR;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→&nbsp;고객코드<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&KUNNR_NM;&nbsp;&nbsp;&nbsp;→&nbsp;고객명<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&ITEM_ROWS;&nbsp;&nbsp;→&nbsp;전표별&nbsp;HTML&nbsp;Row<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&TOTAL_ROWS;&nbsp;→&nbsp;통화별&nbsp;합계&nbsp;HTML&nbsp;Row<br />
+*&<br />
+*&&nbsp;6.&nbsp;로고&nbsp;이미지&nbsp;경로를&nbsp;cid&nbsp;방식으로&nbsp;치환한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;HTML에서는&nbsp;&lt;img&nbsp;src="cid:oleum_logo"&gt;&nbsp;형태로&nbsp;로고를&nbsp;참조한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;실제&nbsp;이미지는&nbsp;CREATE_HTML_DOCUMENT_WITH_LOGO에서&nbsp;Binary&nbsp;Part로&nbsp;붙인다.<br />
+*&<br />
+*&&nbsp;7.&nbsp;완성된&nbsp;HTML&nbsp;STRING을&nbsp;BCS&nbsp;메일&nbsp;본문&nbsp;타입인&nbsp;BCSY_TEXT로&nbsp;변환한다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;BCSY_TEXT는&nbsp;한&nbsp;줄이&nbsp;255자이므로&nbsp;255자&nbsp;단위로&nbsp;잘라서&nbsp;넣는다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM BUILD_DUNNING_HTML<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PS_CUST&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;TY_DUNNING_CUST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_ITEMS&nbsp;&nbsp;&nbsp;TYPE&nbsp;TT_DUNNING_ITEM<br />
+&nbsp;&nbsp;CHANGING&nbsp;PT_CONTENT&nbsp;TYPE&nbsp;BCSY_TEXT.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS&nbsp;&lt;LS_AMT&gt;&nbsp;TYPE&nbsp;TY_DUNNING_AMT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LV_HTML&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TMPL_NAME&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TODAY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ITEM_ROWS&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TOTAL_ROWS&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_DUEDATE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_WRBTR_STR&nbsp;&nbsp;TYPE&nbsp;CHAR25,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_DAYS_STR&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_AMT_STR&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;CHAR25,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_IS_KRW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;ABAP_BOOL,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_LINE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;SOLI.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;PT_CONTENT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;오늘&nbsp;날짜를&nbsp;HTML&nbsp;템플릿에&nbsp;표시하기&nbsp;위한&nbsp;문자형&nbsp;날짜로&nbsp;변환한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;WRITE&nbsp;SY-DATUM&nbsp;TO&nbsp;LV_TODAY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;고객의&nbsp;통화&nbsp;구성을&nbsp;기준으로&nbsp;국내/해외&nbsp;템플릿을&nbsp;결정한다.<br />
+*<br />
+*&nbsp;판단&nbsp;기준<br />
+*&nbsp;-&nbsp;고객의&nbsp;통화별&nbsp;합계&nbsp;테이블&nbsp;PS_CUST-LT_AMT에&nbsp;통화가&nbsp;1개만&nbsp;있고<br />
+*&nbsp;-&nbsp;그&nbsp;통화가&nbsp;KRW이면&nbsp;국내&nbsp;고객으로&nbsp;판단한다.<br />
+*<br />
+*&nbsp;주의<br />
+*&nbsp;-&nbsp;KRW와&nbsp;USD가&nbsp;섞여&nbsp;있거나,&nbsp;USD만&nbsp;있는&nbsp;고객은&nbsp;해외용&nbsp;템플릿을&nbsp;사용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_IS_KRW&nbsp;=&nbsp;ABAP_FALSE.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LINES(&nbsp;PS_CUST-LT_AMT&nbsp;)&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;PS_CUST-LT_AMT&nbsp;ASSIGNING&nbsp;&lt;LS_AMT&gt;&nbsp;INDEX&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0<br />
+&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;=&nbsp;'KRW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_IS_KRW&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;템플릿&nbsp;이름&nbsp;결정<br />
+*<br />
+*&nbsp;ZPD1_REMINDER_KRW<br />
+*&nbsp;-&nbsp;국내&nbsp;고객용&nbsp;HTML&nbsp;템플릿<br />
+*<br />
+*&nbsp;ZPD1_REMINDER_USD<br />
+*&nbsp;-&nbsp;해외&nbsp;고객용&nbsp;HTML&nbsp;템플릿<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;LV_IS_KRW&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TMPL_NAME&nbsp;=&nbsp;'ZPD1_REMINDER_KRW'.<br />
+&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TMPL_NAME&nbsp;=&nbsp;'ZPD1_REMINDER_USD'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;SMW0에&nbsp;저장된&nbsp;HTML&nbsp;템플릿을&nbsp;읽는다.<br />
+*<br />
+*&nbsp;성공&nbsp;시<br />
+*&nbsp;-&nbsp;LV_HTML에&nbsp;템플릿&nbsp;전체&nbsp;HTML&nbsp;문자열이&nbsp;들어온다.<br />
+*<br />
+*&nbsp;실패&nbsp;시<br />
+*&nbsp;-&nbsp;LV_HTML이&nbsp;INITIAL이므로&nbsp;메일&nbsp;본문&nbsp;생성&nbsp;불가<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;LOAD_HTML_TEMPLATE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;LV_TMPL_NAME<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LV_HTML.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_HTML&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;독촉장&nbsp;본문에&nbsp;들어갈&nbsp;개별&nbsp;만기초과&nbsp;항목&nbsp;Row를&nbsp;생성한다.<br />
+*<br />
+*&nbsp;PT_ITEMS<br />
+*&nbsp;-&nbsp;현재&nbsp;고객에게&nbsp;발송할&nbsp;만기초과&nbsp;전표&nbsp;목록<br />
+*<br />
+*&nbsp;LV_ITEM_ROWS<br />
+*&nbsp;-&nbsp;여러&nbsp;개의&nbsp;&lt;tr&gt;...&lt;/tr&gt;&nbsp;문자열을&nbsp;계속&nbsp;이어&nbsp;붙인&nbsp;결과<br />
+*&nbsp;-&nbsp;나중에&nbsp;HTML&nbsp;템플릿의&nbsp;&ITEM_ROWS;&nbsp;위치에&nbsp;들어간다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LV_ITEM_ROWS.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PT_ITEMS&nbsp;INTO&nbsp;DATA(LS_AR).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;LV_DUEDATE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_WRBTR_STR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_DAYS_STR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;화면/메일에&nbsp;표시하기&nbsp;좋도록&nbsp;날짜,&nbsp;금액,&nbsp;초과일수를&nbsp;문자로&nbsp;변환한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;LS_AR-DUE_DATE&nbsp;TO&nbsp;LV_DUEDATE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;LS_AR-WRBTR&nbsp;&nbsp;&nbsp;&nbsp;TO&nbsp;LV_WRBTR_STR&nbsp;CURRENCY&nbsp;LS_AR-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;LS_AR-TERMDAYS&nbsp;TO&nbsp;LV_DAYS_STR&nbsp;LEFT-JUSTIFIED.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CONDENSE:&nbsp;LV_WRBTR_STR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_DAYS_STR.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;국내용&nbsp;Row<br />
+*&nbsp;&nbsp;&nbsp;-&nbsp;초과일수&nbsp;뒤에&nbsp;'일'을&nbsp;붙인다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LV_IS_KRW&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;tr&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LS_AR-VBELN&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LV_DUEDATE&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;color:#d71920;font-weight:bold;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;+{&nbsp;LV_DAYS_STR&nbsp;}일&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:right;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LV_WRBTR_STR&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LS_AR-WAERS&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;/tr&gt;|.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;해외용&nbsp;Row<br />
+*&nbsp;&nbsp;&nbsp;-&nbsp;초과일수&nbsp;뒤에&nbsp;'days'를&nbsp;붙인다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;tr&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LS_AR-VBELN&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LV_DUEDATE&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;color:#d71920;font-weight:bold;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;+{&nbsp;LV_DAYS_STR&nbsp;}&nbsp;days&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:right;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LV_WRBTR_STR&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="text-align:center;padding:10px;border-bottom:1px&nbsp;solid&nbsp;#e5eaf0;font-size:13px;"&gt;{&nbsp;LS_AR-WAERS&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;/tr&gt;|.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;생성한&nbsp;한&nbsp;줄&nbsp;Row를&nbsp;전체&nbsp;Item&nbsp;Row&nbsp;문자열에&nbsp;이어&nbsp;붙인다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;CONCATENATE&nbsp;LV_ITEM_ROWS&nbsp;LV_ROW&nbsp;INTO&nbsp;LV_ITEM_ROWS.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;고객별&nbsp;통화별&nbsp;합계&nbsp;Row를&nbsp;생성한다.<br />
+*<br />
+*&nbsp;PS_CUST-LT_AMT<br />
+*&nbsp;-&nbsp;고객별&nbsp;통화&nbsp;합계<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;-&nbsp;KRW&nbsp;10,000,000<br />
+*&nbsp;-&nbsp;USD&nbsp;5,000<br />
+*<br />
+*&nbsp;LV_TOTAL_ROWS<br />
+*&nbsp;-&nbsp;통화별&nbsp;합계&nbsp;&lt;tr&gt;&nbsp;문자열<br />
+*&nbsp;-&nbsp;나중에&nbsp;HTML&nbsp;템플릿의&nbsp;&TOTAL_ROWS;&nbsp;위치에&nbsp;들어간다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LV_TOTAL_ROWS.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;PS_CUST-LT_AMT&nbsp;ASSIGNING&nbsp;&lt;LS_AMT&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR:&nbsp;LV_AMT_STR,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;&lt;LS_AMT&gt;-AMT&nbsp;TO&nbsp;LV_AMT_STR&nbsp;CURRENCY&nbsp;&lt;LS_AMT&gt;-WAERS.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CONDENSE&nbsp;LV_AMT_STR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LV_IS_KRW&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;tr&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="background:#dcebf8;padding:10px;font-weight:bold;color:#073763;border-bottom:4px&nbsp;solid&nbsp;#f3f8fd;"&gt;합계&nbsp;({&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;})&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="background:#dcebf8;padding:10px;font-weight:bold;color:#073763;text-align:right;border-bottom:4px&nbsp;solid&nbsp;#f3f8fd;"&gt;{&nbsp;LV_AMT_STR&nbsp;}&nbsp;{&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;/tr&gt;|.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_ROW&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;tr&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="background:#dcebf8;padding:10px;font-weight:bold;color:#073763;border-bottom:4px&nbsp;solid&nbsp;#f3f8fd;"&gt;Total&nbsp;({&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;})&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;td&nbsp;style="background:#dcebf8;padding:10px;font-weight:bold;color:#073763;text-align:right;border-bottom:4px&nbsp;solid&nbsp;#f3f8fd;"&gt;{&nbsp;LV_AMT_STR&nbsp;}&nbsp;{&nbsp;&lt;LS_AMT&gt;-WAERS&nbsp;}&lt;/td&gt;|&nbsp;&&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&lt;/tr&gt;|.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CONCATENATE&nbsp;LV_TOTAL_ROWS&nbsp;LV_ROW&nbsp;INTO&nbsp;LV_TOTAL_ROWS.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;HTML&nbsp;템플릿&nbsp;Placeholder를&nbsp;실제&nbsp;값으로&nbsp;치환한다.<br />
+*<br />
+*&nbsp;템플릿&nbsp;예:<br />
+*&nbsp;-&nbsp;&TODAY;<br />
+*&nbsp;-&nbsp;&SENDER;<br />
+*&nbsp;-&nbsp;&KUNNR;<br />
+*&nbsp;-&nbsp;&KUNNR_NM;<br />
+*&nbsp;-&nbsp;&CNT;<br />
+*&nbsp;-&nbsp;&ITEM_ROWS;<br />
+*&nbsp;-&nbsp;&TOTAL_ROWS;<br />
+*<br />
+*&nbsp;여기서&nbsp;치환하지&nbsp;않으면&nbsp;메일&nbsp;본문에&nbsp;&KUNNR;&nbsp;같은&nbsp;문자가&nbsp;그대로&nbsp;보인다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&TODAY;'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;LV_TODAY.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&SENDER;'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;SY-UNAME.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&KUNNR;'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;PS_CUST-KUNNR.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&KUNNR_NM;'&nbsp;&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;PS_CUST-KUNNR_NM.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&CNT;'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;|{&nbsp;PS_CUST-CNT&nbsp;}|.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&ITEM_ROWS;'&nbsp;&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;LV_ITEM_ROWS.<br />
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&TOTAL_ROWS;'&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;LV_TOTAL_ROWS.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;HTML&nbsp;본문에서&nbsp;로고&nbsp;이미지를&nbsp;cid&nbsp;방식으로&nbsp;참조하도록&nbsp;치환한다.<br />
+*<br />
+*&nbsp;HTML&nbsp;템플릿&nbsp;안에는&nbsp;보통&nbsp;아래처럼&nbsp;들어&nbsp;있다.<br />
+*&nbsp;&nbsp;&nbsp;&lt;img&nbsp;src="&LOGO_SRC;"&gt;<br />
+*<br />
+*&nbsp;아래&nbsp;치환&nbsp;후:<br />
+*&nbsp;&nbsp;&nbsp;&lt;img&nbsp;src="cid:oleum_logo;"&gt;<br />
+*<br />
+*&nbsp;실제&nbsp;oleum_logo&nbsp;이미지는&nbsp;CREATE_HTML_DOCUMENT_WITH_LOGO에서<br />
+*&nbsp;CONTENT_ID&nbsp;=&nbsp;'oleum_logo'로&nbsp;Binary&nbsp;Part에&nbsp;붙는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF&nbsp;'&LOGO_SRC;'&nbsp;IN&nbsp;LV_HTML&nbsp;WITH&nbsp;'cid:oleum_logo'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;완성된&nbsp;HTML&nbsp;STRING을&nbsp;BCSY_TEXT로&nbsp;변환한다.<br />
+*<br />
+*&nbsp;BCSY_TEXT는&nbsp;SOLI&nbsp;구조의&nbsp;Internal&nbsp;Table이다.<br />
+*&nbsp;SOLI-LINE은&nbsp;길이가&nbsp;255자이므로&nbsp;긴&nbsp;HTML&nbsp;문자열을&nbsp;255자&nbsp;단위로&nbsp;잘라야&nbsp;한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DATA:&nbsp;LV_OFFSET&nbsp;TYPE&nbsp;I&nbsp;VALUE&nbsp;0,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_LEN&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;I,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_CHUNK&nbsp;&nbsp;TYPE&nbsp;I.<br />
+<br />
+&nbsp;&nbsp;LV_LEN&nbsp;=&nbsp;STRLEN(&nbsp;LV_HTML&nbsp;).<br />
+<br />
+&nbsp;&nbsp;WHILE&nbsp;LV_OFFSET&nbsp;&lt;&nbsp;LV_LEN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_LINE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_CHUNK&nbsp;=&nbsp;LV_LEN&nbsp;-&nbsp;LV_OFFSET.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LV_CHUNK&nbsp;&gt;&nbsp;255.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_CHUNK&nbsp;=&nbsp;255.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_LINE-LINE&nbsp;=&nbsp;LV_HTML+LV_OFFSET(LV_CHUNK).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_LINE&nbsp;TO&nbsp;PT_CONTENT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_OFFSET&nbsp;+=&nbsp;LV_CHUNK.<br />
+<br />
+&nbsp;&nbsp;ENDWHILE.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_HTML_DOCUMENT_WITH_LOGO<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;HTML&nbsp;본문과&nbsp;로고&nbsp;이미지를&nbsp;하나의&nbsp;메일&nbsp;문서로&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;전체&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;SMW0에서&nbsp;Oleum&nbsp;로고&nbsp;이미지를&nbsp;읽는다.<br />
+*&&nbsp;2.&nbsp;SMW0에서&nbsp;읽은&nbsp;W3MIME&nbsp;데이터를&nbsp;BCS용&nbsp;SOLIX_TAB으로&nbsp;변환한다.<br />
+*&&nbsp;3.&nbsp;HTML&nbsp;본문과&nbsp;이미지를&nbsp;multipart/related&nbsp;구조로&nbsp;묶는다.<br />
+*&&nbsp;4.&nbsp;HTML에서는&nbsp;cid:oleum_logo로&nbsp;이미지를&nbsp;참조한다.<br />
+*&&nbsp;5.&nbsp;완성된&nbsp;multipart&nbsp;문서를&nbsp;CL_DOCUMENT_BCS&nbsp;객체로&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;핵심&nbsp;개념<br />
+*&&nbsp;-&nbsp;일반&nbsp;HTML&nbsp;메일만&nbsp;보내는&nbsp;경우에는&nbsp;HTML&nbsp;본문만&nbsp;있으면&nbsp;된다.<br />
+*&&nbsp;-&nbsp;하지만&nbsp;본문&nbsp;안에&nbsp;이미지를&nbsp;표시하려면&nbsp;이미지도&nbsp;메일&nbsp;안에&nbsp;포함해야&nbsp;한다.<br />
+*&&nbsp;-&nbsp;이때&nbsp;이미지를&nbsp;단순&nbsp;첨부파일처럼&nbsp;붙이면&nbsp;본문&nbsp;안에&nbsp;표시되지&nbsp;않을&nbsp;수&nbsp;있다.<br />
+*&&nbsp;-&nbsp;그래서&nbsp;HTML&nbsp;본문과&nbsp;이미지를&nbsp;related&nbsp;관계로&nbsp;묶고,<br />
+*&&nbsp;&nbsp;&nbsp;HTML에서는&nbsp;Content-ID(cid)로&nbsp;이미지를&nbsp;참조한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_HTML_DOCUMENT_WITH_LOGO<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PT_CONTENT&nbsp;&nbsp;TYPE&nbsp;BCSY_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_SUBJECT&nbsp;&nbsp;TYPE&nbsp;SO_OBJ_DES<br />
+&nbsp;&nbsp;CHANGING&nbsp;PO_DOCUMENT&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_DOCUMENT_BCS.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_RELATED&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GBT_MULTIRELATED_SERVICE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_MIME&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;W3MIME,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_MIME&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;W3MIME,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LT_SOLIX&nbsp;&nbsp;&nbsp;TYPE&nbsp;SOLIX_TAB,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_SOLIX&nbsp;&nbsp;&nbsp;TYPE&nbsp;SOLIX,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_SIZE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;SO_OBJ_LEN,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;WWWDATATAB,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LX_BCS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CX_BCS,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LX_GBT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CX_GBT_MIME,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LX_BCOM&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CX_BCOM_MIME.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;PO_DOCUMENT.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;SMW0에&nbsp;저장된&nbsp;로고&nbsp;이미지&nbsp;Key를&nbsp;지정한다.<br />
+*<br />
+*&nbsp;RELID&nbsp;=&nbsp;'MI'<br />
+*&nbsp;-&nbsp;MIME&nbsp;오브젝트를&nbsp;의미한다.<br />
+*<br />
+*&nbsp;OBJID&nbsp;=&nbsp;'Z_OLEUM_LOGO'<br />
+*&nbsp;-&nbsp;SMW0에&nbsp;등록한&nbsp;로고&nbsp;이미지&nbsp;오브젝트&nbsp;이름이다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LS_KEY.<br />
+<br />
+&nbsp;&nbsp;LS_KEY-RELID&nbsp;=&nbsp;'MI'.<br />
+&nbsp;&nbsp;LS_KEY-OBJID&nbsp;=&nbsp;'Z_OLEUM_LOGO'.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;SMW0에서&nbsp;로고&nbsp;이미지&nbsp;Binary&nbsp;데이터를&nbsp;읽는다.<br />
+*<br />
+*&nbsp;결과:<br />
+*&nbsp;-&nbsp;LT_MIME에&nbsp;이미지&nbsp;Binary&nbsp;데이터가&nbsp;들어온다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'WWWDATA_IMPORT'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LS_KEY<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TABLES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MIME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LT_MIME<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WRONG_OBJECT_TYPE&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORT_ERROR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;3.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0<br />
+&nbsp;&nbsp;OR&nbsp;LT_MIME&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;359&nbsp;:&nbsp;로고&nbsp;이미지&nbsp;로드&nbsp;실패:&nbsp;SMW0의&nbsp;Z_OLEUM_LOGO&nbsp;확인&nbsp;필요<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W359.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;W3MIME&nbsp;데이터를&nbsp;SOLIX_TAB으로&nbsp;변환한다.<br />
+*<br />
+*&nbsp;이유:<br />
+*&nbsp;-&nbsp;WWWDATA_IMPORT는&nbsp;W3MIME&nbsp;테이블로&nbsp;데이터를&nbsp;반환한다.<br />
+*&nbsp;-&nbsp;BCS의&nbsp;ADD_BINARY_PART는&nbsp;SOLIX_TAB&nbsp;형식의&nbsp;Binary&nbsp;Table을&nbsp;요구한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LT_SOLIX.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;LT_MIME&nbsp;INTO&nbsp;LS_MIME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_SOLIX.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_SOLIX-LINE&nbsp;=&nbsp;LS_MIME-LINE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_SOLIX&nbsp;TO&nbsp;LT_SOLIX.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;이미지&nbsp;크기&nbsp;계산<br />
+*<br />
+*&nbsp;보통&nbsp;W3MIME/SOLIX&nbsp;한&nbsp;줄을&nbsp;255&nbsp;byte로&nbsp;보고&nbsp;전체&nbsp;크기를&nbsp;계산한다.<br />
+*&nbsp;이&nbsp;값은&nbsp;ADD_BINARY_PART의&nbsp;LENGTH에&nbsp;전달된다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_SIZE&nbsp;=&nbsp;LINES(&nbsp;LT_SOLIX&nbsp;)&nbsp;*&nbsp;255.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;HTML&nbsp;본문과&nbsp;로고&nbsp;이미지를&nbsp;multipart/related&nbsp;문서로&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TRY.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multipart/related&nbsp;서비스&nbsp;객체&nbsp;생성<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;이&nbsp;객체는&nbsp;HTML&nbsp;본문과&nbsp;본문에서&nbsp;참조하는&nbsp;이미지를<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;하나의&nbsp;관련&nbsp;문서&nbsp;묶음으로&nbsp;만들어준다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;LO_RELATED.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;메일의&nbsp;메인&nbsp;HTML&nbsp;본문을&nbsp;설정한다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PT_CONTENT<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;BUILD_DUNNING_HTML에서&nbsp;만든&nbsp;HTML&nbsp;본문<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_RELATED-&gt;SET_MAIN_HTML(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;PT_CONTENT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DESCRIPTION&nbsp;=&nbsp;PV_SUBJECT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HTML&nbsp;본문에서&nbsp;참조할&nbsp;로고&nbsp;이미지를&nbsp;Binary&nbsp;Part로&nbsp;추가한다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT_ID&nbsp;=&nbsp;'oleum_logo'<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;HTML&nbsp;본문에서&nbsp;cid:oleum_logo로&nbsp;참조하는&nbsp;값과&nbsp;반드시&nbsp;같아야&nbsp;한다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT_TYPE&nbsp;=&nbsp;'image/png'<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;로고&nbsp;파일&nbsp;타입이다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FILENAME&nbsp;/&nbsp;EXTENSION<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;메일&nbsp;문서&nbsp;내부의&nbsp;이미지&nbsp;파일명과&nbsp;확장자&nbsp;정보다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_RELATED-&gt;ADD_BINARY_PART(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LT_SOLIX<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FILENAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'oleum_logo.png'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXTENSION&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'PNG'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DESCRIPTION&nbsp;&nbsp;=&nbsp;'oleum_logo'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT_TYPE&nbsp;=&nbsp;'image/png'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LENGTH&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LV_SIZE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTENT_ID&nbsp;&nbsp;&nbsp;=&nbsp;'oleum_logo'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;multipart/related&nbsp;객체를&nbsp;실제&nbsp;BCS&nbsp;문서&nbsp;객체로&nbsp;변환한다.<br />
+*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;이&nbsp;PO_DOCUMENT가&nbsp;BUILD_AND_SEND_ONE_MAIL에서<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SEND_REQUEST-&gt;SET_DOCUMENT(&nbsp;LO_DOCUMENT&nbsp;)로&nbsp;전달된다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PO_DOCUMENT&nbsp;=&nbsp;CL_DOCUMENT_BCS=&gt;CREATE_FROM_MULTIRELATED(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_SUBJECT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;PV_SUBJECT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_MULTIREL_SERVICE&nbsp;=&nbsp;LO_RELATED<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_GBT_MIME&nbsp;INTO&nbsp;LX_GBT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;356&nbsp;:&nbsp;HTML&nbsp;MIME&nbsp;생성&nbsp;실패:&nbsp;&1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W356&nbsp;WITH&nbsp;LX_GBT-&gt;GET_TEXT(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;PO_DOCUMENT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_BCOM_MIME&nbsp;INTO&nbsp;LX_BCOM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;357&nbsp;:&nbsp;본문/이미지&nbsp;MIME&nbsp;결합&nbsp;실패:&nbsp;&1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W357&nbsp;WITH&nbsp;LX_BCOM-&gt;GET_TEXT(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;PO_DOCUMENT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_BCS&nbsp;INTO&nbsp;LX_BCS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;358&nbsp;:&nbsp;메일&nbsp;문서&nbsp;생성&nbsp;실패:&nbsp;&1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W358&nbsp;WITH&nbsp;LX_BCS-&gt;GET_TEXT(&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;PO_DOCUMENT.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;LOAD_HTML_TEMPLATE<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;SMW0에서&nbsp;독촉장&nbsp;HTML&nbsp;템플릿을&nbsp;읽는다.<br />
+*&<br />
+*&&nbsp;전체&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;전달받은&nbsp;템플릿&nbsp;이름을&nbsp;SMW0&nbsp;Object&nbsp;Name으로&nbsp;사용한다.<br />
+*&&nbsp;2.&nbsp;WWW_GET_SCRIPT_AND_HTML&nbsp;함수로&nbsp;HTML&nbsp;내용을&nbsp;읽는다.<br />
+*&&nbsp;3.&nbsp;읽어온&nbsp;여러&nbsp;줄의&nbsp;HTML을&nbsp;하나의&nbsp;STRING으로&nbsp;합친다.<br />
+*&&nbsp;4.&nbsp;실패하면&nbsp;호출한&nbsp;쪽에서&nbsp;본문&nbsp;생성&nbsp;실패로&nbsp;처리한다.<br />
+*&<br />
+*&&nbsp;사용&nbsp;예<br />
+*&&nbsp;-&nbsp;PV_NAME&nbsp;=&nbsp;'ZPD1_REMINDER_KRW'<br />
+*&&nbsp;-&nbsp;PV_NAME&nbsp;=&nbsp;'ZPD1_REMINDER_USD'<br />
+*&<br />
+*&&nbsp;결과<br />
+*&&nbsp;-&nbsp;PV_HTML에&nbsp;HTML&nbsp;템플릿&nbsp;전체&nbsp;문자열이&nbsp;들어간다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM LOAD_HTML_TEMPLATE<br />
+&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;PV_NAME&nbsp;TYPE&nbsp;STRING<br />
+&nbsp;&nbsp;CHANGING&nbsp;PV_HTML&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LT_HTML&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STANDARD&nbsp;TABLE&nbsp;OF&nbsp;W3HTML&nbsp;WITH&nbsp;HEADER&nbsp;LINE,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_OBJ_NAME&nbsp;TYPE&nbsp;WWWDATAID-OBJID.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;PV_HTML.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;STRING&nbsp;타입의&nbsp;템플릿&nbsp;이름을&nbsp;SMW0&nbsp;Object&nbsp;ID&nbsp;타입에&nbsp;맞게&nbsp;옮긴다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LV_OBJ_NAME&nbsp;=&nbsp;PV_NAME.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;SMW0에서&nbsp;HTML&nbsp;템플릿을&nbsp;읽는다.<br />
+*<br />
+*&nbsp;성공&nbsp;시<br />
+*&nbsp;-&nbsp;LT_HTML에&nbsp;HTML&nbsp;소스가&nbsp;여러&nbsp;줄로&nbsp;들어온다.<br />
+*<br />
+*&nbsp;실패&nbsp;시<br />
+*&nbsp;-&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0&nbsp;또는&nbsp;LT_HTML이&nbsp;INITIAL<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;FUNCTION&nbsp;'WWW_GET_SCRIPT_AND_HTML'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OBJ_NAME&nbsp;=&nbsp;LV_OBJ_NAME<br />
+&nbsp;&nbsp;&nbsp;&nbsp;TABLES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HTML&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LT_HTML<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0<br />
+&nbsp;&nbsp;OR&nbsp;LT_HTML[]&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;355&nbsp;:&nbsp;SMW0&nbsp;템플릿&nbsp;없음&nbsp;또는&nbsp;로드&nbsp;실패:&nbsp;&1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;W355&nbsp;WITH&nbsp;PV_NAME.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;여러&nbsp;줄로&nbsp;읽힌&nbsp;HTML&nbsp;템플릿을&nbsp;하나의&nbsp;STRING으로&nbsp;합친다.<br />
+*<br />
+*&nbsp;이후&nbsp;BUILD_DUNNING_HTML에서&nbsp;REPLACE&nbsp;ALL&nbsp;OCCURRENCES&nbsp;OF로<br />
+*&nbsp;Placeholder를&nbsp;치환하기&nbsp;위해&nbsp;STRING&nbsp;형태가&nbsp;필요하다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CONCATENATE&nbsp;LINES&nbsp;OF&nbsp;LT_HTML&nbsp;INTO&nbsp;PV_HTML.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_EVENT_0101<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;ALV에&nbsp;이벤트&nbsp;핸들러를&nbsp;등록한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;Toolbar&nbsp;이벤트로&nbsp;독촉장&nbsp;발송&nbsp;버튼을&nbsp;추가한다.<br />
+*&&nbsp;-&nbsp;User&nbsp;Command&nbsp;이벤트로&nbsp;독촉장&nbsp;발송&nbsp;버튼&nbsp;클릭을&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;Hotspot&nbsp;Click&nbsp;이벤트로&nbsp;전표번호/반제전표번호&nbsp;클릭&nbsp;시&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_EVENT_0101.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;ON_TOOLBAR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;GO_ALV_0101.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;ON_USER_COMMAND<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;GO_ALV_0101.<br />
+<br />
+&nbsp;&nbsp;SET&nbsp;HANDLER&nbsp;LCL_EVENT_HANDLER=&gt;ON_HOTSPOT_CLICK<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;GO_ALV_0101.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CALL_SCREEN_0110<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록에서&nbsp;선택한&nbsp;전표의&nbsp;상세&nbsp;조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;Hotspot으로&nbsp;선택된&nbsp;전표&nbsp;Key를&nbsp;검증한다.<br />
+*&&nbsp;2.&nbsp;전표&nbsp;Header를&nbsp;조회한다.<br />
+*&&nbsp;3.&nbsp;전표&nbsp;Item을&nbsp;조회한다.<br />
+*&&nbsp;4.&nbsp;대변&nbsp;Item&nbsp;금액을&nbsp;팝업&nbsp;표시용으로&nbsp;음수&nbsp;변환한다.<br />
+*&&nbsp;5.&nbsp;팝업&nbsp;Title에&nbsp;표시할&nbsp;전표&nbsp;정보를&nbsp;구성한다.<br />
+*&&nbsp;6.&nbsp;0110&nbsp;전표조회&nbsp;팝업을&nbsp;호출한다.<br />
+*&<br />
+*&&nbsp;호출&nbsp;기준<br />
+*&&nbsp;-&nbsp;BELNR&nbsp;클릭&nbsp;:&nbsp;원전표&nbsp;상세&nbsp;조회<br />
+*&&nbsp;-&nbsp;AUGBL&nbsp;클릭&nbsp;:&nbsp;반제전표&nbsp;상세&nbsp;조회<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CALL_SCREEN_0110<br />
+&nbsp;&nbsp;USING&nbsp;PV_BUKRS&nbsp;TYPE&nbsp;ZTD1FI0004-BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_BELNR&nbsp;TYPE&nbsp;ZTD1FI0004-BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PV_GJAHR&nbsp;TYPE&nbsp;ZTD1FI0004-GJAHR.<br />
+<br />
+&nbsp;&nbsp;FIELD-SYMBOLS:&nbsp;&lt;LS_DOC_0110&gt;&nbsp;TYPE&nbsp;ZTD1FI0004.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전표&nbsp;상세&nbsp;조회에&nbsp;필요한&nbsp;Key가&nbsp;모두&nbsp;있는지&nbsp;확인한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;PV_BUKRS&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;OR&nbsp;PV_BELNR&nbsp;IS&nbsp;INITIAL<br />
+&nbsp;&nbsp;OR&nbsp;PV_GJAHR&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;351&nbsp;:&nbsp;전표&nbsp;조회에&nbsp;필요한&nbsp;회사코드/전표번호/회계연도가&nbsp;부족합니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S351&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;팝업&nbsp;화면의&nbsp;Header&nbsp;표시용&nbsp;TABLES&nbsp;구조를&nbsp;초기화하고&nbsp;전표&nbsp;Header를&nbsp;조회한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;ZTD1FI0003.<br />
+<br />
+&nbsp;&nbsp;SELECT&nbsp;SINGLE&nbsp;*<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0003<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;ZTD1FI0003<br />
+&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;PV_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;PV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;PV_GJAHR.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;NE&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;312&nbsp;:&nbsp;전표&nbsp;헤더를&nbsp;찾을&nbsp;수&nbsp;없습니다.&nbsp;전표번호:&nbsp;&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S312&nbsp;WITH&nbsp;PV_BELNR&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;선택&nbsp;전표의&nbsp;Item&nbsp;데이터를&nbsp;조회한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;GT_DOC_0110.<br />
+<br />
+&nbsp;&nbsp;SELECT&nbsp;*<br />
+&nbsp;&nbsp;&nbsp;&nbsp;FROM&nbsp;ZTD1FI0004<br />
+&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;TABLE&nbsp;GT_DOC_0110<br />
+&nbsp;&nbsp;&nbsp;WHERE&nbsp;BUKRS&nbsp;EQ&nbsp;PV_BUKRS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;BELNR&nbsp;EQ&nbsp;PV_BELNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AND&nbsp;GJAHR&nbsp;EQ&nbsp;PV_GJAHR.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GT_DOC_0110&nbsp;IS&nbsp;INITIAL.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;313&nbsp;:&nbsp;전표&nbsp;아이템이&nbsp;없습니다.&nbsp;전표번호:&nbsp;&<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;S313&nbsp;WITH&nbsp;PV_BELNR&nbsp;DISPLAY&nbsp;LIKE&nbsp;'E'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0110&nbsp;팝업&nbsp;표시용&nbsp;금액&nbsp;보정<br />
+*&nbsp;-&nbsp;DB&nbsp;데이터는&nbsp;변경하지&nbsp;않는다.<br />
+*&nbsp;-&nbsp;차변(S)은&nbsp;양수,&nbsp;대변(H)은&nbsp;음수로&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DOC_0110&nbsp;ASSIGNING&nbsp;&lt;LS_DOC_0110&gt;.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&lt;LS_DOC_0110&gt;-SHKZG&nbsp;EQ&nbsp;'S'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_DOC_0110&gt;-DMBTR&nbsp;=&nbsp;ABS(&nbsp;&lt;LS_DOC_0110&gt;-DMBTR&nbsp;).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_DOC_0110&gt;-WRBTR&nbsp;=&nbsp;ABS(&nbsp;&lt;LS_DOC_0110&gt;-WRBTR&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;&lt;LS_DOC_0110&gt;-SHKZG&nbsp;EQ&nbsp;'H'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_DOC_0110&gt;-DMBTR&nbsp;=&nbsp;ABS(&nbsp;&lt;LS_DOC_0110&gt;-DMBTR&nbsp;)&nbsp;*&nbsp;-1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_DOC_0110&gt;-WRBTR&nbsp;=&nbsp;ABS(&nbsp;&lt;LS_DOC_0110&gt;-WRBTR&nbsp;)&nbsp;*&nbsp;-1.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;팝업&nbsp;Titlebar에&nbsp;표시할&nbsp;전표&nbsp;Key&nbsp;문구를&nbsp;구성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-055&nbsp;:&nbsp;전표조회:<br />
+&nbsp;&nbsp;GV_DOC_TITLE&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;|{&nbsp;TEXT-055&nbsp;}&nbsp;{&nbsp;PV_BUKRS&nbsp;}&nbsp;/&nbsp;{&nbsp;PV_BELNR&nbsp;}&nbsp;/&nbsp;{&nbsp;PV_GJAHR&nbsp;}|.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전표조회&nbsp;팝업&nbsp;호출<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;SCREEN&nbsp;0110&nbsp;STARTING&nbsp;AT&nbsp;10&nbsp;3.<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

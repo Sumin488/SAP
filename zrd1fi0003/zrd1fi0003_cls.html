@@ -1,0 +1,288 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0003_CLS</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0003_CLS</h2>
+<h3> Description: Local Class</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;ZRD1FI0003_CLS<br />
+*&&nbsp;Description&nbsp;&nbsp;:&nbsp;ALV&nbsp;Event&nbsp;Handler&nbsp;Class<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Purpose<br />
+*&&nbsp;-&nbsp;Header&nbsp;ALV의&nbsp;더블클릭&nbsp;/&nbsp;전표번호&nbsp;Hotspot&nbsp;클릭&nbsp;이벤트를&nbsp;처리한다.<br />
+*&&nbsp;-&nbsp;TOP-OF-PAGE&nbsp;이벤트를&nbsp;통해&nbsp;Header&nbsp;화면과&nbsp;Item&nbsp;화면의&nbsp;요약&nbsp;정보를&nbsp;출력한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+   </div>
+   <div class="code">
+CLASS lcl_event_handler DEFINITION.<br />
+&nbsp;&nbsp;PUBLIC&nbsp;SECTION.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS&nbsp;on_double_click<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;double_click&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;e_row<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_column.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS&nbsp;on_hotspot_click<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;hotspot_click&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;e_row_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;e_column_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;es_row_no.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS&nbsp;on_top_of_page_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;top_of_page&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;e_dyndoc_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;table_index.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLASS-METHODS&nbsp;on_top_of_page_0200<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR&nbsp;EVENT&nbsp;top_of_page&nbsp;OF&nbsp;cl_gui_alv_grid<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMPORTING&nbsp;e_dyndoc_id<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;table_index.<br />
+<br />
+ENDCLASS.<br />
+<br />
+CLASS lcl_event_handler IMPLEMENTATION.<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;on_double_click.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Header&nbsp;ALV&nbsp;행&nbsp;더블클릭&nbsp;시&nbsp;전표&nbsp;상세&nbsp;화면으로&nbsp;이동<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;DATA&nbsp;lv_index&nbsp;TYPE&nbsp;lvc_index.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_index&nbsp;=&nbsp;e_row-index.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_index&nbsp;LE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;open_document_detail&nbsp;USING&nbsp;lv_index.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;on_hotspot_click.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Header&nbsp;ALV의&nbsp;전표번호&nbsp;Hotspot&nbsp;클릭&nbsp;시&nbsp;전표&nbsp;상세&nbsp;화면으로&nbsp;이동<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;DATA&nbsp;lv_index&nbsp;TYPE&nbsp;lvc_index.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;e_column_id-fieldname&nbsp;NE&nbsp;'BELNR'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_index&nbsp;=&nbsp;e_row_id-index.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;lv_index&nbsp;LE&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;open_document_detail&nbsp;USING&nbsp;lv_index.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;on_top_of_page_0100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Header&nbsp;ALV&nbsp;상단&nbsp;요약&nbsp;영역&nbsp;출력<br />
+*&nbsp;-&nbsp;조회조건과&nbsp;조회&nbsp;건수를&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;DATA:&nbsp;lv_line&nbsp;TYPE&nbsp;sdydo_text_element.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'전표&nbsp;조회'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sap_style&nbsp;=&nbsp;'HEADING'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|회사코드&nbsp;:&nbsp;{&nbsp;pa_bukrs&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|회계연도&nbsp;:&nbsp;{&nbsp;pa_gjahr&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전기일&nbsp;:&nbsp;{&nbsp;gv_date_f&nbsp;}&nbsp;~&nbsp;{&nbsp;gv_date_t&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|조회건수&nbsp;:&nbsp;{&nbsp;gv_cnt_all&nbsp;}건&nbsp;/&nbsp;일반&nbsp;:&nbsp;{&nbsp;gv_cnt_nor&nbsp;}건&nbsp;/&nbsp;역분개&nbsp;:&nbsp;{&nbsp;gv_cnt_rev&nbsp;}건|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;display_document<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;go_top_0100<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reuse_control&nbsp;=&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+&nbsp;&nbsp;METHOD&nbsp;on_top_of_page_0200.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Item&nbsp;ALV&nbsp;상단&nbsp;요약&nbsp;영역&nbsp;출력<br />
+*&nbsp;-&nbsp;선택&nbsp;전표의&nbsp;Header&nbsp;정보와&nbsp;차변/대변&nbsp;합계를&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;DATA:&nbsp;lv_debit&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;30,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_credit&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;30,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_diff&nbsp;&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;30,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_budat&nbsp;&nbsp;TYPE&nbsp;c&nbsp;LENGTH&nbsp;10,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;&nbsp;&nbsp;TYPE&nbsp;sdydo_text_element.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;gv_sum_waers&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gv_sum_waers&nbsp;=&nbsp;gs_header-waers.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;gv_debit_sum&nbsp;&nbsp;TO&nbsp;lv_debit&nbsp;&nbsp;CURRENCY&nbsp;gv_sum_waers.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;gv_credit_sum&nbsp;TO&nbsp;lv_credit&nbsp;CURRENCY&nbsp;gv_sum_waers.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;WRITE&nbsp;gv_diff_sum&nbsp;&nbsp;&nbsp;TO&nbsp;lv_diff&nbsp;&nbsp;&nbsp;CURRENCY&nbsp;gv_sum_waers.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;gs_header-budat&nbsp;IS&nbsp;NOT&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;lv_budat&nbsp;=&nbsp;|{&nbsp;gs_header-budat(4)&nbsp;}.{&nbsp;gs_header-budat+4(2)&nbsp;}.{&nbsp;gs_header-budat+6(2)&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전표&nbsp;표시&nbsp;:&nbsp;{&nbsp;gs_header-belnr&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;lv_line<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sap_style&nbsp;=&nbsp;'HEADING'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|회사코드&nbsp;:&nbsp;{&nbsp;gs_header-bukrs&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|회계연도&nbsp;:&nbsp;{&nbsp;gs_header-gjahr&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전표유형&nbsp;:&nbsp;{&nbsp;gs_header-blart&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전표상태&nbsp;:&nbsp;{&nbsp;gs_header-status_text&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전기일&nbsp;:&nbsp;{&nbsp;lv_budat&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|전표통화&nbsp;:&nbsp;{&nbsp;gs_header-waers&nbsp;}&nbsp;/&nbsp;환율&nbsp;:&nbsp;{&nbsp;gs_header-kursf&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|차변합계&nbsp;:&nbsp;{&nbsp;lv_debit&nbsp;}&nbsp;{&nbsp;gv_sum_waers&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|대변합계&nbsp;:&nbsp;{&nbsp;lv_credit&nbsp;}&nbsp;{&nbsp;gv_sum_waers&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|차이&nbsp;:&nbsp;{&nbsp;lv_diff&nbsp;}&nbsp;{&nbsp;gv_sum_waers&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;new_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;lv_line&nbsp;=&nbsp;|역분개전표&nbsp;:&nbsp;{&nbsp;gs_header-stblg&nbsp;}&nbsp;/&nbsp;역분개연도&nbsp;:&nbsp;{&nbsp;gs_header-stjah&nbsp;}|.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;add_text&nbsp;EXPORTING&nbsp;text&nbsp;=&nbsp;lv_line.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;e_dyndoc_id-&gt;display_document<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;parent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;go_top_0200<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reuse_control&nbsp;=&nbsp;abap_true.<br />
+<br />
+&nbsp;&nbsp;ENDMETHOD.<br />
+<br />
+ENDCLASS.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>

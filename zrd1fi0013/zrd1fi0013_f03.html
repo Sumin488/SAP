@@ -1,0 +1,1844 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=utf-8" />
+<title>ZRD1FI0013_F03</title>
+<style type="text/css">
+.code{ font-family:"Courier New", Courier, monospace; color:#000; font-size:14px; background-color:#F2F4F7 }
+  .codeComment {font-family:"Courier New", Courier, monospace; color:#0000F0; font-size:14px; background-color:#F2F4F7 }
+  .normalBold{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; font-weight:800 }
+  .normalBoldLarge{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+</style>
+<style type="text/css">
+  .normal{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px }
+  .footer{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:12px; text-align: center }
+  h2{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:16px; font-weight:800 }
+  h3{ font-family:Arial, Helvetica, sans-serif; color:#000; font-size:14px; font-weight:800 }
+  .outerTable{
+   background-color:#E0E7ED;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-right-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+  .innerTable{
+   background-color:#F2F4F7;
+   width:100%;
+   border-top-width: thin;
+   border-right-width: thin;
+   border-bottom-width: thin;
+   border-left-width: thin;
+   border-top-style: solid;
+   border-right-style: solid;
+   border-bottom-style: solid;
+   border-left-style: solid;
+  }
+</style>
+</head>
+<body>
+<table class="outerTable">
+  <tr class="normalBoldLarge">
+     <td><h2>Code listing for: ZRD1FI0013_F03</h2>
+<h3> Description: Subroutines 0102</h3></td>
+   </tr>
+  <tr>
+     <td>
+     <table class="innerTable">
+       <tr>
+          <td>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Include&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZRD1FI0013_F03<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;[0102&nbsp;채권기간&nbsp;분석&nbsp;ALV&nbsp;/&nbsp;Chart&nbsp;FORM]<br />
+*&<br />
+*&&nbsp;이&nbsp;Include는&nbsp;0102&nbsp;채권기간&nbsp;분석&nbsp;화면에서&nbsp;사용하는<br />
+*&&nbsp;구간별&nbsp;요약&nbsp;ALV,&nbsp;고객별&nbsp;크로스탭&nbsp;ALV,&nbsp;채권기간&nbsp;차트&nbsp;처리&nbsp;로직을&nbsp;담당한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;0101&nbsp;전체&nbsp;미수금/채권&nbsp;목록&nbsp;데이터를&nbsp;기준으로&nbsp;채권&nbsp;상태&nbsp;구간을&nbsp;집계한다.<br />
+*&&nbsp;2.&nbsp;만기초과,&nbsp;만기임박,&nbsp;만기전,&nbsp;반제완료&nbsp;구간별&nbsp;건수와&nbsp;금액을&nbsp;계산한다.<br />
+*&&nbsp;3.&nbsp;고객별로&nbsp;각&nbsp;채권&nbsp;상태&nbsp;구간의&nbsp;금액을&nbsp;가로&nbsp;컬럼으로&nbsp;집계한다.<br />
+*&&nbsp;4.&nbsp;구간별&nbsp;요약&nbsp;ALV와&nbsp;고객별&nbsp;분석&nbsp;ALV를&nbsp;표시한다.<br />
+*&&nbsp;5.&nbsp;구간별&nbsp;금액을&nbsp;Chart&nbsp;Engine용&nbsp;XML로&nbsp;만들어&nbsp;차트로&nbsp;표시한다.<br />
+*&&nbsp;6.&nbsp;비교환율&nbsp;적용&nbsp;시&nbsp;기존&nbsp;원화금액과&nbsp;비교환율&nbsp;원화금액을&nbsp;함께&nbsp;비교한다.<br />
+*&---------------------------------------------------------------------*<br />
+<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_OBJECT_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;분석&nbsp;화면의&nbsp;Container,&nbsp;ALV,&nbsp;Chart&nbsp;객체를&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;왼쪽에는&nbsp;채권기간&nbsp;차트를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;오른쪽&nbsp;위에는&nbsp;구간별&nbsp;요약&nbsp;ALV를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;오른쪽&nbsp;아래에는&nbsp;고객별&nbsp;채권기간&nbsp;분석&nbsp;ALV를&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;화면&nbsp;객체는&nbsp;최초&nbsp;1회만&nbsp;생성하고&nbsp;이후에는&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_OBJECT_0102.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LO_CONT_RIGHT_0102&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;CL_GUI_CONTAINER.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0102&nbsp;화면의&nbsp;부모&nbsp;Custom&nbsp;Container&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CONT_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTAINER_NAME&nbsp;=&nbsp;'CC_AGING'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;090&nbsp;:&nbsp;Custom&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E090.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;화면을&nbsp;좌/우로&nbsp;분할한다.<br />
+*&nbsp;-&nbsp;좌측&nbsp;:&nbsp;차트<br />
+*&nbsp;-&nbsp;우측&nbsp;:&nbsp;ALV&nbsp;영역<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_SPLIT_MAIN_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;&nbsp;=&nbsp;GO_CONT_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROWS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMNS&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;096&nbsp;:&nbsp;Splitter&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E096.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;좌측&nbsp;차트&nbsp;영역과&nbsp;우측&nbsp;ALV&nbsp;영역의&nbsp;너비를&nbsp;조정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLIT_MAIN_0102-&gt;SET_COLUMN_WIDTH<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDTH&nbsp;&nbsp;=&nbsp;35<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;101&nbsp;:&nbsp;Splitter&nbsp;생성에&nbsp;실패했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E101.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLIT_MAIN_0102-&gt;SET_COLUMN_WIDTH<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDTH&nbsp;&nbsp;=&nbsp;65<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;101&nbsp;:&nbsp;Splitter&nbsp;생성에&nbsp;실패했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E101.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;좌측&nbsp;영역은&nbsp;차트&nbsp;표시용&nbsp;Container로&nbsp;사용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_CONT_CHART_0102&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_MAIN_0102-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_CHART_0102&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;097&nbsp;:&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E097.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;우측&nbsp;영역을&nbsp;다시&nbsp;상/하로&nbsp;나누기&nbsp;위해&nbsp;우측&nbsp;Container를&nbsp;가져온다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_CONT_RIGHT_0102&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_MAIN_0102-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LO_CONT_RIGHT_0102&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;097&nbsp;:&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E097.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;우측&nbsp;영역을&nbsp;다시&nbsp;상/하로&nbsp;나눈다.<br />
+*&nbsp;-&nbsp;위쪽&nbsp;:&nbsp;구간별&nbsp;요약&nbsp;ALV<br />
+*&nbsp;-&nbsp;아래&nbsp;:&nbsp;고객별&nbsp;채권기간&nbsp;ALV<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_SPLIT_RIGHT_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;&nbsp;=&nbsp;LO_CONT_RIGHT_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROWS&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMNS&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;096&nbsp;:&nbsp;Splitter&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E096.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLIT_RIGHT_0102-&gt;SET_ROW_HEIGHT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HEIGHT&nbsp;=&nbsp;36<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;101&nbsp;:&nbsp;Splitter&nbsp;생성에&nbsp;실패했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E101.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;CALL&nbsp;METHOD&nbsp;GO_SPLIT_RIGHT_0102-&gt;SET_ROW_HEIGHT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HEIGHT&nbsp;=&nbsp;64<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;101&nbsp;:&nbsp;Splitter&nbsp;생성에&nbsp;실패했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E101.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;우측&nbsp;상단&nbsp;/&nbsp;하단&nbsp;Container를&nbsp;가져온다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_CONT_SUM_0102&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_RIGHT_0102-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_SUM_0102&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;097&nbsp;:&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E097.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;GO_CONT_CUST_0102&nbsp;=<br />
+&nbsp;&nbsp;&nbsp;&nbsp;GO_SPLIT_RIGHT_0102-&gt;GET_CONTAINER(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ROW&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;2<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;COLUMN&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GO_CONT_CUST_0102&nbsp;IS&nbsp;INITIAL.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;097&nbsp;:&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E097.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;채권기간&nbsp;차트&nbsp;객체&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_CHART_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;GO_CONT_CHART_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;097&nbsp;:&nbsp;Container&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E097.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;Chart&nbsp;Engine에&nbsp;전달할&nbsp;XML&nbsp;생성을&nbsp;위한&nbsp;iXML&nbsp;객체를&nbsp;준비한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_IXML_0102&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;CL_IXML=&gt;CREATE(&nbsp;).<br />
+&nbsp;&nbsp;GO_IXML_SF_0102&nbsp;=&nbsp;GO_IXML_0102-&gt;CREATE_STREAM_FACTORY(&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;구간별&nbsp;요약&nbsp;ALV&nbsp;객체&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;098&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E098.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;분석&nbsp;ALV&nbsp;객체&nbsp;생성<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CREATE&nbsp;OBJECT&nbsp;GO_ALV_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_PARENT&nbsp;=&nbsp;GO_CONT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;=&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;098&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;객체&nbsp;생성&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E098.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_FIELDCATALOG_SUM_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;구간별&nbsp;요약&nbsp;ALV의&nbsp;Field&nbsp;Catalog를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;채권&nbsp;상태&nbsp;구간별&nbsp;건수,&nbsp;기존&nbsp;원화금액,&nbsp;비교환율&nbsp;원화금액,<br />
+*&&nbsp;&nbsp;&nbsp;환율&nbsp;차이,&nbsp;비율을&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;금액&nbsp;필드는&nbsp;로컬통화&nbsp;ZWAERS를&nbsp;참조한다.<br />
+*&&nbsp;-&nbsp;구간별&nbsp;금액과&nbsp;건수는&nbsp;합계를&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_FIELDCATALOG_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_FCAT_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FC&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FCAT_SUM.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FC&nbsp;TO&nbsp;GT_FCAT_SUM_0102.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;구간별&nbsp;요약&nbsp;ALV&nbsp;표시&nbsp;컬럼<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-001&nbsp;:&nbsp;상태<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'LIGHT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-001&nbsp;''&nbsp;&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-C01&nbsp;:&nbsp;상태구분<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'TERM_CAT'&nbsp;&nbsp;&nbsp;TEXT-C01&nbsp;'X'&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-045&nbsp;:&nbsp;건수<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'CNT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-045&nbsp;''&nbsp;&nbsp;3.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-047&nbsp;:&nbsp;합계(기존환율)<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'DMBTR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-047&nbsp;''&nbsp;&nbsp;4.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-048&nbsp;:&nbsp;합계(비교환율)<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'DMBTR_NEW'&nbsp;&nbsp;TEXT-048&nbsp;''&nbsp;&nbsp;5.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-015&nbsp;:&nbsp;환산손익<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'DMBTR_DIFF'&nbsp;TEXT-015&nbsp;''&nbsp;&nbsp;6.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-046&nbsp;:&nbsp;비율(%)<br />
+&nbsp;&nbsp;ADD_FCAT_SUM&nbsp;'RATIO'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-046&nbsp;''&nbsp;&nbsp;7.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;컬럼별&nbsp;ALV&nbsp;속성&nbsp;지정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_SUM_0102&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;FC&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;FC&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'LIGHT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-ICON&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_NEW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR_DIFF'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'CNT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-DO_SUM&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'SEQ'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-NO_OUT&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_FIELDCATALOG_CUST_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;고객별&nbsp;채권기간&nbsp;ALV의&nbsp;Field&nbsp;Catalog를&nbsp;구성한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;고객별로&nbsp;만기전,&nbsp;만기임박,&nbsp;만기초과,&nbsp;반제완료&nbsp;금액을&nbsp;비교한다.<br />
+*&&nbsp;-&nbsp;고객별&nbsp;전체&nbsp;합계와&nbsp;비교환율&nbsp;기준&nbsp;합계도&nbsp;함께&nbsp;표시한다.<br />
+*&&nbsp;-&nbsp;금액&nbsp;필드는&nbsp;로컬통화&nbsp;ZWAERS를&nbsp;참조한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_FIELDCATALOG_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_FCAT_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LS_FC&nbsp;TYPE&nbsp;LVC_S_FCAT.<br />
+<br />
+&nbsp;&nbsp;DEFINE&nbsp;ADD_FCAT_CUST.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;LS_FC.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-FIELDNAME&nbsp;=&nbsp;&1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COLTEXT&nbsp;&nbsp;&nbsp;=&nbsp;&2.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-KEY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&3.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LS_FC-COL_POS&nbsp;&nbsp;&nbsp;=&nbsp;&4.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_FC&nbsp;TO&nbsp;GT_FCAT_CUST_0102.<br />
+&nbsp;&nbsp;END-OF-DEFINITION.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;채권기간&nbsp;ALV&nbsp;표시&nbsp;컬럼<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;"&nbsp;TEXT-001&nbsp;:&nbsp;상태<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'LIGHT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-001&nbsp;''&nbsp;&nbsp;1.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-002&nbsp;:&nbsp;고객코드<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'KUNNR'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-002&nbsp;'X'&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-003&nbsp;:&nbsp;고객명<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'KUNNR_NM'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-003&nbsp;'X'&nbsp;3.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-033&nbsp;:&nbsp;만기전<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_NORM'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-033&nbsp;''&nbsp;&nbsp;4.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-032&nbsp;:&nbsp;만기임박<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_SOON'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-032&nbsp;''&nbsp;&nbsp;5.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_OVER'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-031&nbsp;''&nbsp;&nbsp;6.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_CLRD'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-034&nbsp;''&nbsp;&nbsp;7.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-047&nbsp;:&nbsp;합계(기존환율)<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_TOT'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT-047&nbsp;''&nbsp;&nbsp;8.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-048&nbsp;:&nbsp;합계(비교환율)<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_TOT_NEW'&nbsp;&nbsp;TEXT-048&nbsp;''&nbsp;&nbsp;9.<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-015&nbsp;:&nbsp;환산손익<br />
+&nbsp;&nbsp;ADD_FCAT_CUST&nbsp;'DMBTR_TOT_DIFF'&nbsp;TEXT-015&nbsp;''&nbsp;10.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;컬럼별&nbsp;ALV&nbsp;속성&nbsp;지정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_FCAT_CUST_0102&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;FC&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;&lt;FC&gt;-FIELDNAME.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'LIGHT'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-ICON&nbsp;=&nbsp;ABAP_TRUE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR_NORM'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_SOON'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_OVER'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_CLRD'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_TOT'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OR&nbsp;'DMBTR_TOT_NEW'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-EMPHASIZE&nbsp;&nbsp;=&nbsp;'C300'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;'DMBTR_TOT_DIFF'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-DO_SUM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_TRUE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FC&gt;-CFIELDNAME&nbsp;=&nbsp;'ZWAERS'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_SUM_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;구간별&nbsp;요약&nbsp;데이터를&nbsp;ALV에&nbsp;최초&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_SUM_0102-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_VARIANT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_VARIANT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GV_SAVE_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;).<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;099&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;출력&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E099.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_CUST_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;고객별&nbsp;채권기간&nbsp;데이터를&nbsp;ALV에&nbsp;최초&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;GO_ALV_CUST_0102-&gt;SET_TABLE_FOR_FIRST_DISPLAY(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXPORTING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_VARIANT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_VARIANT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;I_SAVE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GV_SAVE_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_LAYOUT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_OUTTAB&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IT_FIELDCATALOG&nbsp;=&nbsp;GT_FCAT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;EXCEPTIONS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OTHERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;&lt;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;099&nbsp;:&nbsp;ALV&nbsp;Grid&nbsp;출력&nbsp;중&nbsp;오류가&nbsp;발생했습니다.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;E099.<br />
+&nbsp;&nbsp;ENDIF.<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;REFRESH_ALV_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;분석&nbsp;ALV와&nbsp;Chart를&nbsp;갱신한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;비교환율&nbsp;적용&nbsp;시&nbsp;구간별&nbsp;금액과&nbsp;차트&nbsp;데이터가&nbsp;변경된다.<br />
+*&&nbsp;-&nbsp;Chart는&nbsp;XML&nbsp;데이터를&nbsp;다시&nbsp;생성한&nbsp;뒤&nbsp;Render&nbsp;해야&nbsp;변경값이&nbsp;반영된다.<br />
+*&&nbsp;-&nbsp;ALV는&nbsp;기존&nbsp;객체를&nbsp;유지하고&nbsp;현재&nbsp;Internal&nbsp;Table&nbsp;기준으로&nbsp;Refresh한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM REFRESH_ALV_0102.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;구간별&nbsp;집계&nbsp;결과를&nbsp;기준으로&nbsp;차트&nbsp;XML을&nbsp;다시&nbsp;생성하고&nbsp;렌더링한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;PERFORM&nbsp;INIT_CHART_TERM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;현재&nbsp;Layout을&nbsp;Frontend에&nbsp;다시&nbsp;적용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_ALV_SUM_0102-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_SUM_0102<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;GO_ALV_CUST_0102-&gt;SET_FRONTEND_LAYOUT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IS_LAYOUT&nbsp;=&nbsp;GS_LAYOUT_CUST_0102<br />
+&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;구간별&nbsp;요약&nbsp;ALV와&nbsp;고객별&nbsp;분석&nbsp;ALV를&nbsp;갱신한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;GO_ALV_SUM_0102-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+&nbsp;&nbsp;GO_ALV_CUST_0102-&gt;REFRESH_TABLE_DISPLAY(&nbsp;).<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_SUM_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;데이터를&nbsp;기준으로&nbsp;채권기간&nbsp;구간별&nbsp;요약&nbsp;데이터를&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;만기초과,&nbsp;만기임박,&nbsp;만기전,&nbsp;반제완료&nbsp;구간별&nbsp;건수와&nbsp;금액을&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;기존&nbsp;원화금액,&nbsp;비교환율&nbsp;원화금액,&nbsp;환율&nbsp;차이를&nbsp;함께&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;전체&nbsp;금액&nbsp;대비&nbsp;구간별&nbsp;비율을&nbsp;계산한다.<br />
+*&&nbsp;-&nbsp;환율&nbsp;차이금액&nbsp;셀은&nbsp;양수/음수에&nbsp;따라&nbsp;색상을&nbsp;지정한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;DATA&nbsp;LT_SEQ&nbsp;TYPE&nbsp;TABLE&nbsp;OF&nbsp;TY_SUM_0102.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;구간&nbsp;표시&nbsp;순서와&nbsp;상태&nbsp;아이콘을&nbsp;정의한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LT_SEQ&nbsp;=&nbsp;VALUE&nbsp;#(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;&nbsp;&nbsp;(&nbsp;SEQ&nbsp;=&nbsp;1&nbsp;TERM_CAT&nbsp;=&nbsp;TEXT-031&nbsp;LIGHT&nbsp;=&nbsp;ICON_LED_RED&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-032&nbsp;:&nbsp;만기임박<br />
+&nbsp;&nbsp;&nbsp;&nbsp;(&nbsp;SEQ&nbsp;=&nbsp;2&nbsp;TERM_CAT&nbsp;=&nbsp;TEXT-032&nbsp;LIGHT&nbsp;=&nbsp;ICON_LED_YELLOW&nbsp;&nbsp;&nbsp;)<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-033&nbsp;:&nbsp;만기전<br />
+&nbsp;&nbsp;&nbsp;&nbsp;(&nbsp;SEQ&nbsp;=&nbsp;3&nbsp;TERM_CAT&nbsp;=&nbsp;TEXT-033&nbsp;LIGHT&nbsp;=&nbsp;ICON_LED_INACTIVE&nbsp;)<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;&nbsp;&nbsp;(&nbsp;SEQ&nbsp;=&nbsp;4&nbsp;TERM_CAT&nbsp;=&nbsp;TEXT-034&nbsp;LIGHT&nbsp;=&nbsp;ICON_LED_GREEN&nbsp;&nbsp;&nbsp;&nbsp;)<br />
+&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;0101&nbsp;목록&nbsp;데이터를&nbsp;구간별로&nbsp;집계한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;GS_DATA_0101.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_SUM_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;TERM_CAT&nbsp;=&nbsp;GS_DATA_0101-TERMCAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TRANSPORTING&nbsp;NO&nbsp;FIELDS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DATA(LV_IDX)&nbsp;=&nbsp;SY-TABIX.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SUM_0102[&nbsp;LV_IDX&nbsp;]-CNT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;1.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SUM_0102[&nbsp;LV_IDX&nbsp;]-DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SUM_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_NEW&nbsp;&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_SUM_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_DIFF&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_DIFF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;LT_SEQ<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;TERM_CAT&nbsp;=&nbsp;GS_DATA_0101-TERMCAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INTO&nbsp;DATA(LS_SEQ).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;VALUE&nbsp;TY_SUM_0102(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SEQ&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LS_SEQ-SEQ<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TERM_CAT&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-TERMCAT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LIGHT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;LS_SEQ-LIGHT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CNT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;1<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-DMBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_NEW&nbsp;&nbsp;=&nbsp;GS_DATA_0101-DMBTR_NEW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_DIFF&nbsp;=&nbsp;GS_DATA_0101-DMBTR_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-ZWAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;TO&nbsp;GT_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;전체&nbsp;금액&nbsp;대비&nbsp;각&nbsp;구간의&nbsp;비율을&nbsp;계산한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DATA&nbsp;LV_TOT&nbsp;TYPE&nbsp;P&nbsp;LENGTH&nbsp;12&nbsp;DECIMALS&nbsp;2.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_SUM_0102&nbsp;INTO&nbsp;DATA(LS_TOT).<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TOT&nbsp;+=&nbsp;LS_TOT-DMBTR.<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;LV_TOT&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_SUM_0102&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;LS_SUM&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_SUM&gt;-RATIO&nbsp;=&nbsp;(&nbsp;&lt;LS_SUM&gt;-DMBTR&nbsp;/&nbsp;LV_TOT&nbsp;)&nbsp;*&nbsp;100.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;환율&nbsp;차이금액&nbsp;셀&nbsp;색상을&nbsp;지정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;LS_SUM&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;ADD_DIFF_CELL_COLOR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;'DMBTR_DIFF'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_SUM&gt;-DMBTR_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;LS_SUM&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;업무&nbsp;기준&nbsp;순서대로&nbsp;표시되도록&nbsp;정렬한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_SUM_0102&nbsp;BY&nbsp;SEQ.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_CUST_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0101&nbsp;목록&nbsp;데이터를&nbsp;기준으로&nbsp;고객별&nbsp;채권기간&nbsp;크로스탭을&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;고객별로&nbsp;만기전,&nbsp;만기임박,&nbsp;만기초과,&nbsp;반제완료&nbsp;금액을&nbsp;분리&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;고객별&nbsp;전체&nbsp;금액과&nbsp;비교환율&nbsp;기준&nbsp;금액,&nbsp;환율&nbsp;차이를&nbsp;함께&nbsp;집계한다.<br />
+*&&nbsp;-&nbsp;만기초과&nbsp;금액이&nbsp;있으면&nbsp;빨간&nbsp;아이콘,&nbsp;만기임박&nbsp;금액이&nbsp;있으면&nbsp;노란&nbsp;아이콘을&nbsp;표시한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;CLEAR&nbsp;GT_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_DATA_0101&nbsp;INTO&nbsp;GS_DATA_0101.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;READ&nbsp;TABLE&nbsp;GT_CUST_0102<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WITH&nbsp;KEY&nbsp;KUNNR&nbsp;=&nbsp;GS_DATA_0101-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TRANSPORTING&nbsp;NO&nbsp;FIELDS.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;SY-SUBRC&nbsp;=&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DATA(LV_IDX)&nbsp;=&nbsp;SY-TABIX.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_TOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_TOT_NEW&nbsp;&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_NEW.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_TOT_DIFF&nbsp;+=&nbsp;GS_DATA_0101-DMBTR_DIFF.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;GS_DATA_0101-TERMCAT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-033&nbsp;:&nbsp;만기전<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-033.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_NORM&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-032&nbsp;:&nbsp;만기임박<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-032.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_SOON&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-031.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_OVER&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-034.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GT_CUST_0102[&nbsp;LV_IDX&nbsp;]-DMBTR_CLRD&nbsp;+=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;고객이&nbsp;처음&nbsp;등장하면&nbsp;고객별&nbsp;집계&nbsp;행을&nbsp;신규&nbsp;생성한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DATA(LS_CUST)&nbsp;=&nbsp;VALUE&nbsp;TY_CUST_0102(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-KUNNR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR_NM&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-KUNNR_NM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-DMBTR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT_NEW&nbsp;&nbsp;=&nbsp;GS_DATA_0101-DMBTR_NEW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_TOT_DIFF&nbsp;=&nbsp;GS_DATA_0101-DMBTR_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ZWAERS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;GS_DATA_0101-ZWAERS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CASE&nbsp;GS_DATA_0101-TERMCAT.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-033&nbsp;:&nbsp;만기전<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-033.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-DMBTR_NORM&nbsp;=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-032&nbsp;:&nbsp;만기임박<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-032.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-DMBTR_SOON&nbsp;=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-031&nbsp;:&nbsp;만기초과<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-031.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-DMBTR_OVER&nbsp;=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WHEN&nbsp;TEXT-034.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LS_CUST-DMBTR_CLRD&nbsp;=&nbsp;GS_DATA_0101-DMBTR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;APPEND&nbsp;LS_CUST&nbsp;TO&nbsp;GT_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;고객별&nbsp;위험&nbsp;상태&nbsp;아이콘과&nbsp;환율&nbsp;차이&nbsp;셀&nbsp;색상을&nbsp;지정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_CUST_0102&nbsp;ASSIGNING&nbsp;FIELD-SYMBOL(&lt;LS_CUST&gt;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;&lt;LS_CUST&gt;-DMBTR_OVER&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;-LIGHT&nbsp;=&nbsp;ICON_LED_RED.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSEIF&nbsp;&lt;LS_CUST&gt;-DMBTR_SOON&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;-LIGHT&nbsp;=&nbsp;ICON_LED_YELLOW.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;-LIGHT&nbsp;=&nbsp;ICON_LED_INACTIVE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CLEAR&nbsp;&lt;LS_CUST&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PERFORM&nbsp;ADD_DIFF_CELL_COLOR<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;USING&nbsp;&nbsp;&nbsp;&nbsp;'DMBTR_TOT_DIFF'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;LS_CUST&gt;-DMBTR_TOT_DIFF<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;&lt;LS_CUST&gt;-CELL_COLOR.<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;만기초과와&nbsp;만기임박&nbsp;금액이&nbsp;큰&nbsp;고객이&nbsp;위에&nbsp;오도록&nbsp;정렬한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;SORT&nbsp;GT_CUST_0102&nbsp;BY&nbsp;DMBTR_OVER&nbsp;DESCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_SOON&nbsp;DESCENDING<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;KUNNR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ASCENDING.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;SET_ALV_LAYOUT_0102<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;구간별&nbsp;요약&nbsp;ALV와&nbsp;고객별&nbsp;분석&nbsp;ALV의&nbsp;Layout을&nbsp;설정한다.<br />
+*&<br />
+*&&nbsp;업무&nbsp;기준<br />
+*&&nbsp;-&nbsp;컬럼폭&nbsp;자동&nbsp;조정,&nbsp;Zebra,&nbsp;다중&nbsp;선택&nbsp;모드를&nbsp;적용한다.<br />
+*&&nbsp;-&nbsp;환율&nbsp;차이금액&nbsp;셀&nbsp;색상을&nbsp;표시하기&nbsp;위해&nbsp;CTAB_FNAME을&nbsp;지정한다.<br />
+*&&nbsp;-&nbsp;사용자가&nbsp;ALV&nbsp;Layout&nbsp;Variant를&nbsp;저장할&nbsp;수&nbsp;있게&nbsp;한다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM SET_ALV_LAYOUT_0102.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GS_VARIANT_SUM_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_SUM_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_SUM_0102.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_SUM_0102-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_SUM_0102-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_SUM_0102-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;GS_LAYOUT_SUM_0102-CTAB_FNAME&nbsp;=&nbsp;'CELL_COLOR'.<br />
+<br />
+&nbsp;&nbsp;GS_VARIANT_SUM_0102-REPORT&nbsp;=&nbsp;SY-REPID.<br />
+&nbsp;&nbsp;GV_SAVE_SUM_0102&nbsp;=&nbsp;'A'.<br />
+<br />
+&nbsp;&nbsp;CLEAR:&nbsp;GS_VARIANT_CUST_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GV_SAVE_CUST_0102,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GS_LAYOUT_CUST_0102.<br />
+<br />
+&nbsp;&nbsp;GS_LAYOUT_CUST_0102-CWIDTH_OPT&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_CUST_0102-ZEBRA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;ABAP_ON.<br />
+&nbsp;&nbsp;GS_LAYOUT_CUST_0102-SEL_MODE&nbsp;&nbsp;&nbsp;=&nbsp;'D'.<br />
+&nbsp;&nbsp;GS_LAYOUT_CUST_0102-CTAB_FNAME&nbsp;=&nbsp;'CELL_COLOR'.<br />
+<br />
+&nbsp;&nbsp;GS_VARIANT_CUST_0102-REPORT&nbsp;=&nbsp;SY-REPID.<br />
+&nbsp;&nbsp;GV_SAVE_CUST_0102&nbsp;=&nbsp;'A'.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;INIT_CHART_TERM<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;차트를&nbsp;초기&nbsp;표시&nbsp;또는&nbsp;갱신한다.<br />
+*&<br />
+*&&nbsp;이&nbsp;FORM의&nbsp;역할<br />
+*&&nbsp;-&nbsp;실제&nbsp;차트를&nbsp;화면에&nbsp;그리는&nbsp;최종&nbsp;호출&nbsp;FORM이다.<br />
+*&&nbsp;-&nbsp;차트에&nbsp;들어갈&nbsp;"데이터&nbsp;XML"과&nbsp;차트&nbsp;모양을&nbsp;결정하는&nbsp;"설정&nbsp;XML"을&nbsp;만든다.<br />
+*&&nbsp;-&nbsp;두&nbsp;XML을&nbsp;Chart&nbsp;Engine에&nbsp;전달한&nbsp;뒤&nbsp;RENDER를&nbsp;호출한다.<br />
+*&<br />
+*&&nbsp;전체&nbsp;흐름<br />
+*&&nbsp;1.&nbsp;CREATE_TERM_DATA<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;GT_SUM_0102&nbsp;데이터를&nbsp;기준으로&nbsp;차트&nbsp;데이터&nbsp;XML을&nbsp;만든다.<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;예:&nbsp;만기초과,&nbsp;만기임박,&nbsp;만기전,&nbsp;반제완료별&nbsp;금액<br />
+*&<br />
+*&&nbsp;2.&nbsp;RENDER&nbsp;TO&nbsp;XSTRING<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;iXML&nbsp;Document&nbsp;객체를&nbsp;Chart&nbsp;Engine이&nbsp;읽을&nbsp;수&nbsp;있는&nbsp;XSTRING&nbsp;형태로&nbsp;변환한다.<br />
+*&<br />
+*&&nbsp;3.&nbsp;CREATE_TERM_CUSTOM<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;차트&nbsp;제목,&nbsp;크기,&nbsp;폰트,&nbsp;색상&nbsp;등&nbsp;외형&nbsp;설정&nbsp;XML을&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;4.&nbsp;RENDER&nbsp;TO&nbsp;XSTRING<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;설정&nbsp;XML도&nbsp;XSTRING&nbsp;형태로&nbsp;변환한다.<br />
+*&<br />
+*&&nbsp;5.&nbsp;GO_CHART_0102-&gt;SET_DATA<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;차트&nbsp;값&nbsp;데이터를&nbsp;Chart&nbsp;Engine에&nbsp;전달한다.<br />
+*&<br />
+*&&nbsp;6.&nbsp;GO_CHART_0102-&gt;SET_CUSTOMIZING<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;차트&nbsp;외형&nbsp;설정을&nbsp;Chart&nbsp;Engine에&nbsp;전달한다.<br />
+*&<br />
+*&&nbsp;7.&nbsp;GO_CHART_0102-&gt;RENDER<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;화면의&nbsp;Chart&nbsp;영역에&nbsp;실제&nbsp;차트를&nbsp;그린다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM INIT_CHART_TERM.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_DATA_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CUST_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_OSTREAM&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_OSTREAM,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_XDATA&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;XSTRING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_XCUST&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;XSTRING.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;차트&nbsp;데이터&nbsp;XML&nbsp;생성<br />
+*<br />
+*&nbsp;CREATE_TERM_DATA에서&nbsp;만드는&nbsp;XML은&nbsp;차트의&nbsp;"내용"이다.<br />
+*<br />
+*&nbsp;예를&nbsp;들어&nbsp;GT_SUM_0102가&nbsp;아래와&nbsp;같다면<br />
+*&nbsp;-&nbsp;만기초과&nbsp;:&nbsp;10,000,000<br />
+*&nbsp;-&nbsp;만기임박&nbsp;:&nbsp;3,000,000<br />
+*&nbsp;-&nbsp;만기전&nbsp;&nbsp;&nbsp;:&nbsp;5,000,000<br />
+*&nbsp;-&nbsp;반제완료&nbsp;:&nbsp;2,000,000<br />
+*<br />
+*&nbsp;CREATE_TERM_DATA는&nbsp;이&nbsp;데이터를&nbsp;Chart&nbsp;Engine이&nbsp;이해할&nbsp;수&nbsp;있는<br />
+*&nbsp;&lt;SimpleChartData&gt;&nbsp;XML&nbsp;구조로&nbsp;바꾼다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LV_XDATA.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_TERM_DATA<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LO_DATA_DOC.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;데이터&nbsp;XML&nbsp;Document를&nbsp;XSTRING으로&nbsp;변환한다.<br />
+*<br />
+*&nbsp;LO_DATA_DOC<br />
+*&nbsp;-&nbsp;ABAP&nbsp;iXML&nbsp;Document&nbsp;객체<br />
+*<br />
+*&nbsp;LV_XDATA<br />
+*&nbsp;-&nbsp;Chart&nbsp;Engine에&nbsp;전달할&nbsp;실제&nbsp;XML&nbsp;Binary&nbsp;문자열<br />
+*<br />
+*&nbsp;CREATE_OSTREAM_XSTRING<br />
+*&nbsp;-&nbsp;iXML&nbsp;Document를&nbsp;XSTRING으로&nbsp;출력하기&nbsp;위한&nbsp;Output&nbsp;Stream을&nbsp;만든다.<br />
+*<br />
+*&nbsp;RENDER<br />
+*&nbsp;-&nbsp;LO_DATA_DOC&nbsp;안에&nbsp;만들어둔&nbsp;XML&nbsp;Node들을&nbsp;실제&nbsp;XML&nbsp;문자열로&nbsp;출력한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_OSTREAM&nbsp;=&nbsp;GO_IXML_SF_0102-&gt;CREATE_OSTREAM_XSTRING(&nbsp;LV_XDATA&nbsp;).<br />
+&nbsp;&nbsp;LO_DATA_DOC-&gt;RENDER(&nbsp;OSTREAM&nbsp;=&nbsp;LO_OSTREAM&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;차트&nbsp;외형&nbsp;설정&nbsp;XML&nbsp;생성<br />
+*<br />
+*&nbsp;CREATE_TERM_CUSTOM에서&nbsp;만드는&nbsp;XML은&nbsp;차트의&nbsp;"모양"이다.<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;-&nbsp;차트&nbsp;제목<br />
+*&nbsp;-&nbsp;PNG&nbsp;출력&nbsp;방식<br />
+*&nbsp;-&nbsp;차트&nbsp;크기<br />
+*&nbsp;-&nbsp;폰트<br />
+*&nbsp;-&nbsp;Series1&nbsp;/&nbsp;Series2&nbsp;색상<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CLEAR&nbsp;LV_XCUST.<br />
+<br />
+&nbsp;&nbsp;PERFORM&nbsp;CREATE_TERM_CUSTOM<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CHANGING&nbsp;LO_CUST_DOC.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;외형&nbsp;설정&nbsp;XML&nbsp;Document도&nbsp;XSTRING으로&nbsp;변환한다.<br />
+*<br />
+*&nbsp;LV_XCUST<br />
+*&nbsp;-&nbsp;Chart&nbsp;Engine에&nbsp;전달할&nbsp;차트&nbsp;설정&nbsp;XML<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_OSTREAM&nbsp;=&nbsp;GO_IXML_SF_0102-&gt;CREATE_OSTREAM_XSTRING(&nbsp;LV_XCUST&nbsp;).<br />
+&nbsp;&nbsp;LO_CUST_DOC-&gt;RENDER(&nbsp;OSTREAM&nbsp;=&nbsp;LO_OSTREAM&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;Chart&nbsp;Engine에&nbsp;데이터와&nbsp;설정을&nbsp;전달하고&nbsp;화면에&nbsp;렌더링한다.<br />
+*<br />
+*&nbsp;GO_CHART_0102<br />
+*&nbsp;-&nbsp;CREATE_OBJECT_0102에서&nbsp;생성한&nbsp;CL_GUI_CHART_ENGINE&nbsp;객체<br />
+*<br />
+*&nbsp;SET_DATA<br />
+*&nbsp;-&nbsp;차트의&nbsp;실제&nbsp;데이터&nbsp;XML&nbsp;전달<br />
+*<br />
+*&nbsp;SET_CUSTOMIZING<br />
+*&nbsp;-&nbsp;차트의&nbsp;제목/크기/색상&nbsp;등&nbsp;설정&nbsp;XML&nbsp;전달<br />
+*<br />
+*&nbsp;RENDER<br />
+*&nbsp;-&nbsp;현재&nbsp;전달된&nbsp;데이터와&nbsp;설정을&nbsp;기준으로&nbsp;차트를&nbsp;화면에&nbsp;표시<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;TRY.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0102-&gt;SET_DATA(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XDATA&nbsp;=&nbsp;LV_XDATA<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0102-&gt;SET_CUSTOMIZING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XDATA&nbsp;=&nbsp;LV_XCUST<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;GO_CHART_0102-&gt;RENDER(&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;CATCH&nbsp;CX_ROOT&nbsp;INTO&nbsp;DATA(LX_ROOT).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Chart&nbsp;Engine&nbsp;처리&nbsp;중&nbsp;발생한&nbsp;예외&nbsp;메시지를&nbsp;사용자에게&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE&nbsp;LX_ROOT-&gt;GET_TEXT(&nbsp;)&nbsp;TYPE&nbsp;'I'.<br />
+<br />
+&nbsp;&nbsp;ENDTRY.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_TERM_DATA<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;차트의&nbsp;데이터&nbsp;XML을&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;이&nbsp;FORM의&nbsp;역할<br />
+*&&nbsp;-&nbsp;GT_SUM_0102에&nbsp;집계된&nbsp;구간별&nbsp;금액&nbsp;데이터를&nbsp;차트용&nbsp;XML로&nbsp;바꾼다.<br />
+*&&nbsp;-&nbsp;여기서는&nbsp;차트의&nbsp;"값"만&nbsp;만든다.<br />
+*&&nbsp;-&nbsp;차트&nbsp;제목,&nbsp;크기,&nbsp;색상&nbsp;같은&nbsp;모양은&nbsp;CREATE_TERM_CUSTOM에서&nbsp;만든다.<br />
+*&<br />
+*&&nbsp;GT_SUM_0102&nbsp;예시<br />
+*&&nbsp;-------------------------------------------------------------<br />
+*&&nbsp;TERM_CAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DMBTR_NEW<br />
+*&&nbsp;-------------------------------------------------------------<br />
+*&&nbsp;만기초과&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;11000000<br />
+*&&nbsp;만기임박&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3300000<br />
+*&&nbsp;만기전&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5500000<br />
+*&&nbsp;반제완료&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2000000<br />
+*&&nbsp;-------------------------------------------------------------<br />
+*&<br />
+*&&nbsp;생성되는&nbsp;XML&nbsp;개념<br />
+*&<br />
+*&&nbsp;&lt;SimpleChartData&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;Categories&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;C&gt;만기초과&lt;/C&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;C&gt;만기임박&lt;/C&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;C&gt;만기전&lt;/C&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;C&gt;반제완료&lt;/C&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/Categories&gt;<br />
+*&<br />
+*&&nbsp;&nbsp;&nbsp;&lt;Series&nbsp;label="기존환율"&nbsp;customizing="Series1"&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;10000000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;3000000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;5000000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;2000000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/Series&gt;<br />
+*&<br />
+*&&nbsp;&nbsp;&nbsp;&lt;Series&nbsp;label="검색환율(미결)"&nbsp;customizing="Series2"&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;11000000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;3300000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;5500000&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;S&gt;0&lt;/S&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/Series&gt;<br />
+*&&nbsp;&lt;/SimpleChartData&gt;<br />
+*&<br />
+*&&nbsp;주요&nbsp;개념<br />
+*&&nbsp;-&nbsp;Categories&nbsp;:&nbsp;X축&nbsp;항목<br />
+*&&nbsp;-&nbsp;Series&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;차트의&nbsp;막대&nbsp;묶음<br />
+*&&nbsp;-&nbsp;C&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;Category&nbsp;한&nbsp;개<br />
+*&&nbsp;-&nbsp;S&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;Series&nbsp;값&nbsp;한&nbsp;개<br />
+*&&nbsp;-&nbsp;customizing&nbsp;=&nbsp;'Series1'<br />
+*&&nbsp;&nbsp;&nbsp;→&nbsp;CREATE_TERM_CUSTOM에서&nbsp;Series1&nbsp;색상과&nbsp;연결된다.<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_TERM_DATA<br />
+&nbsp;&nbsp;CHANGING&nbsp;P_IXML_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_ROOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CATEGORIES&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SERIES_ORG&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SERIES_NEW&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ENCODING&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ENCODING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_VALUE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;빈&nbsp;XML&nbsp;Document를&nbsp;생성한다.<br />
+*<br />
+*&nbsp;GO_IXML_0102<br />
+*&nbsp;-&nbsp;INITIALIZATION&nbsp;또는&nbsp;CREATE_OBJECT_0102에서&nbsp;생성한&nbsp;iXML&nbsp;Factory&nbsp;객체<br />
+*<br />
+*&nbsp;P_IXML_DOC<br />
+*&nbsp;-&nbsp;이&nbsp;FORM&nbsp;밖으로&nbsp;넘겨줄&nbsp;XML&nbsp;Document&nbsp;객체<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC&nbsp;=&nbsp;GO_IXML_0102-&gt;CREATE_DOCUMENT(&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;XML&nbsp;인코딩&nbsp;설정<br />
+*<br />
+*&nbsp;CHARACTER_SET&nbsp;=&nbsp;'utf-8'<br />
+*&nbsp;-&nbsp;한글&nbsp;구간명,&nbsp;한글&nbsp;범례,&nbsp;한글&nbsp;제목이&nbsp;깨지지&nbsp;않도록&nbsp;설정한다.<br />
+*<br />
+*&nbsp;BYTE_ORDER<br />
+*&nbsp;-&nbsp;XML&nbsp;Binary&nbsp;출력&nbsp;시&nbsp;바이트&nbsp;순서를&nbsp;지정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_ENCODING&nbsp;=&nbsp;GO_IXML_0102-&gt;CREATE_ENCODING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BYTE_ORDER&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IF_IXML_ENCODING=&gt;CO_LITTLE_ENDIAN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHARACTER_SET&nbsp;=&nbsp;'utf-8'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;SET_ENCODING(&nbsp;LO_ENCODING&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;데이터&nbsp;XML의&nbsp;최상위&nbsp;Root&nbsp;Node를&nbsp;만든다.<br />
+*<br />
+*&nbsp;SimpleChartData<br />
+*&nbsp;-&nbsp;SAP&nbsp;Chart&nbsp;Engine이&nbsp;차트&nbsp;데이터로&nbsp;인식하는&nbsp;Root&nbsp;Node이다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_ROOT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'SimpleChartData'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;P_IXML_DOC<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;Categories&nbsp;Node&nbsp;생성<br />
+*<br />
+*&nbsp;Categories<br />
+*&nbsp;-&nbsp;차트의&nbsp;X축&nbsp;항목들을&nbsp;담는&nbsp;영역이다.<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;-&nbsp;만기초과<br />
+*&nbsp;-&nbsp;만기임박<br />
+*&nbsp;-&nbsp;만기전<br />
+*&nbsp;-&nbsp;반제완료<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_CATEGORIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Categories'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;GT_SUM_0102를&nbsp;돌면서&nbsp;X축&nbsp;Category를&nbsp;만든다.<br />
+*<br />
+*&nbsp;각&nbsp;LS_SUM-TERM_CAT&nbsp;값이&nbsp;&lt;C&gt;...&lt;/C&gt;&nbsp;안에&nbsp;들어간다.<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;&lt;C&gt;만기초과&lt;/C&gt;<br />
+*&nbsp;&lt;C&gt;만기임박&lt;/C&gt;<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_SUM_0102&nbsp;INTO&nbsp;DATA(LS_SUM).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'C'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_CATEGORIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT-&gt;IF_IXML_NODE~SET_VALUE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONV&nbsp;STRING(&nbsp;LS_SUM-TERM_CAT&nbsp;)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;Series1&nbsp;생성&nbsp;:&nbsp;기존환율&nbsp;기준&nbsp;금액<br />
+*<br />
+*&nbsp;Series<br />
+*&nbsp;-&nbsp;차트의&nbsp;막대&nbsp;데이터&nbsp;묶음이다.<br />
+*<br />
+*&nbsp;label<br />
+*&nbsp;-&nbsp;차트&nbsp;범례에&nbsp;표시되는&nbsp;이름이다.<br />
+*<br />
+*&nbsp;customizing&nbsp;=&nbsp;'Series1'<br />
+*&nbsp;-&nbsp;CREATE_TERM_CUSTOM에서&nbsp;id&nbsp;=&nbsp;'Series1'인&nbsp;설정과&nbsp;연결된다.<br />
+*&nbsp;-&nbsp;즉,&nbsp;여기서&nbsp;Series1이라고&nbsp;이름&nbsp;붙이고<br />
+*&nbsp;&nbsp;&nbsp;CREATE_TERM_CUSTOM에서&nbsp;Series1의&nbsp;색상을&nbsp;지정하는&nbsp;구조다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_SERIES_ORG&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-039&nbsp;:&nbsp;기존환율<br />
+&nbsp;&nbsp;LO_SERIES_ORG-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'label'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;|{&nbsp;TEXT-039&nbsp;}|<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES_ORG-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'customizing'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;Series1에&nbsp;들어갈&nbsp;값을&nbsp;만든다.<br />
+*<br />
+*&nbsp;DMBTR<br />
+*&nbsp;-&nbsp;기존환율&nbsp;기준&nbsp;로컬통화금액<br />
+*<br />
+*&nbsp;각&nbsp;구간별&nbsp;금액이&nbsp;&lt;S&gt;...&lt;/S&gt;에&nbsp;들어간다.<br />
+*<br />
+*&nbsp;예:<br />
+*&nbsp;&lt;S&gt;10000000&lt;/S&gt;<br />
+*&nbsp;&lt;S&gt;3000000&lt;/S&gt;<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_SUM_0102&nbsp;INTO&nbsp;LS_SUM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'S'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES_ORG<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT-&gt;IF_IXML_NODE~SET_VALUE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONV&nbsp;STRING(&nbsp;LS_SUM-DMBTR&nbsp;)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;비교환율이&nbsp;없으면&nbsp;Series2는&nbsp;만들지&nbsp;않는다.<br />
+*<br />
+*&nbsp;GV_NEW_RATE&nbsp;=&nbsp;0<br />
+*&nbsp;-&nbsp;비교환율이&nbsp;없다는&nbsp;의미<br />
+*<br />
+*&nbsp;이&nbsp;경우&nbsp;차트에는&nbsp;기존환율&nbsp;Series1만&nbsp;표시된다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;CHECK&nbsp;GV_NEW_RATE&nbsp;&gt;&nbsp;0.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;Series2&nbsp;생성&nbsp;:&nbsp;비교환율&nbsp;기준&nbsp;금액<br />
+*<br />
+*&nbsp;DMBTR_NEW<br />
+*&nbsp;-&nbsp;사용자가&nbsp;입력한&nbsp;비교환율로&nbsp;다시&nbsp;계산한&nbsp;로컬통화금액<br />
+*<br />
+*&nbsp;label&nbsp;=&nbsp;TEXT-040<br />
+*&nbsp;-&nbsp;차트&nbsp;범례에는&nbsp;"검색환율(미결)"로&nbsp;표시된다.<br />
+*<br />
+*&nbsp;customizing&nbsp;=&nbsp;'Series2'<br />
+*&nbsp;-&nbsp;CREATE_TERM_CUSTOM에서&nbsp;id&nbsp;=&nbsp;'Series2'인&nbsp;설정과&nbsp;연결된다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_SERIES_NEW&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;"&nbsp;TEXT-040&nbsp;:&nbsp;검색환율(미결)<br />
+&nbsp;&nbsp;LO_SERIES_NEW-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'label'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;|{&nbsp;TEXT-040&nbsp;}|<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES_NEW-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'customizing'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series2'<br />
+&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;Series2에&nbsp;들어갈&nbsp;값을&nbsp;만든다.<br />
+*<br />
+*&nbsp;업무&nbsp;기준<br />
+*&nbsp;-&nbsp;미결&nbsp;항목은&nbsp;비교환율&nbsp;영향을&nbsp;받는다.<br />
+*&nbsp;-&nbsp;반제완료&nbsp;항목은&nbsp;이미&nbsp;정산된&nbsp;항목이므로&nbsp;비교환율&nbsp;영향&nbsp;대상이&nbsp;아니다.<br />
+*<br />
+*&nbsp;그래서&nbsp;반제완료&nbsp;구간은&nbsp;Series2에서&nbsp;0으로&nbsp;표시한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LOOP&nbsp;AT&nbsp;GT_SUM_0102&nbsp;INTO&nbsp;LS_SUM.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'S'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES_NEW<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-034&nbsp;:&nbsp;반제완료<br />
+&nbsp;&nbsp;&nbsp;&nbsp;IF&nbsp;LS_SUM-TERM_CAT&nbsp;=&nbsp;TEXT-034.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_VALUE&nbsp;=&nbsp;'0'.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_VALUE&nbsp;=&nbsp;CONV&nbsp;STRING(&nbsp;LS_SUM-DMBTR_NEW&nbsp;).<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENT-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;LV_VALUE&nbsp;).<br />
+<br />
+&nbsp;&nbsp;ENDLOOP.<br />
+<br />
+ENDFORM.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;Form&nbsp;CREATE_TERM_CUSTOM<br />
+*&---------------------------------------------------------------------*<br />
+*&&nbsp;0102&nbsp;채권기간&nbsp;차트의&nbsp;외형&nbsp;설정&nbsp;XML을&nbsp;생성한다.<br />
+*&<br />
+*&&nbsp;이&nbsp;FORM의&nbsp;역할<br />
+*&&nbsp;-&nbsp;차트의&nbsp;"모양"을&nbsp;결정하는&nbsp;Customizing&nbsp;XML을&nbsp;만든다.<br />
+*&&nbsp;-&nbsp;차트&nbsp;데이터&nbsp;값은&nbsp;CREATE_TERM_DATA에서&nbsp;만들고,<br />
+*&&nbsp;&nbsp;&nbsp;여기서는&nbsp;제목,&nbsp;크기,&nbsp;폰트,&nbsp;색상&nbsp;등을&nbsp;설정한다.<br />
+*&<br />
+*&&nbsp;생성되는&nbsp;XML&nbsp;개념<br />
+*&<br />
+*&&nbsp;&lt;SAPChartCustomizing&nbsp;version="1.1"&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;GlobalSettings&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FileType&gt;PNG&lt;/FileType&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Dimension&gt;PseudoThree&lt;/Dimension&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Width&gt;900&lt;/Width&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Height&gt;420&lt;/Height&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Defaults&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;FontFamily&gt;Arial&lt;/FontFamily&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Defaults&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/GlobalSettings&gt;<br />
+*&<br />
+*&&nbsp;&nbsp;&nbsp;&lt;Elements&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;ChartElements&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Title&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Caption&gt;구간별&nbsp;금액합계&nbsp;...&lt;/Caption&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Text&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Size&gt;18&lt;/Size&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Text&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Title&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/ChartElements&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/Elements&gt;<br />
+*&<br />
+*&&nbsp;&nbsp;&nbsp;&lt;Values&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Series&nbsp;id="Series1"&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Color&gt;RGB(150,150,150)&lt;/Color&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Series&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Series&nbsp;id="Series2"&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;Color&gt;RGB(51,102,204)&lt;/Color&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&lt;/Series&gt;<br />
+*&&nbsp;&nbsp;&nbsp;&lt;/Values&gt;<br />
+*&&nbsp;&lt;/SAPChartCustomizing&gt;<br />
+*&<br />
+*&&nbsp;주요&nbsp;개념<br />
+*&&nbsp;-&nbsp;GlobalSettings&nbsp;:&nbsp;차트&nbsp;전체&nbsp;설정<br />
+*&&nbsp;-&nbsp;Elements&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;제목&nbsp;등&nbsp;차트&nbsp;구성요소&nbsp;설정<br />
+*&&nbsp;-&nbsp;Values&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;Series별&nbsp;색상&nbsp;설정<br />
+*&&nbsp;-&nbsp;Series&nbsp;id&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;CREATE_TERM_DATA의&nbsp;customizing&nbsp;속성과&nbsp;연결됨<br />
+*&---------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+FORM CREATE_TERM_CUSTOM<br />
+&nbsp;&nbsp;CHANGING&nbsp;P_IXML_DOC&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_DOCUMENT.<br />
+<br />
+&nbsp;&nbsp;DATA:&nbsp;LO_ROOT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_GLOBAL&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_DEFAULT&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ELEMENTS&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_CHART&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_TITLE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_TEXT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_VALUES&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_SERIES&nbsp;&nbsp;&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ELEMENT,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LO_ENCODING&nbsp;TYPE&nbsp;REF&nbsp;TO&nbsp;IF_IXML_ENCODING,<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LV_TITLE&nbsp;&nbsp;&nbsp;&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;1.&nbsp;빈&nbsp;XML&nbsp;Document를&nbsp;생성한다.<br />
+*<br />
+*&nbsp;이&nbsp;XML은&nbsp;차트의&nbsp;데이터가&nbsp;아니라&nbsp;차트의&nbsp;외형&nbsp;설정을&nbsp;담는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC&nbsp;=&nbsp;GO_IXML_0102-&gt;CREATE_DOCUMENT(&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;2.&nbsp;XML&nbsp;인코딩&nbsp;설정<br />
+*<br />
+*&nbsp;차트&nbsp;제목에&nbsp;한글이&nbsp;들어가므로&nbsp;utf-8을&nbsp;사용한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_ENCODING&nbsp;=&nbsp;GO_IXML_0102-&gt;CREATE_ENCODING(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;BYTE_ORDER&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;IF_IXML_ENCODING=&gt;CO_LITTLE_ENDIAN<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CHARACTER_SET&nbsp;=&nbsp;'utf-8'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;SET_ENCODING(&nbsp;LO_ENCODING&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;3.&nbsp;비교환율&nbsp;적용&nbsp;여부에&nbsp;따라&nbsp;차트&nbsp;제목을&nbsp;결정한다.<br />
+*<br />
+*&nbsp;GV_NEW_RATE&nbsp;&gt;&nbsp;0<br />
+*&nbsp;-&nbsp;기존환율과&nbsp;비교환율을&nbsp;함께&nbsp;보여주는&nbsp;차트<br />
+*<br />
+*&nbsp;GV_NEW_RATE&nbsp;=&nbsp;0<br />
+*&nbsp;-&nbsp;기존환율만&nbsp;보여주는&nbsp;차트<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;IF&nbsp;GV_NEW_RATE&nbsp;&gt;&nbsp;0.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-042&nbsp;:&nbsp;구간별&nbsp;금액합계&nbsp;(기존환율&nbsp;vs&nbsp;비교환율)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TITLE&nbsp;=&nbsp;TEXT-042.<br />
+<br />
+&nbsp;&nbsp;ELSE.<br />
+<br />
+&nbsp;&nbsp;&nbsp;&nbsp;"&nbsp;TEXT-041&nbsp;:&nbsp;구간별&nbsp;금액합계&nbsp;(기존환율)<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_TITLE&nbsp;=&nbsp;TEXT-041.<br />
+<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;4.&nbsp;Customizing&nbsp;XML의&nbsp;Root&nbsp;Node를&nbsp;생성한다.<br />
+*<br />
+*&nbsp;SAPChartCustomizing<br />
+*&nbsp;-&nbsp;SAP&nbsp;Chart&nbsp;Engine이&nbsp;차트&nbsp;외형&nbsp;설정으로&nbsp;인식하는&nbsp;Root&nbsp;Node이다.<br />
+*<br />
+*&nbsp;version&nbsp;=&nbsp;'1.1'<br />
+*&nbsp;-&nbsp;Chart&nbsp;Customizing&nbsp;XML&nbsp;버전<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_ROOT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;P_IXML_DOC<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'SAPChartCustomizing'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_ROOT-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'version'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'1.1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;5.&nbsp;GlobalSettings&nbsp;Node&nbsp;생성<br />
+*<br />
+*&nbsp;차트&nbsp;전체에&nbsp;적용되는&nbsp;기본&nbsp;설정을&nbsp;담는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_GLOBAL&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'GlobalSettings'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;6.&nbsp;FileType&nbsp;설정<br />
+*<br />
+*&nbsp;PNG<br />
+*&nbsp;-&nbsp;Chart&nbsp;Engine이&nbsp;차트를&nbsp;PNG&nbsp;이미지&nbsp;형태로&nbsp;렌더링하도록&nbsp;한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'FileType'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'PNG'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;7.&nbsp;Dimension&nbsp;설정<br />
+*<br />
+*&nbsp;PseudoThree<br />
+*&nbsp;-&nbsp;완전한&nbsp;3D는&nbsp;아니지만&nbsp;약한&nbsp;3D&nbsp;느낌을&nbsp;주는&nbsp;차트&nbsp;형태다.<br />
+*&nbsp;-&nbsp;기존&nbsp;프로젝트&nbsp;화면에서&nbsp;입체&nbsp;막대처럼&nbsp;보이게&nbsp;하는&nbsp;용도다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Dimension'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'PseudoThree'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;8.&nbsp;차트&nbsp;너비&nbsp;결정<br />
+*<br />
+*&nbsp;비교환율이&nbsp;있을&nbsp;때<br />
+*&nbsp;-&nbsp;Series1&nbsp;기존환율<br />
+*&nbsp;-&nbsp;Series2&nbsp;비교환율<br />
+*&nbsp;두&nbsp;개의&nbsp;막대가&nbsp;나란히&nbsp;표시되므로&nbsp;차트를&nbsp;조금&nbsp;더&nbsp;넓게&nbsp;잡는다.<br />
+*<br />
+*&nbsp;비교환율이&nbsp;없을&nbsp;때<br />
+*&nbsp;-&nbsp;기존환율&nbsp;Series&nbsp;하나만&nbsp;표시되므로&nbsp;700&nbsp;정도로&nbsp;충분하다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;DATA&nbsp;LV_WIDTH&nbsp;TYPE&nbsp;STRING.<br />
+<br />
+&nbsp;&nbsp;IF&nbsp;GV_NEW_RATE&nbsp;&gt;&nbsp;0.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_WIDTH&nbsp;=&nbsp;'900'.<br />
+&nbsp;&nbsp;ELSE.<br />
+&nbsp;&nbsp;&nbsp;&nbsp;LV_WIDTH&nbsp;=&nbsp;'700'.<br />
+&nbsp;&nbsp;ENDIF.<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Width'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;LV_WIDTH&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;9.&nbsp;차트&nbsp;높이&nbsp;설정<br />
+*<br />
+*&nbsp;화면&nbsp;좌측&nbsp;차트&nbsp;영역에서&nbsp;보기&nbsp;적당한&nbsp;높이로&nbsp;고정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Height'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'420'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;10.&nbsp;기본&nbsp;폰트&nbsp;설정<br />
+*<br />
+*&nbsp;Defaults&nbsp;아래에&nbsp;FontFamily를&nbsp;둔다.<br />
+*&nbsp;Arial은&nbsp;영문/숫자&nbsp;표시가&nbsp;무난하고&nbsp;SAP&nbsp;GUI&nbsp;차트에서도&nbsp;안정적으로&nbsp;보인다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_DEFAULT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_GLOBAL<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Defaults'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_DEFAULT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'FontFamily'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'Arial'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;11.&nbsp;Elements&nbsp;Node&nbsp;생성<br />
+*<br />
+*&nbsp;차트&nbsp;제목,&nbsp;범례,&nbsp;축&nbsp;등의&nbsp;화면&nbsp;구성요소를&nbsp;설정하는&nbsp;영역이다.<br />
+*&nbsp;여기서는&nbsp;Title만&nbsp;설정한다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_ELEMENTS&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Elements'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_CHART&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ELEMENTS<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'ChartElements'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_TITLE&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_CHART<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Title'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;12.&nbsp;차트&nbsp;제목&nbsp;Caption&nbsp;설정<br />
+*<br />
+*&nbsp;LV_TITLE은&nbsp;위에서&nbsp;비교환율&nbsp;여부에&nbsp;따라&nbsp;결정했다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TITLE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Caption'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;LV_TITLE&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;13.&nbsp;차트&nbsp;제목&nbsp;글자&nbsp;크기&nbsp;설정<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_TEXT&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TITLE<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Text'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_TEXT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Size'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'18'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;14.&nbsp;Values&nbsp;Node&nbsp;생성<br />
+*<br />
+*&nbsp;Series별&nbsp;색상&nbsp;같은&nbsp;값&nbsp;표현&nbsp;방식을&nbsp;설정하는&nbsp;영역이다.<br />
+*<br />
+*&nbsp;중요한&nbsp;연결&nbsp;관계:<br />
+*&nbsp;-&nbsp;CREATE_TERM_DATA에서&nbsp;customizing&nbsp;=&nbsp;'Series1'<br />
+*&nbsp;-&nbsp;CREATE_TERM_CUSTOM에서&nbsp;id&nbsp;=&nbsp;'Series1'<br />
+*<br />
+*&nbsp;이&nbsp;두&nbsp;값이&nbsp;같아야&nbsp;Series1&nbsp;데이터에&nbsp;Series1&nbsp;색상이&nbsp;적용된다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_VALUES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_ROOT<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Values'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;15.&nbsp;Series1&nbsp;색상&nbsp;설정<br />
+*<br />
+*&nbsp;Series1<br />
+*&nbsp;-&nbsp;기존환율&nbsp;금액<br />
+*<br />
+*&nbsp;Color<br />
+*&nbsp;-&nbsp;RGB(150,150,150)&nbsp;회색&nbsp;계열<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_SERIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_VALUES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'id'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series1'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Color'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'RGB(150,150,150)'&nbsp;).<br />
+<br />
+   </div>
+   <div class="codeComment">
+*--------------------------------------------------------------------*<br />
+*&nbsp;16.&nbsp;Series2&nbsp;색상&nbsp;설정<br />
+*<br />
+*&nbsp;Series2<br />
+*&nbsp;-&nbsp;비교환율&nbsp;금액<br />
+*<br />
+*&nbsp;Color<br />
+*&nbsp;-&nbsp;RGB(51,102,204)&nbsp;파란색&nbsp;계열<br />
+*<br />
+*&nbsp;참고<br />
+*&nbsp;-&nbsp;GV_NEW_RATE가&nbsp;0이면&nbsp;CREATE_TERM_DATA에서&nbsp;Series2를&nbsp;만들지&nbsp;않는다.<br />
+*&nbsp;-&nbsp;여기에서&nbsp;Series2&nbsp;색상&nbsp;설정이&nbsp;있어도&nbsp;실제&nbsp;Series2&nbsp;데이터가&nbsp;없으면&nbsp;표시되지&nbsp;않는다.<br />
+*--------------------------------------------------------------------*<br />
+   </div>
+   <div class="code">
+&nbsp;&nbsp;LO_SERIES&nbsp;=&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_VALUES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Series'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;LO_SERIES-&gt;SET_ATTRIBUTE(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;=&nbsp;'id'<br />
+&nbsp;&nbsp;&nbsp;&nbsp;VALUE&nbsp;=&nbsp;'Series2'<br />
+&nbsp;&nbsp;).<br />
+<br />
+&nbsp;&nbsp;P_IXML_DOC-&gt;CREATE_SIMPLE_ELEMENT(<br />
+&nbsp;&nbsp;&nbsp;&nbsp;PARENT&nbsp;=&nbsp;LO_SERIES<br />
+&nbsp;&nbsp;&nbsp;&nbsp;NAME&nbsp;&nbsp;&nbsp;=&nbsp;'Color'<br />
+&nbsp;&nbsp;)-&gt;IF_IXML_NODE~SET_VALUE(&nbsp;'RGB(51,102,204)'&nbsp;).<br />
+<br />
+ENDFORM.<br />
+            </div>
+          </td>
+        </tr>
+      </table>
+      </td>
+      </tr>
+   <tr>
+<td class="footer">Extracted by Mass Download version 1.5.5 - E.G.Mellodew. 1998-2026. Sap Release 758</td>
+   </tr>
+</table>
+</body>
+</html>
